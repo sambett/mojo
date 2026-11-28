@@ -4,6 +4,8 @@ import { HistoryPage } from "./features/history/HistoryPage";
 import { SendPage } from "./features/send/SendPage";
 import { SettingsPage, SetupPage } from "./features/settings/SettingsPage";
 import { TodayPage } from "./features/today/TodayPage";
+import { MedicationsPage } from "./features/medications/MedicationsPage";
+import { WeightPage } from "./features/weight/WeightPage";
 import { useMojo } from "./state/store";
 import { applyTheme, isDark } from "./theme/theme";
 import { Drawer, QuickBar, ToastBar } from "./ui/chrome";
@@ -24,7 +26,7 @@ export function App() {
   if (!data.settings.setupDone) {
     return (<><div className="wrap"><SetupPage /></div><SheetHost /></>);
   }
-  const Page = { today: TodayPage, send: SendPage, history: HistoryPage, charts: ChartsPage, settings: SettingsPage }[route];
+  const Page = { today: TodayPage, send: SendPage, history: HistoryPage, charts: ChartsPage, meds: MedicationsPage, weight: WeightPage, settings: SettingsPage }[route];
   return (
     <>
       <div className="wrap"><Page /></div>

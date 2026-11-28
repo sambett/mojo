@@ -16,7 +16,7 @@ export function SheetHost() {
         <div className="grab" aria-hidden="true" />
         {sheet.type === "time" && <TimeSheet s={sheet} close={close} />}
         {sheet.type === "list" && <ListSheet s={sheet} close={close} />}
-        {sheet.type === "calendar" && <CalendarSheet close={close} />}
+        {sheet.type === "calendar" && <CalendarSheet s={sheet} close={close} />}
         {sheet.type === "note" && <NoteSheet close={close} />}
         {sheet.type === "msg" && (<><h2>{sheet.title}</h2><p className="muted">{sheet.text}</p><button className="btn primary" onClick={close}>OK</button></>)}
       </div>
@@ -24,7 +24,7 @@ export function SheetHost() {
   );
 }
 
-const titleOf = (s: SheetState) => (s.type === "calendar" ? "Pick a day" : s.type === "note" ? "Quick note" : s.title);
+const titleOf = (s: SheetState) => (s.type === "calendar" ? s.title ?? "Pick a day" : s.type === "note" ? "Quick note" : s.title);
 
 function TimeSheet({ s, close }: { s: Extract<SheetState, { type: "time" }>; close: () => void }) {
   const [v, setV] = useState(s.value);
@@ -91,8 +91,12 @@ function ListSheet({ s, close }: { s: Extract<SheetState, { type: "list" }>; clo
   );
 }
 
-function CalendarSheet({ close }: { close: () => void }) {
-  const { date, setDate, data } = useMojo();
+function CalendarSheet({ s, close }: { s: Extract<SheetState, { type: "calendar" }>; close: () => void }) {
+  const store = useMojo();
+  const { data } = store;
+  const date = s.value ?? store.date;
+  const setDate = s.onPick ?? store.setDate;
+  const showLogged = !s.onPick;
   const d0 = parseDate(date);
   const [ym, setYm] = useState({ y: d0.getFullYear(), m: d0.getMonth() });
   const t = today();
@@ -104,7 +108,7 @@ function CalendarSheet({ close }: { close: () => void }) {
   const pick = (ds: string) => { if (ds > t) return; setDate(ds); close(); };
   return (
     <>
-      <h2>Pick a day</h2>
+      <h2>{s.title ?? "Pick a day"}</h2>
       <div className="row" style={{ gap: 8 }}>
         <button className="chip" aria-pressed={date === t} onClick={() => pick(t)}>Today</button>
         <button className="chip" aria-pressed={date === addDays(t, -1)} onClick={() => pick(addDays(t, -1))}>Yesterday</button>
@@ -114,12 +118,16 @@ function CalendarSheet({ close }: { close: () => void }) {
         <strong style={{ font: "500 18px Fraunces, Georgia, serif" }}>{first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</strong>
         <button className="iconbtn" onClick={() => go(1)} disabled={!canNext} aria-label="Next month"><Icon.right /></button>
       </div>
+      <div className="row" style={{ justifyContent: "center", gap: 8 }}>
+        <button className="chip" onClick={() => go(-12)} aria-label="One year back">− 1 year</button>
+        <button className="chip" onClick={() => go(12)} disabled={ymd(new Date(ym.y + 1, ym.m, 1)) > t} aria-label="One year forward">+ 1 year</button>
+      </div>
       <div className="cal-grid cal-head" aria-hidden="true">{["M", "T", "W", "T", "F", "S", "S"].map((x, i) => <span key={i}>{x}</span>)}</div>
       <div className="cal-grid">
         {Array.from({ length: startDow }, (_, i) => <span key={"b" + i} />)}
         {Array.from({ length: daysIn }, (_, i) => {
           const ds = `${ym.y}-${p2(ym.m + 1)}-${p2(i + 1)}`;
-          const logged = !!data.days[ds];
+          const logged = showLogged && !!data.days[ds];
           const cls = "cal-day" + (ds === date ? " sel" : "") + (ds === t ? " today" : "");
           return (
             <button key={ds} className={cls} disabled={ds > t} onClick={() => pick(ds)} aria-current={ds === date ? "date" : undefined}
@@ -129,7 +137,7 @@ function CalendarSheet({ close }: { close: () => void }) {
           );
         })}
       </div>
-      <div className="legend"><span><i className="cal-dot" />Logged</span><span><i className="cal-ring" />Today</span></div>
+      <div className="legend">{showLogged && <span><i className="cal-dot" />Logged</span>}<span><i className="cal-ring" />Today</span></div>
       <button className="btn" onClick={close}>Close</button>
     </>
   );

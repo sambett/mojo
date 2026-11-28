@@ -106,12 +106,13 @@ export function SettingsPage() {
     const fr = new FileReader();
     fr.onload = () => {
       let n = 0;
+      let res = readBackup("");
       try {
-        const res = readBackup(String(fr.result));
+        res = readBackup(String(fr.result));
         n = res.count;
-        if (n) mergeRestore(res.days, res.settings);
+        if (n) mergeRestore(res);
       } catch { n = 0; }
-      openSheet({ type: "msg", title: n ? "Restored" : "Nothing restored", text: n ? `${n} ${n === 1 ? "day is" : "days are"} back in Mojo. Charts are filled in again.` : "That file doesn't look like a Mojo backup." });
+      openSheet({ type: "msg", title: n ? "Restored" : "Nothing restored", text: n ? `${Object.keys(res.days).length} days, ${res.prescriptions.length} prescriptions and ${res.weights.length} weights are back in Mojo. Charts are filled in again.` : "That file doesn't look like a Mojo backup." });
     };
     fr.readAsText(f);
   };

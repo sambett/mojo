@@ -9,6 +9,8 @@ const NAV: [Route, string, () => JSX.Element][] = [
   ["today", "Today", Icon.sun],
   ["charts", "Charts", Icon.chart],
   ["history", "History", Icon.list],
+  ["meds", "Medications", Icon.pill],
+  ["weight", "Weight", Icon.scale],
   ["send", "Send today's row", Icon.send],
   ["settings", "Settings", Icon.gear],
 ];

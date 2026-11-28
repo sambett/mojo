@@ -24,12 +24,21 @@ Mojo has no backend and no account. Everything you log stays on your phone, insi
 | Evening | Mood (−5 to +5), evening dose, screen time, unusual day, note. |
 | Night | **Send today's row** › WhatsApp › your own chat. On the laptop, paste it into column A of the next empty row of the **Daily** sheet, then fill in the yes/no warning signs. |
 | Weekly | Settings › **Save backup (CSV)** › Google Drive. |
+| Any time | **Medications**: add each prescription as written (date, doctor, medication, mg each time, when). **Weight**: add readings with their date. |
 
 A night belongs to the day you wake up, the same way as in the Excel tracker. Past days can be filled in with the calendar. Days filled in 2 or more days later are tagged `[recalled]` in Notes.
 
 ## Excel compatibility
 
 The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`, columns **A to AF**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
+
+## Medications and weight
+
+- **Prescriptions in, history out.** Enter each paper prescription; Mojo works out when every medication started, changed dose or schedule, and stopped (it stops when a later prescription no longer lists it). A prescription marked **Stopped all medication** starts a gap.
+- **Doses:** type the mg taken each time and tick when (Morning, Noon, Evening, Night, before/after meals). The daily total is worked out (200 mg × Morning + Evening = 400 mg a day). A different dose morning and evening = add the medication twice.
+- **History chart:** one bar per medication across the years, mg a day inside the bar, colour = did it help (one tap per medication).
+- **Weight:** readings with dates, a chart, change since the previous and the first reading.
+- Both can be sent to the Excel **Prescriptions** (A..J) and **Weight** (A..D) sheets, and both are included in the CSV backup.
 
 ## Backup and restore
 
@@ -40,15 +49,15 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 
 ```
 src/
-  domain/        pure rules, no UI: types, Excel row mapping (A..AD), CSV backup, dose and night rules, chart stats
+  domain/        pure rules, no UI: types, Excel row mapping (A..AF), CSV backup, dose and night rules, medication timeline, chart stats
   storage/       Repository interface + phone storage implementation (swap for a database later)
   state/         app state (React context): data, selected day, sheets, toast/undo
   platform/      share / download / copy through the phone's own menus
   ui/            reusable pieces: controls, bottom sheets (time picker, calendar, lists), drawer, quick bar
-  features/      one folder per screen: today, send, history, charts, settings
+  features/      one folder per screen: today, send, history, charts, medications, weight, settings
   theme/         colours (light + evening dark mode)
 public/          manifest, service worker (offline), icons
-tests/           Vitest: Excel row order, CSV round trip, night and dose rules
+tests/           Vitest: Excel row order, CSV round trip, night and dose rules, medication timeline
 .github/workflows/deploy.yml   test, build and publish to GitHub Pages on every push to main
 ```
 

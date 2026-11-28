@@ -2,17 +2,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from "react";
 import { addDays, nowHM, today, fmtDate } from "../domain/dates";
 import type { DayRecord, MojoData, Settings } from "../domain/types";
+import type { RestoreResult } from "../domain/backup";
 import { localRepository, requestPersistentStorage } from "../storage/localRepository";
 import type { Repository } from "../storage/repository";
 
-export type Route = "today" | "send" | "history" | "charts" | "settings";
-export const ROUTES: Route[] = ["today", "send", "history", "charts", "settings"];
+export type Route = "today" | "send" | "history" | "charts" | "meds" | "weight" | "settings";
+export const ROUTES: Route[] = ["today", "send", "history", "charts", "meds", "weight", "settings"];
 
 export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
 export type SheetState =
   | { type: "time"; title: string; value: string; onSave: (t: string) => void; onClear?: () => void }
   | { type: "list"; title: string; sub?: string; options: ListOption[]; value: string | number | undefined; onPick: (v: string | number) => void; confirmLabel?: string }
-  | { type: "calendar" }
+  | { type: "calendar"; value?: string; onPick?: (d: string) => void; title?: string }
   | { type: "note" }
   | { type: "msg"; title: string; text: string };
 
@@ -36,7 +37,9 @@ interface Store {
   setSleepingRow: (d: string | null) => void;
   markSent: (dates: string[]) => void;
   setLastBackup: (d: string) => void;
-  mergeRestore: (days: Record<string, DayRecord>, settings: Settings | null) => void;
+  mergeRestore: (res: RestoreResult) => void;
+  /** Change anything else (prescriptions, weights...) in one step. */
+  updateData: (fn: (d: MojoData) => void) => void;
   /** Row that night-time taps (pee, wake-ups) go to: the sleeping row while in bed, else the viewed day. */
   activeRow: () => string;
   whenLabel: (d: string) => string;
@@ -117,7 +120,13 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
       commit({ ...c, days });
     },
     setLastBackup: (d) => commit({ ...dataRef.current, lastBackup: d }),
-    mergeRestore: (days, settings) => { const c = dataRef.current; commit({ ...c, days: { ...c.days, ...days }, settings: settings ?? c.settings }); },
+    mergeRestore: (res) => {
+      const c = dataRef.current;
+      const byId = <T extends { id: string }>(a: T[], b: T[]) => { const m = new Map(a.map((x) => [x.id, x])); b.forEach((x) => m.set(x.id, x)); return Array.from(m.values()); };
+      commit({ ...c, days: { ...c.days, ...res.days }, settings: res.settings ?? c.settings,
+        prescriptions: byId(c.prescriptions, res.prescriptions), weights: byId(c.weights, res.weights), helped: { ...c.helped, ...res.helped } });
+    },
+    updateData: (fn) => { const next = structuredClone(dataRef.current); fn(next); commit(next); },
     activeRow: () => data.sleepingRow ?? date,
     whenLabel,
   }), [data, storageOk, route, date, drawer, sheet, toast, undo, mutateDay, commit, whenLabel]);

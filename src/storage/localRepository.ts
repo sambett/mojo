@@ -26,6 +26,9 @@ export const localRepository: Repository = {
         data.days = o.days ?? {};
         data.sleepingRow = o.sleepingRow ?? null;
         data.lastBackup = o.lastBackup ?? "";
+        data.prescriptions = Array.isArray(o.prescriptions) ? o.prescriptions : [];
+        data.helped = o.helped ?? {};
+        data.weights = Array.isArray(o.weights) ? o.weights : [];
         data.settings = {
           ...DEFAULT_SETTINGS,
           ...(o.settings ?? {}),

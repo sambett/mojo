@@ -50,11 +50,43 @@ export interface Settings {
   setupDone: boolean;
 }
 
+/** When a medication is taken, as on the prescription. */
+export type RxTime = "Morning" | "Noon" | "Evening" | "Night" | "Before meals" | "After meals";
+export const RX_TIMES: RxTime[] = ["Morning", "Noon", "Evening", "Night", "Before meals", "After meals"];
+export type Helped = "Yes" | "A bit" | "No" | "Too early";
+
+/** One medication line on a prescription. Dose is per intake; the daily total is dose × number of clock times. */
+export interface RxItem {
+  med: string;
+  dose: number; // mg per intake
+  times: RxTime[];
+}
+
+/** One paper prescription, as written. The medication timeline is worked out from these. */
+export interface Prescription {
+  id: string;
+  date: string; // "YYYY-MM-DD"
+  doctor?: string;
+  items: RxItem[];
+  stopAll?: boolean; // "stopped all medication" from this date (a gap)
+  note?: string;
+}
+
+export interface WeightEntry {
+  id: string;
+  date: string;
+  kg: number;
+  note?: string;
+}
+
 export interface MojoData {
   settings: Settings;
   days: Record<string, DayRecord>; // key: "YYYY-MM-DD"
   sleepingRow: string | null; // set while you are in bed; night taps go to this row
   lastBackup: string; // "YYYY-MM-DD" or ""
+  prescriptions: Prescription[];
+  helped: Record<string, Helped>; // key: medication name in lower case
+  weights: WeightEntry[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -79,5 +111,5 @@ export const MEAL_PILLS: [MealPillKey, string][] = [
 export const UNUSUAL_OPTIONS: Unusual[] = ["Travel", "Ill", "Late night out", "Ramadan", "Big routine change"];
 
 export function emptyData(): MojoData {
-  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "" };
+  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "", prescriptions: [], helped: {}, weights: [] };
 }

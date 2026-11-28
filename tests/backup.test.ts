@@ -38,3 +38,19 @@ describe("CSV backup", () => {
     expect(readBackup("hello,world\n1,2").count).toBe(0);
   });
 });
+
+describe("CSV backup with prescriptions and weights", () => {
+  it("round-trips prescriptions, 'did it help' and weights", () => {
+    const data = emptyData();
+    data.prescriptions = [
+      { id: "a", date: "2024-02-01", doctor: "Dr B", items: [{ med: "Lamictal", dose: 200, times: ["Morning", "Evening"] }] },
+      { id: "b", date: "2022-01-10", stopAll: true, items: [] },
+    ];
+    data.helped = { lamictal: "Yes" };
+    data.weights = [{ id: "w1", date: "2025-10-01", kg: 82.5, note: "doctor's scale" }];
+    const res = readBackup(backupCSV(data, ","));
+    expect(res.prescriptions).toEqual(data.prescriptions);
+    expect(res.helped).toEqual({ lamictal: "Yes" });
+    expect(res.weights).toEqual(data.weights);
+  });
+});

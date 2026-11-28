@@ -25,5 +25,9 @@ export const Icon = {
   list: () => <Svg><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" /></Svg>,
   send: () => <Svg><path d="M4 12v7h16v-7M12 3v12M7.5 7.5L12 3l4.5 4.5" /></Svg>,
   gear: () => <Svg><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>,
+  pill: () => <Svg><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)" /><path d="M9.5 8.4l5 7.2" /></Svg>,
+  scale: () => <Svg><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 9.5a5 5 0 0 1 7 0" /><path d="M12 9.5l1.2-1.6" /></Svg>,
+  plus: () => <Svg size={18} w={1.8}><path d="M12 5v14M5 12h14" /></Svg>,
+  trash: () => <Svg size={18}><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></Svg>,
   x: () => <Svg size={18}><path d="M6 6l12 12M18 6L6 18" /></Svg>,
 };
