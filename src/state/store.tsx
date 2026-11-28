@@ -15,7 +15,8 @@ export type SheetState =
   | { type: "list"; title: string; sub?: string; options: ListOption[]; value: string | number | undefined; onPick: (v: string | number) => void; confirmLabel?: string }
   | { type: "calendar"; value?: string; onPick?: (d: string) => void; title?: string }
   | { type: "note" }
-  | { type: "msg"; title: string; text: string };
+  | { type: "msg"; title: string; text: string }
+  | { type: "confirm"; title: string; text?: string; confirmLabel: string; danger?: boolean; onConfirm: () => void };
 
 interface Toast { text: string; date: string; before: DayRecord | null }
 

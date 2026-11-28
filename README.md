@@ -46,6 +46,11 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 - Tap a bar to see its date and values. ✕ or the phone's back button closes it.
 - Turn the phone sideways for a wider view (auto-rotate on), or tap the rotate button to force landscape in the installed app.
 
+## Weight
+
+- Tap a weight in the list to **edit** it (date, kg, note): **Save changes**, **Cancel**, or **Delete this weight**, which asks "Are you sure?" first. Deleting a prescription asks too.
+- Tap the chart (or **Open full screen**) for the full-screen curve: **Month / 3 months / Year / All**, pinch with two fingers to zoom, swipe to move, tap a point for its date, change since the previous weight and note. The rotate button or turning the phone gives a wide view.
+
 ## Medications and weight
 
 - **Prescriptions in, history out.** Enter each paper prescription; Mojo works out when every medication started, changed dose or schedule, and stopped (it stops when a later prescription no longer lists it). A prescription marked **Stopped all medication** starts a gap.

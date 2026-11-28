@@ -18,6 +18,9 @@ export function SheetHost() {
         {sheet.type === "list" && <ListSheet s={sheet} close={close} />}
         {sheet.type === "calendar" && <CalendarSheet s={sheet} close={close} />}
         {sheet.type === "note" && <NoteSheet close={close} />}
+        {sheet.type === "confirm" && (<><h2>{sheet.title}</h2>{sheet.text && <p className="muted">{sheet.text}</p>}
+          <div className="grid2"><button className="btn" onClick={close}>Cancel</button>
+            <button className={sheet.danger ? "btn danger" : "btn primary"} onClick={() => { close(); sheet.onConfirm(); }}>{sheet.confirmLabel}</button></div></>)}
         {sheet.type === "msg" && (<><h2>{sheet.title}</h2><p className="muted">{sheet.text}</p><button className="btn primary" onClick={close}>OK</button></>)}
       </div>
     </>

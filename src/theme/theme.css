@@ -36,6 +36,7 @@ p{margin:0}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);white-space:nowrap}
 .btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.block{width:100%}
+.btn.danger{background:var(--warn);border-color:var(--warn);color:#fff;white-space:nowrap}
 .btn.dashed{border-style:dashed;background:transparent;color:var(--link);text-align:left}
 .link{border:0;background:transparent;color:var(--link);font-weight:600;font-size:13px;padding:6px 0;min-height:32px}
 .round{width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
@@ -148,3 +149,8 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.welcome,.welcome-avatar,.mo-anim .mo-float,.mo-anim .mo-shadow,.mo-anim .mo-body,.mo-anim .mo-eyes,.mo-anim .mo-z,.mo-anim .mo-glow{animation:none}}
 .avatar-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 8px;border-radius:16px;border:1px solid var(--border);background:var(--card);min-width:72px}
 .avatar-pick[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--tint-ink);font-weight:600}
+.viewer-scroll.pinchable{touch-action:pan-x pan-y}
+.card.editing{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.danger-link{color:var(--warn);display:inline-flex;align-items:center;gap:6px;align-self:center}
+.chart-tap{border:0;background:none;padding:0;width:100%;display:block;color:inherit;text-align:left}
+.hist[aria-pressed="true"]{border-color:var(--accent);background:var(--tint)}

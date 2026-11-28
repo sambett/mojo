@@ -170,9 +170,8 @@ function PrescriptionEditor({ initial, onDone }: { initial: Prescription; onDone
     onDone();
   };
   const remove = () => openSheet({
-    type: "list", title: "Delete this prescription?", value: undefined,
-    options: [{ value: "delete", label: "Delete", hint: "The history chart updates right away." }],
-    onPick: () => { updateData((d) => { d.prescriptions = d.prescriptions.filter((x) => x.id !== p.id); }); onDone(); },
+    type: "confirm", title: "Delete this prescription?", text: "The medication history updates right away. This can't be undone.", confirmLabel: "Delete", danger: true,
+    onConfirm: () => { updateData((d) => { d.prescriptions = d.prescriptions.filter((x) => x.id !== p.id); }); onDone(); },
   });
 
   return (

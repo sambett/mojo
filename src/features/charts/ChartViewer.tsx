@@ -32,7 +32,7 @@ const AXIS: Record<ChartKind, { min: number; max: number; ticks: number[]; fmt: 
 };
 
 /** Ask the phone to turn the chart sideways (works in the installed app on Android). */
-async function goLandscape(on: boolean): Promise<boolean> {
+export async function goLandscape(on: boolean): Promise<boolean> {
   try {
     const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
     if (on) {

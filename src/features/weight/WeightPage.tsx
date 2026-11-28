@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { WeightViewer } from "./WeightViewer";
 import { fmtDate, parseDate, today } from "../../domain/dates";
 import { decimalSep, formatNumber } from "../../domain/excel";
 import type { WeightEntry } from "../../domain/types";
@@ -15,29 +16,42 @@ export function WeightPage() {
   const [date, setDate] = useState(today());
   const [kg, setKg] = useState("");
   const [note, setNote] = useState("");
+  const [editing, setEditing] = useState<WeightEntry | null>(null);
+  const [full, setFull] = useState(false);
+  const formRef = useRef<HTMLElement>(null);
   const list = [...data.weights].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const kgFmt = (v: number) => formatNumber(v, sep);
 
-  const add = () => {
+  const reset = () => { setEditing(null); setKg(""); setNote(""); setDate(today()); };
+  const save = () => {
     const v = Number(kg.replace(",", "."));
     if (!v || v < 20 || v > 400) return openSheet({ type: "msg", title: "Check the weight", text: "Type the weight in kg, for example 82.5." });
-    updateData((d) => { d.weights.push({ id: uid(), date, kg: v, note: note.trim() || undefined }); });
-    setKg(""); setNote("");
+    const entry = { date, kg: v, note: note.trim() || undefined };
+    if (editing) updateData((d) => { d.weights = d.weights.map((x) => (x.id === editing.id ? { ...x, ...entry } : x)); });
+    else updateData((d) => { d.weights.push({ id: uid(), ...entry }); });
+    reset();
+  };
+  const startEdit = (w: WeightEntry) => {
+    setEditing(w); setDate(w.date); setKg(kgFmt(w.kg)); setNote(w.note ?? "");
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const remove = (w: WeightEntry) => openSheet({
-    type: "list", title: `Delete ${kgFmt(w.kg)} kg on ${fmtDate(w.date, { day: "numeric", month: "short", year: "numeric" })}?`, value: undefined,
-    options: [{ value: "delete", label: "Delete" }],
-    onPick: () => updateData((d) => { d.weights = d.weights.filter((x) => x.id !== w.id); }),
+    type: "confirm", danger: true, confirmLabel: "Delete",
+    title: "Delete this weight?",
+    text: `${kgFmt(w.kg)} kg on ${fmtDate(w.date, { day: "numeric", month: "short", year: "numeric" })} will be removed. This can't be undone.`,
+    onConfirm: () => { updateData((d) => { d.weights = d.weights.filter((x) => x.id !== w.id); }); reset(); },
   });
 
   const latest = list[list.length - 1], prev = list[list.length - 2], first = list[0];
   const diff = (a?: WeightEntry, b?: WeightEntry) => (a && b ? `${a.kg - b.kg >= 0 ? "+" : "−"}${kgFmt(Math.abs(a.kg - b.kg))} kg` : "–");
 
+  if (full && list.length) return <WeightViewer list={list} kgFmt={kgFmt} onClose={() => setFull(false)} />;
+
   return (
     <>
       <PageHeader title="Weight" />
-      <section className="card pad col" style={{ gap: 12 }}>
-        <h2>Add a weight</h2>
+      <section ref={formRef} className={editing ? "card pad col editing" : "card pad col"} style={{ gap: 12, scrollMarginTop: 80 }}>
+        <h2>{editing ? "Edit weight" : "Add a weight"}</h2>
         <div className="grid2">
           <div className="col" style={{ gap: 6 }}>
             <span className="lab">Date</span>
@@ -50,7 +64,15 @@ export function WeightPage() {
           </div>
         </div>
         <input type="text" value={note} placeholder="Note (optional), e.g. doctor's scale" aria-label="Note" onChange={(e) => setNote(e.target.value)} />
-        <button className="btn primary" onClick={add}>Add</button>
+        {editing ? (
+          <>
+            <div className="grid2">
+              <button className="btn" onClick={reset}>Cancel</button>
+              <button className="btn primary" onClick={save}>Save changes</button>
+            </div>
+            <button className="linkbtn danger-link" onClick={() => remove(editing)}><Icon.trash /> Delete this weight</button>
+          </>
+        ) : <button className="btn primary" onClick={save}>Add</button>}
       </section>
 
       {list.length === 0 ? <div className="empty">No weights yet. Add your old readings with their dates, the chart sorts them.</div> : (
@@ -63,14 +85,15 @@ export function WeightPage() {
                 <span className="small muted">Since first ({first.date.slice(0, 4)}): <strong style={{ color: "var(--ink)" }}>{diff(latest, first)}</strong></span>
               </div>
             </div>
-            <WeightChart list={list} kgFmt={kgFmt} />
+            <button className="chart-tap" onClick={() => setFull(true)} aria-label="Open the weight chart full screen"><WeightChart list={list} kgFmt={kgFmt} /></button>
+            <button className="linkbtn" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6, padding: 0 }} onClick={() => setFull(true)}><Icon.expand /> Open full screen</button>
           </section>
           <div className="list">
             {[...list].reverse().map((w) => (
-              <button key={w.id} className="hist" onClick={() => remove(w)} aria-label={`${kgFmt(w.kg)} kg on ${w.date}, tap to delete`}>
+              <button key={w.id} className="hist" aria-pressed={editing?.id === w.id} onClick={() => startEdit(w)} aria-label={`${kgFmt(w.kg)} kg on ${w.date}, tap to edit`}>
                 <span style={{ fontWeight: 600 }}>{kgFmt(w.kg)} kg</span>
                 <span className="small muted" style={{ gridRow: "1 / span 2", gridColumn: 2 }}>{fmtDate(w.date, { day: "numeric", month: "short", year: "numeric" })}</span>
-                <span className="small muted">{w.note ?? "Tap to delete"}</span>
+                <span className="small muted">{w.note ?? "Tap to edit"}</span>
               </button>
             ))}
           </div>

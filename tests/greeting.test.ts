@@ -23,3 +23,11 @@ describe("welcome greeting", () => {
     expect(todayLine(undefined, true, at(2), 250)).toMatch(/Sleep mode/);
   });
 });
+
+import { kgTicks } from "../src/features/weight/WeightViewer";
+describe("weight axis", () => {
+  it("picks a readable kg step", () => {
+    expect(kgTicks(80, 84)).toEqual([80, 81, 82, 83, 84]);
+    expect(kgTicks(70, 95)).toEqual([70, 75, 80, 85, 90, 95]);
+  });
+});
