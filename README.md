@@ -32,6 +32,13 @@ A night belongs to the day you wake up, the same way as in the Excel tracker. Pa
 
 The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`, columns **A to AF**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
 
+## Welcome screen
+
+- When you open Mojo, **Mo** (Mojo's little companion) greets you for the time of day: *Good morning / Good afternoon / Good evening, Sam*, or *Hey Sam* late at night, with one calm line about today. **Open today** goes to Today.
+- Mo's face follows the day: bright in the morning, relaxed in the evening, asleep at night.
+- It shows on a fresh open, at a new part of the day, or after 3 hours away, not on every quick tap.
+- Settings › **You**: your name, Mo's colour (Sage, Sand, Sky, Clay), or skip the welcome screen.
+
 ## Full-screen charts
 
 - Tap **Open full screen** under any chart. Bars keep a fixed width, so months of data never squash: the chart opens at today and you **swipe right to go back in time**.

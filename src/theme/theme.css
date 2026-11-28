@@ -116,3 +116,24 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 .viewer-scroll{overflow-x:auto;overflow-y:hidden;margin-left:44px;border-radius:14px;background:var(--card);border:1px solid var(--border);-webkit-overflow-scrolling:touch;scroll-behavior:auto}
 .viewer-axis{position:absolute;left:0;top:1px;width:44px}
 .viewer-axis span{position:absolute;right:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* Welcome screen */
+.welcome{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;animation:welcome-in .5s ease-out both}
+.welcome-brand{font:500 20px Fraunces,Georgia,serif;color:var(--muted);letter-spacing:.02em}
+.welcome-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;width:100%}
+.welcome-avatar{border:0;padding:18px;border-radius:999px;background:radial-gradient(circle at 50% 55%,var(--tint) 0 62%,transparent 63%);margin-bottom:8px;animation:mo-wiggle .6s ease-out}
+.welcome-hi{font-size:34px;text-wrap:balance}
+.welcome-line{margin:10px 0 0;max-width:330px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:14px;line-height:1.45}
+.welcome-go{min-height:54px;width:100%;max-width:420px}
+.linkbtn{border:0;background:none;color:var(--link);font-weight:600;font-size:14px;min-height:40px;padding:0 8px}
+.mo-anim .mo-body{transform-origin:60px 106px;animation:mo-breathe 4.5s ease-in-out infinite}
+.mo-anim .mo-eyes{transform-origin:60px 67px;animation:mo-blink 5s infinite}
+.mo-anim .mo-z{animation:mo-z 3s ease-in-out infinite}
+@keyframes mo-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
+@keyframes mo-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes mo-z{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes mo-wiggle{0%{transform:rotate(0)}25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes welcome-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome-avatar,.mo-anim .mo-body,.mo-anim .mo-eyes,.mo-anim .mo-z{animation:none}}
+.avatar-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 8px;border-radius:16px;border:1px solid var(--border);background:var(--card);min-width:72px}
+.avatar-pick[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--tint-ink);font-weight:600}

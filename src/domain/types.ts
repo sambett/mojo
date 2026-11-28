@@ -6,6 +6,7 @@ export type MealPillsStatus = "All taken" | "Some missed" | "All missed" | "None
 export type Unusual = "Travel" | "Ill" | "Late night out" | "Ramadan" | "Big routine change";
 export type ThemeChoice = "auto" | "light" | "dark";
 export type DecimalSep = "." | "," | "";
+export type AvatarColor = "sage" | "sand" | "sky" | "clay";
 
 /** One logged day. A night belongs to the day you wake up. All fields are optional. */
 export interface DayRecord {
@@ -48,6 +49,9 @@ export interface Settings {
   theme: ThemeChoice;
   decimal: DecimalSep;
   setupDone: boolean;
+  name: string; // what Mojo calls you on the welcome screen
+  avatar: AvatarColor;
+  welcome: boolean; // show the welcome screen when opening Mojo
 }
 
 /** When a medication is taken, as on the prescription. */
@@ -99,6 +103,9 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "auto",
   decimal: "",
   setupDone: false,
+  name: "",
+  avatar: "sage",
+  welcome: true,
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [

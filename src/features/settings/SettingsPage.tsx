@@ -8,6 +8,47 @@ import { downloadText, isAbort, shareFile } from "../../platform/files";
 import { useMojo } from "../../state/store";
 import { Chip, PageHeader, SelectButton } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
+import { Avatar, AVATAR_COLORS } from "../../ui/Avatar";
+import type { AvatarColor } from "../../domain/types";
+import { periodOf } from "../../domain/greeting";
+
+/** Your name and Mo's colour, for the welcome screen. */
+function YouSettings({ showWelcomeToggle = true }: { showWelcomeToggle?: boolean }) {
+  const { data, updateSettings } = useMojo();
+  const s = data.settings;
+  const period = periodOf(new Date());
+  return (
+    <section className="card pad col" style={{ gap: 14 }}>
+      <div className="col"><h2>You</h2><span className="s13 muted">For the welcome screen when you open Mojo</span></div>
+      <div className="col" style={{ gap: 6 }}>
+        <label className="lab" htmlFor="yourName">What should Mojo call you?</label>
+        <input id="yourName" type="text" value={s.name} maxLength={30} placeholder="Your name" onChange={(e) => updateSettings({ name: e.target.value })} />
+      </div>
+      <div className="col" style={{ gap: 8 }}>
+        <span className="lab">Mo's colour</span>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 8 }}>
+          {(Object.keys(AVATAR_COLORS) as AvatarColor[]).map((c) => (
+            <button key={c} className="avatar-pick" aria-pressed={s.avatar === c} onClick={() => updateSettings({ avatar: c })} aria-label={AVATAR_COLORS[c].label}>
+              <Avatar color={c} period={period === "night" ? "evening" : period} size={52} />
+              <span className="small">{AVATAR_COLORS[c].label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {showWelcomeToggle && (
+        <div className="col" style={{ gap: 6 }}>
+          <span className="lab">Welcome screen</span>
+          <div className="seg" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
+            {([[true, "Show"], [false, "Skip, open Today"]] as const).map(([v, l]) => (
+              <button key={l} aria-pressed={(s.welcome !== false) === v} onClick={() => updateSettings({ welcome: v })}>{l}</button>
+            ))}
+          </div>
+          <span className="small muted">Shows when you open Mojo after a few hours, or at a new part of the day.</span>
+        </div>
+      )}
+    </section>
+  );
+}
 
 type TimeKey = "amTime" | "pmTime" | "noonTime";
 
@@ -71,7 +112,8 @@ export function SetupPage() {
   return (
     <>
       <h1 style={{ marginTop: 8 }}>Welcome to Mojo</h1>
-      <p className="muted">Three quick settings, then you're ready. You can change them later in Settings.</p>
+      <p className="muted">A few quick settings, then you're ready. You can change them later in Settings.</p>
+      <YouSettings showWelcomeToggle={false} />
       <CoreSettings />
       <button className="btn primary block" style={{ minHeight: 54 }} onClick={() => { updateSettings({ setupDone: true }); window.location.hash = "today"; }}>Start using Mojo</button>
     </>
@@ -120,6 +162,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
+      <YouSettings />
       <CoreSettings />
       <section className="card pad col" style={{ gap: 12 }}>
         <h2>Look and Excel</h2>
