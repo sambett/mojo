@@ -26,6 +26,7 @@ export interface DayRecord {
   pees?: number;
   nightPees?: number;
   coffee?: number; // 0..6 (6 = 6+)
+  naps?: number[]; // length of each nap in minutes, in the order logged
   meal1?: string;
   meal2?: string;
   walk?: "Y" | "N";

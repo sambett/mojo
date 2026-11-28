@@ -19,7 +19,7 @@ Mojo has no backend and no account. Everything you log stays on your phone, insi
 |---|---|
 | Going to bed | Today › Morning › **Went to bed: Now**. Mojo enters sleeping mode, so night wake-ups and pees go to the next morning's row. |
 | Waking up | **I'm up** on the banner. |
-| During the day | Quick bar: **Water +**, **Pee +**, **Coffee +**, **Note**. Each tap shows **Undo** for 4 seconds. |
+| During the day | Quick bar: **Water +**, **Pee +**, **Coffee +**, **Note**. Each tap shows **Undo** for 4 seconds. Naps: Through the day › **Naps +**, then pick how long. |
 | Doses | **Taken now** marks the time; Mojo marks it **Late** if it is more than your limit after the usual time. **Skip** marks it Missed or None due. |
 | Evening | Mood (−5 to +5), evening dose, screen time, unusual day, note. |
 | Night | **Send today's row** › WhatsApp › your own chat. On the laptop, paste it into column A of the next empty row of the **Daily** sheet, then fill in the yes/no warning signs. |
@@ -29,7 +29,7 @@ A night belongs to the day you wake up, the same way as in the Excel tracker. Pa
 
 ## Excel compatibility
 
-The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v10.xlsx`, columns **A to AD**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
+The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`, columns **A to AF**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
 
 ## Backup and restore
 

@@ -107,6 +107,8 @@ function fromColumns(c: string[]): DayRecord {
   r.nightPees = n(c[24]);
   r.coffee = n(c[25]);
   if (c[26]) r.unusual = c[26] as DayRecord["unusual"];
+  const napCount = n(c[30]), napMin = n(c[31]);
+  if (napCount) r.naps = Array.from({ length: napCount }, () => Math.round((napMin ?? 0) / napCount));
   (Object.keys(r) as (keyof DayRecord)[]).forEach((k) => r[k] === undefined && delete r[k]);
   return r;
 }

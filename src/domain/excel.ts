@@ -1,5 +1,5 @@
 /**
- * The Excel "Daily" sheet layout (tracker v10, columns A..AD).
+ * The Excel "Daily" sheet layout (tracker v11, columns A..AF).
  * Keep this order in sync with the workbook: a pasted row must land in the right columns.
  */
 import { mealPillsStatus, sleepMinutes } from "./rules";
@@ -10,7 +10,7 @@ export const EXCEL_COLUMNS = [
   "Needed little sleep but felt full of energy?", "Racing thoughts or impulsive?", "Irritable?", "Very thirsty / peeing a lot?", "Walk?",
   "Screen time", "Daylight outdoors", "Stressful event today?", "First meal", "Second meal", "Notes", "Sleep quality",
   "Morning dose time", "Evening / night dose time", "Water (litres)", "Times peed", "Of which at night", "Coffee", "Unusual day?",
-  "Noon meds", "Noon dose time", "Before / after meal pills",
+  "Noon meds", "Noon dose time", "Before / after meal pills", "Naps", "Nap time (minutes)",
 ] as const;
 
 export function decimalSep(s: Settings, locale?: string): Exclude<DecimalSep, ""> {
@@ -36,7 +36,7 @@ export function cleanText(t: string | undefined): string {
 
 export const waterLitres = (glasses: number, glassMl: number) => (glasses * glassMl) / 1000;
 
-/** One day as the 30 cells of the Daily sheet, A..AD. Yes/no warning signs (I..L), daylight and stress stay empty: they are filled in Excel. */
+/** One day as the 32 cells of the Daily sheet, A..AF. Yes/no warning signs (I..L), daylight and stress stay empty: they are filled in Excel. */
 export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","): string[] {
   const sm = sleepMinutes(r);
   let note = cleanText(r.note);
@@ -69,6 +69,8 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
     r.noonOn ? r.noonStatus ?? "" : "None due",
     r.noonOn ? r.noon ?? "" : "",
     mealPillsStatus(r, s),
+    r.naps ? String(r.naps.length) : "",
+    r.naps?.length ? String(r.naps.reduce((a, b) => a + b, 0)) : "",
   ];
 }
 

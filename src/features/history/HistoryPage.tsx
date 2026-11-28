@@ -17,7 +17,7 @@ export function HistoryPage() {
           {dates.map((d) => {
             const r = data.days[d];
             const sm = sleepMinutes(r);
-            const bits = [sm != null && `${hm(sm)} sleep`, r.pees != null && `peed ${r.pees}`, (r.amStatus === "Missed" || r.pmStatus === "Missed") && "missed dose"].filter(Boolean);
+            const bits = [sm != null && `${hm(sm)} sleep`, r.pees != null && `peed ${r.pees}`, !!r.naps?.length && `${r.naps.length} nap${r.naps.length > 1 ? "s" : ""}`, (r.amStatus === "Missed" || r.pmStatus === "Missed") && "missed dose"].filter(Boolean);
             return (
               <button key={d} className="hist" onClick={() => open(d)}>
                 <span style={{ fontWeight: 600 }}>

@@ -7,7 +7,7 @@ describe("CSV backup", () => {
   data.settings = { ...DEFAULT_SETTINGS, amTime: "07:30", mealPills: { b1: true, a1: false, b2: false, a2: false }, setupDone: true };
   data.days = {
     "2026-11-26": { glasses: 2, recalled: true, sent: true },
-    "2026-11-28": { mood: -2, bed: "23:40", wake: "07:05", note: 'said "hi", then; left', mp: { b1: true }, noonOn: true, noon: "13:00", noonStatus: "Late", sent: false },
+    "2026-11-28": { mood: -2, bed: "23:40", wake: "07:05", note: 'said "hi", then; left', mp: { b1: true }, noonOn: true, noon: "13:00", noonStatus: "Late", naps: [30], sent: false },
   };
 
   for (const sep of [".", ","] as const) {

@@ -8,7 +8,7 @@ import { useMojo } from "../../state/store";
 import { isDark, partOfDay } from "../../theme/theme";
 import { Chip, Counter, PageHeader, Section, SelectButton } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
-import { useActions } from "./useActions";
+import { napLabel, useActions } from "./useActions";
 
 type SecKey = "morning" | "day" | "evening";
 
@@ -30,14 +30,14 @@ export function TodayPage() {
   const greeting = past ? "Logging a past day" : part === "evening" ? "This evening" : part === "day" ? "Good afternoon" : "Good morning";
   const logged = [
     r.bed && r.wake && "sleep", (r.am || r.amStatus) && "morning dose", r.glasses && "water", r.pees && "peeing",
-    r.coffee && "coffee", r.mood != null && "mood", (r.pm || r.pmStatus) && "evening dose",
+    r.coffee && "coffee", r.naps?.length && "naps", r.mood != null && "mood", (r.pm || r.pmStatus) && "evening dose",
   ].filter(Boolean) as string[];
   const water = r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : "0 L";
   const coffee = (r.coffee ?? 0) >= 6 ? "6+ cups" : `${r.coffee ?? 0} ${(r.coffee ?? 0) === 1 ? "cup" : "cups"}`;
 
   const summaries: Record<SecKey, string> = {
     morning: `${sm == null ? "Sleep not logged" : "Last night " + hm(sm)} · woke ${r.wakeups ?? 0}×${r.quality ? " · quality " + r.quality : ""} · ${r.am ? "dose " + r.am + " ✓" : r.amStatus ? "dose " + r.amStatus.toLowerCase() : "no morning dose yet"}`,
-    day: `Water ${water} · peed ${r.pees ?? 0} · coffee ${coffee}${r.walk ? " · walk " + (r.walk === "Y" ? "yes" : "no") : ""}`,
+    day: `Water ${water} · peed ${r.pees ?? 0} · coffee ${coffee}${r.naps?.length ? ` · ${r.naps.length} nap${r.naps.length > 1 ? "s" : ""}` : ""}${r.walk ? " · walk " + (r.walk === "Y" ? "yes" : "no") : ""}`,
     evening: r.mood != null || r.pm || r.pmStatus
       ? `Mood ${r.mood == null ? "not set" : signed(r.mood)}${r.pm ? " · dose " + r.pm + " ✓" : ""}`
       : "Later: mood, evening dose, screen time, unusual day, note",
@@ -184,6 +184,10 @@ function DayBody({ r, past, s, water, coffee }: { r: DayRecord; past: boolean; s
       <Counter label={<>Water <span className="num">{water}</span></>} sub={`${r.glasses ?? 0} × ${s.glassMl} ml`} onMinus={() => a.bump("glasses", -1)} onPlus={() => a.bump("glasses", 1)} minusLabel="Remove a glass" plusLabel="Add a glass" />
       <Counter label={<>Peed <span className="num">{peeCount}</span> {peeCount === 1 ? "time" : "times"}</>} sub={`${r.nightPees ?? 0} of them at night`} onMinus={() => a.bump("pees", -1)} onPlus={() => a.bump("pees", 1)} minusLabel="Remove one" plusLabel="Log one now" />
       <Counter label={<>Coffee <span className="num">{coffee}</span></>} sub="Tap + for each cup" onMinus={() => a.bump("coffee", -1)} onPlus={() => a.bump("coffee", 1)} minusLabel="One cup less" plusLabel="One more cup" />
+      <Counter
+        label={<>Naps <span className="num">{r.naps?.length ?? 0}</span></>}
+        sub={r.naps?.length ? `${r.naps.map(napLabel).join(" + ")} · ${napLabel(r.naps.reduce((x, y) => x + y, 0))} in total` : "Tap + after a nap, then pick how long"}
+        onMinus={a.removeNap} onPlus={a.addNap} minusLabel="Remove the last nap" plusLabel="Log a nap" />
       <div className="grid2" style={{ paddingTop: 12, borderTop: "1px solid var(--divider)" }}>
         {(["meal1", "meal2"] as const).map((k, i) => (
           <div key={k} className="col" style={{ gap: 6 }}>

@@ -12,6 +12,7 @@ const LIMITS: Record<CounterField, [number, number, string, string]> = {
   wakeups: [0, 9, "Night wake-up +1", "Night wake-up −1"],
 };
 const DOSE_NAME: Record<DoseKey, string> = { am: "Morning", pm: "Evening", noon: "Noon" };
+export const napLabel = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) : ""}` : `${m} min`);
 const statusKey = (k: DoseKey) => `${k}Status` as "amStatus" | "pmStatus" | "noonStatus";
 
 export function useActions() {
@@ -114,7 +115,21 @@ export function useActions() {
     mutateDay(date, (r) => { r[k] = t; }, `${k === "meal1" ? "First" : "Second"} meal · ${t}`);
   }
 
+  /** Nap: pick how long it was; each nap is kept so "−" removes the last one. */
+  function addNap() {
+    openSheet({
+      type: "list", title: "How long was the nap?", value: undefined,
+      options: [[15, "Short (about 15 min)"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 h 30"], [120, "2 hours or more"]].map(([v, l]) => ({ value: v, label: String(l) })),
+      onPick: (v) => mutateDay(date, (r) => { r.naps = [...(r.naps ?? []), Number(v)]; }, `Nap logged · ${napLabel(Number(v))} · ${whenLabel(date)}`),
+    });
+  }
+  function removeNap() {
+    const naps = data.days[date]?.naps ?? [];
+    if (!naps.length) return;
+    mutateDay(date, (r) => { r.naps = (r.naps ?? []).slice(0, -1); if (!r.naps.length) delete r.naps; }, "Nap removed");
+  }
+
   const set = (fn: (r: DayRecord) => void) => mutateDay(date, fn);
 
-  return { bump, setDose, editTime, bedNow, wakeNow, takeDose, doseMenu, skipDose, mealNow, set };
+  return { bump, setDose, editTime, bedNow, wakeNow, takeDose, doseMenu, skipDose, mealNow, addNap, removeNap, set };
 }

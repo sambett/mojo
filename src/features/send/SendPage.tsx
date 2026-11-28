@@ -4,6 +4,7 @@ import { csvCell } from "../../domain/backup";
 import { mealPillsStatus, moodWord, signed, sleepMinutes } from "../../domain/rules";
 import { copyText, downloadText, isAbort, shareFile, shareText } from "../../platform/files";
 import { useMojo } from "../../state/store";
+import { napLabel } from "../today/useActions";
 import { PageHeader } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
 
@@ -27,7 +28,8 @@ export function SendPage() {
     ["Walk", r.walk ? (r.walk === "Y" ? "Yes" : "No") : dash],
     ["Water", r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : dash],
     ["Times peed", r.pees == null ? dash : String(r.pees)], ["Of which at night", r.pees == null ? dash : String(r.nightPees ?? 0)],
-    ["Coffee", r.coffee == null ? dash : `${r.coffee} cups`], ["Unusual day", r.unusual ?? dash],
+    ["Coffee", r.coffee == null ? dash : `${r.coffee} cups`],
+    ["Naps", r.naps?.length ? `${r.naps.length} · ${napLabel(r.naps.reduce((x, y) => x + y, 0))}` : dash], ["Unusual day", r.unusual ?? dash],
   ];
   const missing = items.filter(([, v]) => v === dash).map(([k]) => k.toLowerCase());
 
