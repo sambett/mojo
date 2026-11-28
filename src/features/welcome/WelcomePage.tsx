@@ -21,7 +21,7 @@ export function WelcomePage({ onDone }: { onDone: () => void }) {
       <span className="welcome-brand">Mojo</span>
       <div className="welcome-mid">
         <button key={wiggle} className="welcome-avatar" onClick={() => setWiggle((w) => w + 1)} aria-label="Mo, your Mojo companion">
-          <Avatar color={s.avatar} period={period} size={156} animate />
+          <Avatar color={s.avatar} look={s.avatarStyle} period={period} size={156} animate />
         </button>
         <h1 className="welcome-hi">{greeting(now, s.name)}</h1>
         <p className="muted" style={{ margin: 0 }}>{fmtDate(today(now))}</p>

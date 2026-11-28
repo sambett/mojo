@@ -6,7 +6,8 @@ export type MealPillsStatus = "All taken" | "Some missed" | "All missed" | "None
 export type Unusual = "Travel" | "Ill" | "Late night out" | "Ramadan" | "Big routine change";
 export type ThemeChoice = "auto" | "light" | "dark";
 export type DecimalSep = "." | "," | "";
-export type AvatarColor = "sage" | "sand" | "sky" | "clay";
+export type AvatarColor = "sage" | "sky" | "lilac" | "clay" | "sand";
+export type AvatarStyle = "headphones" | "antenna" | "beanie" | "shades" | "orbit";
 
 /** One logged day. A night belongs to the day you wake up. All fields are optional. */
 export interface DayRecord {
@@ -51,6 +52,7 @@ export interface Settings {
   setupDone: boolean;
   name: string; // what Mojo calls you on the welcome screen
   avatar: AvatarColor;
+  avatarStyle: AvatarStyle;
   welcome: boolean; // show the welcome screen when opening Mojo
 }
 
@@ -105,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   setupDone: false,
   name: "",
   avatar: "sage",
+  avatarStyle: "headphones",
   welcome: true,
 };
 

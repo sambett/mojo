@@ -8,7 +8,7 @@ import { downloadText, isAbort, shareFile } from "../../platform/files";
 import { useMojo } from "../../state/store";
 import { Chip, PageHeader, SelectButton } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
-import { Avatar, AVATAR_COLORS } from "../../ui/Avatar";
+import { Avatar, AVATAR_COLORS, AVATAR_STYLES } from "../../ui/Avatar";
 import type { AvatarColor } from "../../domain/types";
 import { periodOf } from "../../domain/greeting";
 
@@ -24,12 +24,24 @@ function YouSettings({ showWelcomeToggle = true }: { showWelcomeToggle?: boolean
         <label className="lab" htmlFor="yourName">What should Mojo call you?</label>
         <input id="yourName" type="text" value={s.name} maxLength={30} placeholder="Your name" onChange={(e) => updateSettings({ name: e.target.value })} />
       </div>
+      <div className="mo-preview"><Avatar color={s.avatar} look={s.avatarStyle} period={period} size={110} animate /></div>
+      <div className="col" style={{ gap: 8 }}>
+        <span className="lab">Mo's style</span>
+        <div className="pick-row">
+          {AVATAR_STYLES.map(([k, label]) => (
+            <button key={k} className="avatar-pick" aria-pressed={s.avatarStyle === k} onClick={() => updateSettings({ avatarStyle: k })} aria-label={label}>
+              <Avatar color={s.avatar} look={k} period={period === "night" ? "afternoon" : period} size={46} />
+              <span className="small">{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="col" style={{ gap: 8 }}>
         <span className="lab">Mo's colour</span>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 8 }}>
+        <div className="pick-row">
           {(Object.keys(AVATAR_COLORS) as AvatarColor[]).map((c) => (
             <button key={c} className="avatar-pick" aria-pressed={s.avatar === c} onClick={() => updateSettings({ avatar: c })} aria-label={AVATAR_COLORS[c].label}>
-              <Avatar color={c} period={period === "night" ? "evening" : period} size={52} />
+              <span className="swatch" style={{ background: `radial-gradient(circle at 35% 30%, ${AVATAR_COLORS[c].light}, ${AVATAR_COLORS[c].body} 50%, ${AVATAR_COLORS[c].shade})` }} />
               <span className="small">{AVATAR_COLORS[c].label}</span>
             </button>
           ))}
@@ -43,7 +55,7 @@ function YouSettings({ showWelcomeToggle = true }: { showWelcomeToggle?: boolean
               <button key={l} aria-pressed={(s.welcome !== false) === v} onClick={() => updateSettings({ welcome: v })}>{l}</button>
             ))}
           </div>
-          <span className="small muted">Shows when you open Mojo after a few hours, or at a new part of the day.</span>
+          <span className="small muted">Shows every time you open Mojo, and when you come back after a minute away.</span>
         </div>
       )}
     </section>

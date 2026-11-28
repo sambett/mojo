@@ -126,14 +126,25 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 .welcome-line{margin:10px 0 0;max-width:330px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:14px;line-height:1.45}
 .welcome-go{min-height:54px;width:100%;max-width:420px}
 .linkbtn{border:0;background:none;color:var(--link);font-weight:600;font-size:14px;min-height:40px;padding:0 8px}
-.mo-anim .mo-body{transform-origin:60px 106px;animation:mo-breathe 4.5s ease-in-out infinite}
-.mo-anim .mo-eyes{transform-origin:60px 67px;animation:mo-blink 5s infinite}
-.mo-anim .mo-z{animation:mo-z 3s ease-in-out infinite}
-@keyframes mo-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
 @keyframes mo-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes mo-z{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes mo-wiggle{0%{transform:rotate(0)}25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
 @keyframes welcome-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.welcome,.welcome-avatar,.mo-anim .mo-body,.mo-anim .mo-eyes,.mo-anim .mo-z{animation:none}}
+.mo-anim .mo-float{animation:mo-float 4s ease-in-out infinite}
+.mo-anim .mo-shadow{transform-origin:60px 112px;animation:mo-shadow 4s ease-in-out infinite}
+.mo-anim .mo-body{transform-origin:60px 106px;animation:mo-breathe 4s ease-in-out infinite}
+.mo-anim .mo-eyes{transform-origin:60px 70px;animation:mo-blink 5s infinite}
+.mo-anim .mo-z{animation:mo-z 3s ease-in-out infinite}
+.mo-anim .mo-glow{animation:mo-glow 2.4s ease-in-out infinite}
+@keyframes mo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes mo-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.78);opacity:.6}}
+@keyframes mo-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.985)}}
+@keyframes mo-glow{0%,100%{opacity:.55}50%{opacity:1}}
+.mo-preview{display:flex;justify-content:center;padding:8px 0 4px}
+.pick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pick-row .avatar-pick{min-width:0;padding:6px 2px 8px}
+.pick-row .small{font-size:11px;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swatch{width:34px;height:34px;border-radius:999px;margin:6px 0 4px;display:block}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome-avatar,.mo-anim .mo-float,.mo-anim .mo-shadow,.mo-anim .mo-body,.mo-anim .mo-eyes,.mo-anim .mo-z,.mo-anim .mo-glow{animation:none}}
 .avatar-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px 8px;border-radius:16px;border:1px solid var(--border);background:var(--card);min-width:72px}
 .avatar-pick[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--tint-ink);font-weight:600}

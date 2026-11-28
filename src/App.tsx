@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChartsPage } from "./features/charts/ChartsPage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { SendPage } from "./features/send/SendPage";
@@ -7,44 +7,38 @@ import { TodayPage } from "./features/today/TodayPage";
 import { MedicationsPage } from "./features/medications/MedicationsPage";
 import { WeightPage } from "./features/weight/WeightPage";
 import { WelcomePage } from "./features/welcome/WelcomePage";
-import { shouldWelcome } from "./domain/greeting";
+import { welcomeOnResume } from "./domain/greeting";
 import { useMojo } from "./state/store";
 import { applyTheme, isDark } from "./theme/theme";
 import { Drawer, QuickBar, ToastBar } from "./ui/chrome";
 import { SheetHost } from "./ui/sheets";
 
-const WELCOME_KEY = "mojo.welcomeShown";
-function welcomeDue(): boolean {
-  let last: number | null = null;
-  try { last = Number(localStorage.getItem(WELCOME_KEY)) || null; } catch { /* no storage: show it */ }
-  return shouldWelcome(last, new Date());
-}
-function markWelcome() { try { localStorage.setItem(WELCOME_KEY, String(Date.now())); } catch { /* fine */ } }
-
 export function App() {
   const { data, route } = useMojo();
   const wantsWelcome = data.settings.setupDone && data.settings.welcome !== false;
-  const [welcome, setWelcome] = useState(() => wantsWelcome && welcomeDue());
+  // "fresh" = Mojo was just opened: after the welcome, go to Today. "resume" = back from the background: return to the same page.
+  const [welcome, setWelcome] = useState<null | "fresh" | "resume">(() => (wantsWelcome ? "fresh" : null));
+  const hiddenAt = useRef<number | null>(null);
   // Re-check the clock when the app comes back to the foreground (dark mode after 21:00, "today" changes).
   const [, setTick] = useState(0);
   useEffect(() => {
     const onVis = () => {
-      if (document.hidden) { markWelcome(); return; } // "away" counts from when you leave
+      if (document.hidden) { hiddenAt.current = Date.now(); return; }
       setTick((t) => t + 1);
-      if (wantsWelcome && welcomeDue()) setWelcome(true);
+      if (wantsWelcome && hiddenAt.current != null && welcomeOnResume(Date.now() - hiddenAt.current)) setWelcome((w) => w ?? "resume");
+      hiddenAt.current = null;
     };
     document.addEventListener("visibilitychange", onVis);
     const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
     return () => { document.removeEventListener("visibilitychange", onVis); window.clearInterval(id); };
   }, [wantsWelcome]);
-  useEffect(() => { if (welcome) markWelcome(); }, [welcome]);
   applyTheme(isDark(data.settings.theme));
 
   if (!data.settings.setupDone) {
     return (<><div className="wrap"><SetupPage /></div><SheetHost /></>);
   }
   if (welcome) {
-    return (<><WelcomePage onDone={() => { setWelcome(false); window.location.hash = "today"; window.scrollTo(0, 0); }} /><SheetHost /></>);
+    return (<><WelcomePage onDone={() => { if (welcome === "fresh") window.location.hash = "today"; setWelcome(null); window.scrollTo(0, 0); }} /><SheetHost /></>);
   }
   const Page = { today: TodayPage, send: SendPage, history: HistoryPage, charts: ChartsPage, meds: MedicationsPage, weight: WeightPage, settings: SettingsPage }[route];
   return (

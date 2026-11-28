@@ -27,7 +27,7 @@ export function Drawer() {
       <nav className="drawer" aria-label="Main menu">
         <div className="between" style={{ padding: "0 6px" }}>
           <div className="row" style={{ gap: 10 }}>
-            <Avatar color={data.settings.avatar} period={periodOf(new Date())} size={44} />
+            <Avatar color={data.settings.avatar} look={data.settings.avatarStyle} period={periodOf(new Date())} size={44} />
             <div className="col"><span style={{ font: "500 24px Fraunces, Georgia, serif" }}>Mojo</span><span className="small muted">{data.settings.name ? `Hey ${data.settings.name}` : "Your daily rhythm"}</span></div>
           </div>
           <button className="iconbtn" onClick={() => setDrawer(false)} aria-label="Close menu"><Icon.x /></button>

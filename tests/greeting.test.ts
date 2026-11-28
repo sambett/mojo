@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { greeting, periodOf, shouldWelcome, todayLine } from "../src/domain/greeting";
+import { greeting, periodOf, welcomeOnResume, todayLine } from "../src/domain/greeting";
 
 const at = (h: number, m = 0, d = 28) => new Date(2026, 10, d, h, m);
 
@@ -12,12 +12,10 @@ describe("welcome greeting", () => {
     expect(greeting(at(3), "")).toBe("Hey there");
     expect(periodOf(at(4, 59))).toBe("night");
   });
-  it("shows on a new part of the day or after 3 hours, not on quick returns", () => {
-    expect(shouldWelcome(null, at(15))).toBe(true);
-    expect(shouldWelcome(at(13).getTime(), at(14))).toBe(false);
-    expect(shouldWelcome(at(12).getTime(), at(15, 30))).toBe(true);
-    expect(shouldWelcome(at(17, 50).getTime(), at(18, 5))).toBe(true);
-    expect(shouldWelcome(at(16, 0, 27).getTime(), at(16))).toBe(true);
+  it("comes back after a minute away, not after a quick switch", () => {
+    expect(welcomeOnResume(10_000)).toBe(false);
+    expect(welcomeOnResume(60_000)).toBe(true);
+    expect(welcomeOnResume(5 * 3_600_000)).toBe(true);
   });
   it("says one calm line about today", () => {
     expect(todayLine({ bed: "23:00", wake: "07:20", mood: 1, glasses: 4 }, false, at(15), 250).replace(/\u00a0/g, " ")).toBe("So far today: 8 h 20 of sleep · mood +1 · 1 L of water.");

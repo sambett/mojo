@@ -34,10 +34,10 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 
 ## Welcome screen
 
-- When you open Mojo, **Mo** (Mojo's little companion) greets you for the time of day: *Good morning / Good afternoon / Good evening, Sam*, or *Hey Sam* late at night, with one calm line about today. **Open today** goes to Today.
-- Mo's face follows the day: bright in the morning, relaxed in the evening, asleep at night.
-- It shows on a fresh open, at a new part of the day, or after 3 hours away, not on every quick tap.
-- Settings › **You**: your name, Mo's colour (Sage, Sand, Sky, Clay), or skip the welcome screen.
+- Every time you open Mojo, **Mo** (Mojo's companion) floats in and greets you for the time of day: *Good morning / Good afternoon / Good evening, Sam*, or *Hey Sam* late at night, with one calm line about today. **Open today** goes to Today.
+- Coming back after a minute away shows it again and then returns you to the page you were on (a quick switch to WhatsApp and back doesn't).
+- Mo's face follows the day: bright eyes by day, relaxed in the evening, asleep at night.
+- Settings › **You**: your name, Mo's style (Headset, Antenna, Beanie, Shades, Orbit), Mo's colour (Sage, Sky, Lilac, Clay, Sand), or skip the welcome screen.
 
 ## Full-screen charts
 

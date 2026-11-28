@@ -22,13 +22,12 @@ export function greeting(now: Date, name: string): string {
   return n ? `${g}, ${n}` : g;
 }
 
-/** Show the welcome on a fresh open, a new part of the day, or after 3 hours away. Not on every quick tap. */
-export function shouldWelcome(lastShown: number | null, now: Date, gapHours = 3): boolean {
-  if (!lastShown) return true;
-  const last = new Date(lastShown);
-  if (last.toDateString() !== now.toDateString()) return true;
-  if (periodOf(last) !== periodOf(now)) return true;
-  return now.getTime() - lastShown >= gapHours * 3_600_000;
+/**
+ * Opening Mojo always shows the welcome. Coming back to it (it was still open in the background)
+ * shows it again after a minute away, so switching to WhatsApp and back for a few seconds doesn't.
+ */
+export function welcomeOnResume(awayMs: number, minAwayMs = 60_000): boolean {
+  return awayMs >= minAwayMs;
 }
 
 /** One calm, factual line about today. Never a to-do list. */
