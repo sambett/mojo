@@ -1,0 +1,82 @@
+/** Status values are stored in English on purpose: they match the Excel dropdowns exactly. */
+export type DoseStatus = "Taken" | "Late" | "Missed" | "None due";
+export type DoseKey = "am" | "pm" | "noon";
+export type MealPillKey = "b1" | "a1" | "b2" | "a2";
+export type MealPillsStatus = "All taken" | "Some missed" | "All missed" | "None due" | "";
+export type Unusual = "Travel" | "Ill" | "Late night out" | "Ramadan" | "Big routine change";
+export type ThemeChoice = "auto" | "light" | "dark";
+export type DecimalSep = "." | "," | "";
+
+/** One logged day. A night belongs to the day you wake up. All fields are optional. */
+export interface DayRecord {
+  bed?: string; // "HH:MM"
+  wake?: string;
+  wakeups?: number;
+  quality?: number; // 1..5
+  mood?: number; // -5..+5
+  am?: string;
+  amStatus?: DoseStatus;
+  pm?: string;
+  pmStatus?: DoseStatus;
+  noonOn?: boolean;
+  noon?: string;
+  noonStatus?: DoseStatus;
+  mp?: Partial<Record<MealPillKey, boolean>>;
+  glasses?: number;
+  pees?: number;
+  nightPees?: number;
+  coffee?: number; // 0..6 (6 = 6+)
+  meal1?: string;
+  meal2?: string;
+  walk?: "Y" | "N";
+  screen?: number; // 1..10 (10 = 10+)
+  unusual?: Unusual;
+  note?: string;
+  recalled?: boolean;
+  sent?: boolean;
+  updated?: number;
+}
+
+export interface Settings {
+  amTime: string;
+  pmTime: string;
+  noonTime: string;
+  lateMin: number;
+  glassMl: number;
+  mealPills: Record<MealPillKey, boolean>;
+  theme: ThemeChoice;
+  decimal: DecimalSep;
+  setupDone: boolean;
+}
+
+export interface MojoData {
+  settings: Settings;
+  days: Record<string, DayRecord>; // key: "YYYY-MM-DD"
+  sleepingRow: string | null; // set while you are in bed; night taps go to this row
+  lastBackup: string; // "YYYY-MM-DD" or ""
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  amTime: "08:00",
+  pmTime: "21:30",
+  noonTime: "13:00",
+  lateMin: 60,
+  glassMl: 250,
+  mealPills: { b1: false, a1: false, b2: false, a2: false },
+  theme: "auto",
+  decimal: "",
+  setupDone: false,
+};
+
+export const MEAL_PILLS: [MealPillKey, string][] = [
+  ["b1", "Before 1st meal"],
+  ["a1", "After 1st meal"],
+  ["b2", "Before 2nd meal"],
+  ["a2", "After 2nd meal"],
+];
+
+export const UNUSUAL_OPTIONS: Unusual[] = ["Travel", "Ill", "Late night out", "Ramadan", "Big routine change"];
+
+export function emptyData(): MojoData {
+  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "" };
+}

@@ -1,0 +1,132 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { addDays, nowHM, today, fmtDate } from "../domain/dates";
+import type { DayRecord, MojoData, Settings } from "../domain/types";
+import { localRepository, requestPersistentStorage } from "../storage/localRepository";
+import type { Repository } from "../storage/repository";
+
+export type Route = "today" | "send" | "history" | "charts" | "settings";
+export const ROUTES: Route[] = ["today", "send", "history", "charts", "settings"];
+
+export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
+export type SheetState =
+  | { type: "time"; title: string; value: string; onSave: (t: string) => void; onClear?: () => void }
+  | { type: "list"; title: string; sub?: string; options: ListOption[]; value: string | number | undefined; onPick: (v: string | number) => void; confirmLabel?: string }
+  | { type: "calendar" }
+  | { type: "note" }
+  | { type: "msg"; title: string; text: string };
+
+interface Toast { text: string; date: string; before: DayRecord | null }
+
+interface Store {
+  data: MojoData;
+  storageOk: boolean;
+  route: Route;
+  date: string;
+  setDate: (d: string) => void;
+  drawer: boolean;
+  setDrawer: (v: boolean) => void;
+  sheet: SheetState | null;
+  openSheet: (s: SheetState | null) => void;
+  toast: Toast | null;
+  undo: () => void;
+  /** Change one day. Marks it "not sent". New days older than yesterday are tagged "recalled". */
+  mutateDay: (date: string, fn: (r: DayRecord) => void, toastText?: string) => void;
+  updateSettings: (patch: Partial<Settings>) => void;
+  setSleepingRow: (d: string | null) => void;
+  markSent: (dates: string[]) => void;
+  setLastBackup: (d: string) => void;
+  mergeRestore: (days: Record<string, DayRecord>, settings: Settings | null) => void;
+  /** Row that night-time taps (pee, wake-ups) go to: the sleeping row while in bed, else the viewed day. */
+  activeRow: () => string;
+  whenLabel: (d: string) => string;
+}
+
+const Ctx = createContext<Store | null>(null);
+
+function readRoute(): Route {
+  const h = window.location.hash.replace("#", "") as Route;
+  return ROUTES.includes(h) ? h : "today";
+}
+
+export function MojoProvider({ children, repo = localRepository }: { children: ReactNode; repo?: Repository }) {
+  const [data, setData] = useState<MojoData>(() => repo.load());
+  const [storageOk, setStorageOk] = useState(true);
+  const [route, setRoute] = useState<Route>(readRoute);
+  const [date, setDate] = useState<string>(() => today());
+  const [drawer, setDrawer] = useState(false);
+  const [sheet, openSheet] = useState<SheetState | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => { requestPersistentStorage(); }, []);
+  useEffect(() => {
+    const onHash = () => { setRoute(readRoute()); setDrawer(false); openSheet(null); window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  // Latest data, readable synchronously so quick successive taps never lose an update.
+  const dataRef = useRef<MojoData>(data);
+  const commit = useCallback((next: MojoData) => {
+    dataRef.current = next;
+    setData(next);
+    setStorageOk(repo.save(next));
+  }, [repo]);
+
+  const showToast = useCallback((t: Toast) => {
+    setToast(t);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 4000);
+    try { navigator.vibrate?.(12); } catch { /* not supported */ }
+  }, []);
+
+  const whenLabel = useCallback((d: string) => (d === today() ? nowHM() : fmtDate(d, { weekday: "short", day: "numeric", month: "short" })), []);
+
+  const mutateDay = useCallback((d: string, fn: (r: DayRecord) => void, toastText?: string) => {
+    const prev = dataRef.current;
+    const before = prev.days[d] ? structuredClone(prev.days[d]) : null;
+    const r: DayRecord = structuredClone(prev.days[d] ?? {});
+    fn(r);
+    if (!before && d < addDays(today(), -1) && r.recalled === undefined) r.recalled = true;
+    r.sent = false;
+    r.updated = Date.now();
+    commit({ ...prev, days: { ...prev.days, [d]: r } });
+    if (toastText) showToast({ text: toastText, date: d, before });
+  }, [commit, showToast]);
+
+  const undo = useCallback(() => {
+    if (!toast) return;
+    window.clearTimeout(toastTimer.current);
+    const cur = dataRef.current;
+    const days = { ...cur.days };
+    if (toast.before === null) delete days[toast.date];
+    else days[toast.date] = toast.before;
+    commit({ ...cur, days });
+    setToast(null);
+  }, [toast, commit]);
+
+  const value = useMemo<Store>(() => ({
+    data, storageOk, route, date, setDate, drawer, setDrawer, sheet, openSheet, toast, undo, mutateDay,
+    updateSettings: (patch) => { const c = dataRef.current; commit({ ...c, settings: { ...c.settings, ...patch } }); },
+    setSleepingRow: (d) => commit({ ...dataRef.current, sleepingRow: d }),
+    markSent: (dates) => {
+      const c = dataRef.current;
+      const days = { ...c.days };
+      dates.forEach((d) => { if (days[d]) days[d] = { ...days[d], sent: true }; });
+      commit({ ...c, days });
+    },
+    setLastBackup: (d) => commit({ ...dataRef.current, lastBackup: d }),
+    mergeRestore: (days, settings) => { const c = dataRef.current; commit({ ...c, days: { ...c.days, ...days }, settings: settings ?? c.settings }); },
+    activeRow: () => data.sleepingRow ?? date,
+    whenLabel,
+  }), [data, storageOk, route, date, drawer, sheet, toast, undo, mutateDay, commit, whenLabel]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useMojo(): Store {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("useMojo must be used inside MojoProvider");
+  return s;
+}

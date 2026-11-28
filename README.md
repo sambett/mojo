@@ -1,9 +1,75 @@
 # Mojo
 
-A calm phone app to log sleep, doses, mood, water, peeing, coffee and more during the day,
-then send each day's row to the Excel tracker.
+A calm phone app for logging your daily rhythm (sleep, doses, mood, water, peeing, coffee, meals) as things happen, then sending each day's row to an Excel tracker.
 
-- Live app: https://sambett.github.io/mojo/
-- Install on Android: open the link in Chrome, menu (three dots), "Install app".
-- Data stays on the phone (browser storage). Back up weekly from Settings (CSV, Google Drive).
-- Updating: change files, bump `VERSION` in `sw.js`.
+**Live app:** https://sambett.github.io/mojo/
+
+Mojo has no backend and no account. Everything you log stays on your phone, inside the app. Nothing is sent anywhere unless you share it yourself.
+
+## Install it on your phone (Android)
+
+1. Open https://sambett.github.io/mojo/ in **Chrome**.
+2. Tap **⋮**, then **Install app** (or "Add to Home screen").
+3. Mojo appears in your app drawer. It opens full screen and works offline.
+4. On first launch, set your dose times, how late counts as late, your meal pills and your glass size.
+
+## Daily use
+
+| When | What |
+|---|---|
+| Going to bed | Today › Morning › **Went to bed: Now**. Mojo enters sleeping mode, so night wake-ups and pees go to the next morning's row. |
+| Waking up | **I'm up** on the banner. |
+| During the day | Quick bar: **Water +**, **Pee +**, **Coffee +**, **Note**. Each tap shows **Undo** for 4 seconds. |
+| Doses | **Taken now** marks the time; Mojo marks it **Late** if it is more than your limit after the usual time. **Skip** marks it Missed or None due. |
+| Evening | Mood (−5 to +5), evening dose, screen time, unusual day, note. |
+| Night | **Send today's row** › WhatsApp › your own chat. On the laptop, paste it into column A of the next empty row of the **Daily** sheet, then fill in the yes/no warning signs. |
+| Weekly | Settings › **Save backup (CSV)** › Google Drive. |
+
+A night belongs to the day you wake up, the same way as in the Excel tracker. Past days can be filled in with the calendar. Days filled in 2 or more days later are tagged `[recalled]` in Notes.
+
+## Excel compatibility
+
+The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v10.xlsx`, columns **A to AD**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
+
+## Backup and restore
+
+- **Save backup (CSV):** one complete file with every day logged so far, one row per day, in the Excel column order. It opens in Excel. The newest file contains everything, so keep the latest one (on Google Drive).
+- **Restore from CSV:** brings every day back into Mojo; Charts fill in again. Days in the file replace the same days in the app.
+
+## Project structure
+
+```
+src/
+  domain/        pure rules, no UI: types, Excel row mapping (A..AD), CSV backup, dose and night rules, chart stats
+  storage/       Repository interface + phone storage implementation (swap for a database later)
+  state/         app state (React context): data, selected day, sheets, toast/undo
+  platform/      share / download / copy through the phone's own menus
+  ui/            reusable pieces: controls, bottom sheets (time picker, calendar, lists), drawer, quick bar
+  features/      one folder per screen: today, send, history, charts, settings
+  theme/         colours (light + evening dark mode)
+public/          manifest, service worker (offline), icons
+tests/           Vitest: Excel row order, CSV round trip, night and dose rules
+.github/workflows/deploy.yml   test, build and publish to GitHub Pages on every push to main
+```
+
+Stack: React 18, TypeScript, Vite, Vitest. Data is stored under the browser storage key `mojo.v1`. It's the same key as the first single-file version, so earlier entries carry over.
+
+## Development
+
+```bash
+npm install
+npm run dev        # local server
+npm test           # unit tests
+npm run build      # production build into dist/
+```
+
+Every push to `main` runs the tests, builds the app and deploys it to GitHub Pages (Settings › Pages › Source: **GitHub Actions**). When you change files that the phone caches, bump `VERSION` in `public/sw.js` so installed apps pick up the update.
+
+## Roadmap
+
+- Android app with Capacitor: automatic screen time, steps, reliable reminders
+- Database (Supabase) behind the same `Repository` interface, for phone and laptop sync
+- Optional French screens (data stays in English)
+- Analysis and personal models built on the logged data
+
+Mojo is a personal tool to support conversations with a psychiatrist. It does not give medical advice.

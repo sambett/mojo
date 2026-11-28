@@ -1,0 +1,174 @@
+import { useRef } from "react";
+import { fmtDate, today } from "../../domain/dates";
+import { backupCSV, readBackup } from "../../domain/backup";
+import { decimalSep } from "../../domain/excel";
+import type { Settings, ThemeChoice } from "../../domain/types";
+import { MEAL_PILLS } from "../../domain/types";
+import { downloadText, isAbort, shareFile } from "../../platform/files";
+import { useMojo } from "../../state/store";
+import { Chip, PageHeader, SelectButton } from "../../ui/controls";
+import { Icon } from "../../ui/Icons";
+
+type TimeKey = "amTime" | "pmTime" | "noonTime";
+
+/** Dose times, meal pills and glass size. Shown on first launch (setup) and inside Settings. */
+function CoreSettings() {
+  const { data, updateSettings, openSheet } = useMojo();
+  const s = data.settings;
+  const time = (k: TimeKey, title: string) => openSheet({ type: "time", title, value: s[k], onSave: (t) => updateSettings({ [k]: t } as Partial<Settings>) });
+  const timeField = (k: TimeKey, label: string, title: string) => (
+    <div className="col" style={{ gap: 6 }}>
+      <span className="lab">{label}</span>
+      <SelectButton label={`${label} dose time, now ${s[k]}`} placeholder="" value={<span className="num" style={{ fontWeight: 600, fontSize: 17 }}>{s[k]}</span>} icon={<Icon.clock />} onClick={() => time(k, title)} />
+    </div>
+  );
+  return (
+    <>
+      <section className="card pad col" style={{ gap: 14 }}>
+        <div className="col"><h2>Usual dose times</h2><span className="s13 muted">Used to mark a dose on time or late</span></div>
+        <div className="grid2">
+          {timeField("amTime", "Morning", "Usual morning dose")}
+          {timeField("pmTime", "Evening / night", "Usual evening / night dose")}
+        </div>
+        {timeField("noonTime", "Noon (on days you have it)", "Usual noon dose")}
+        <div className="col" style={{ gap: 6 }}>
+          <span className="lab">Counts as late after</span>
+          <SelectButton label="Counts as late after" placeholder="" value={`${s.lateMin} minutes`} onClick={() => openSheet({
+            type: "list", title: "Counts as late after", value: s.lateMin,
+            options: [30, 45, 60, 90, 120].map((v) => ({ value: v, label: v === 120 ? "2 hours" : `${v} minutes` })),
+            onPick: (v) => updateSettings({ lateMin: Number(v) }),
+          })} />
+        </div>
+        <div className="col" style={{ gap: 8 }}>
+          <span className="lab">Pills before or after meals</span>
+          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+            {MEAL_PILLS.map(([k, label]) => (
+              <Chip key={k} check pressed={s.mealPills[k]} onClick={() => updateSettings({ mealPills: { ...s.mealPills, [k]: !s.mealPills[k] } })}>{label}</Chip>
+            ))}
+          </div>
+          <span className="small muted">Pick the ones you take. Each shows as a tap button next to your meals.</span>
+        </div>
+        <p className="small muted">For reminders, set alarms in your phone's clock app.</p>
+      </section>
+      <section className="card pad col" style={{ gap: 12 }}>
+        <h2>Water</h2>
+        <div className="col" style={{ gap: 6 }}>
+          <span className="lab">One tap adds</span>
+          <SelectButton label="One tap adds" placeholder="" value={`${s.glassMl} ml`} onClick={() => openSheet({
+            type: "list", title: "One tap adds", value: s.glassMl,
+            options: [[200, "200 ml (small cup)"], [250, "250 ml (a glass or coffee cup)"], [330, "330 ml (can)"], [500, "500 ml (bottle)"]].map(([v, l]) => ({ value: v, label: String(l) })),
+            onPick: (v) => updateSettings({ glassMl: Number(v) }),
+          })} />
+          <span className="small muted">A coffee-cup size glass is about 250 ml.</span>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function SetupPage() {
+  const { updateSettings } = useMojo();
+  return (
+    <>
+      <h1 style={{ marginTop: 8 }}>Welcome to Mojo</h1>
+      <p className="muted">Three quick settings, then you're ready. You can change them later in Settings.</p>
+      <CoreSettings />
+      <button className="btn primary block" style={{ minHeight: 54 }} onClick={() => { updateSettings({ setupDone: true }); window.location.hash = "today"; }}>Start using Mojo</button>
+    </>
+  );
+}
+
+export function SettingsPage() {
+  const { data, updateSettings, openSheet, setLastBackup, mergeRestore } = useMojo();
+  const s = data.settings;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const count = Object.keys(data.days).length;
+
+  const saveBackup = async (where: string) => {
+    const name = `mojo-backup-${today()}.csv`;
+    const csv = backupCSV(data, decimalSep(s));
+    const ok = () => { setLastBackup(today()); openSheet({ type: "msg", title: "Backup saved", text: `${name} has every day you have logged so far (${count} ${count === 1 ? "day" : "days"}).` }); };
+    const fail = () => openSheet({ type: "msg", title: "Backup not saved", text: "Saving was cancelled or is not available here. Try again." });
+    try {
+      if (where === "phone") await downloadText(name, csv, "text/csv");
+      else if (where === "drive") {
+        try { await shareFile(name, csv, "text/csv"); } catch (e) { if (isAbort(e)) return fail(); await downloadText(name, csv, "text/csv"); }
+      } else {
+        await downloadText(name, csv, "text/csv");
+        try { await shareFile(name, csv, "text/csv"); } catch { /* the download already worked */ }
+      }
+      ok();
+    } catch { fail(); }
+  };
+
+  const onFile = (f: File | undefined) => {
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let n = 0;
+      try {
+        const res = readBackup(String(fr.result));
+        n = res.count;
+        if (n) mergeRestore(res.days, res.settings);
+      } catch { n = 0; }
+      openSheet({ type: "msg", title: n ? "Restored" : "Nothing restored", text: n ? `${n} ${n === 1 ? "day is" : "days are"} back in Mojo. Charts are filled in again.` : "That file doesn't look like a Mojo backup." });
+    };
+    fr.readAsText(f);
+  };
+
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <CoreSettings />
+      <section className="card pad col" style={{ gap: 12 }}>
+        <h2>Look and Excel</h2>
+        <div className="col" style={{ gap: 6 }}>
+          <span className="lab">Dark mode</span>
+          <div className="seg">
+            {([["auto", "After 21:00"], ["light", "Always light"], ["dark", "Always dark"]] as [ThemeChoice, string][]).map(([v, l]) => (
+              <button key={v} aria-pressed={s.theme === v} onClick={() => updateSettings({ theme: v })}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="col" style={{ gap: 6 }}>
+          <span className="lab">Your Excel writes decimals as</span>
+          <div className="seg" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
+            {([[".", "7.5 (point)"], [",", "7,5 (comma)"]] as const).map(([v, l]) => (
+              <button key={v} aria-pressed={decimalSep(s) === v} onClick={() => updateSettings({ decimal: v })}>{l}</button>
+            ))}
+          </div>
+          <span className="small muted">If sleep hours or water show as text or dates in Excel, switch this.</span>
+        </div>
+      </section>
+      <section className="card pad col" style={{ gap: 12 }}>
+        <h2>How days are counted</h2>
+        <p className="s13 muted">A night belongs to the day you wake up. Tapping "Went to bed" at 23:40 on Friday puts it on Saturday's row, the same way as in Excel.</p>
+      </section>
+      <section className="card pad col" style={{ gap: 12 }}>
+        <div className="col"><h2>Backup</h2><span className="s13 muted">{count} days stored · last backup: {data.lastBackup ? fmtDate(data.lastBackup, { day: "numeric", month: "long" }) : "never"}</span></div>
+        <div className="grid2">
+          <button className="btn primary" onClick={() => openSheet({
+            type: "list", title: "Save backup to", sub: "One file with every day logged so far. Keep the newest one.", value: "drive", confirmLabel: "Save",
+            options: [
+              { value: "drive", label: "Google Drive", hint: "Recommended: opens the share menu, pick Drive." },
+              { value: "phone", label: "This phone (Downloads)", hint: "Quick, but lost if the phone is reset or lost." },
+              { value: "both", label: "Both", hint: "Saves to Downloads, then opens the share menu for Drive." },
+            ],
+            onPick: (v) => saveBackup(String(v)),
+          })}>Save backup (CSV)</button>
+          <button className="btn" onClick={() => openSheet({
+            type: "list", title: "Restore from", sub: "Your days come back into Mojo, and Charts fill in again. Days in the file replace the same days here.", value: "drive", confirmLabel: "Choose file",
+            options: [
+              { value: "drive", label: "Google Drive", hint: "In the file picker, open Drive from the side menu." },
+              { value: "phone", label: "This phone (Downloads)", hint: "Pick a backup saved in Downloads." },
+            ],
+            onPick: () => fileRef.current?.click(),
+          })}>Restore from CSV</button>
+        </div>
+        <p className="small muted">Each backup is one complete CSV file with every day so far, one row per day. Keep the newest one, and save it to Google Drive once a week. It opens in Excel.</p>
+        <input ref={fileRef} id="restoreFile" type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      </section>
+      <p className="small muted">Mojo keeps everything on this phone. Nothing is sent anywhere unless you share it.</p>
+    </>
+  );
+}
