@@ -6,12 +6,17 @@ import { isShortNight, lastDates, mean, usualSleep } from "../../domain/stats";
 import type { DayRecord } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { PageHeader } from "../../ui/controls";
+import { Icon } from "../../ui/Icons";
+import type { ChartKind } from "../../domain/series";
+import { ChartViewer } from "./ChartViewer";
 
 const W = 320;
 
 export function ChartsPage() {
   const { data } = useMojo();
   const [n, setN] = useState(14);
+  const [view, setView] = useState<ChartKind | null>(null);
+  if (view) return <ChartViewer kind={view} onClose={() => setView(null)} />;
   const end = today();
   const dates = lastDates(end, n);
   const has = dates.some((d) => data.days[d]);
@@ -24,14 +29,14 @@ export function ChartsPage() {
       </div>
       {!has ? <div className="empty">No days logged in this period yet. Charts appear as you log.</div> : (
         <>
-          <MoodChart dates={dates} days={data.days} />
-          <SleepChart dates={dates} days={data.days} end={end} />
-          <SleepWindow days={data.days} end={end} />
-          <WaterPee days={data.days} end={end} />
-          <Doses days={data.days} end={end} />
+          <MoodChart dates={dates} days={data.days} onOpen={() => setView("mood")} />
+          <SleepChart dates={dates} days={data.days} end={end} onOpen={() => setView("sleep")} />
+          <SleepWindow days={data.days} end={end} onOpen={() => setView("window")} />
+          <WaterPee days={data.days} end={end} onOpen={setView} />
+          <Doses days={data.days} end={end} onOpen={() => setView("doses")} />
           <div className="grid2">
-            <Tile title="Coffee" unit=" cups" max={6} vals={lastDates(end, 7).map((d) => data.days[d]?.coffee ?? null)} />
-            <Tile title="Screen time" unit=" h" max={10} vals={lastDates(end, 7).map((d) => data.days[d]?.screen ?? null)} />
+            <Tile title="Coffee" unit=" cups" max={6} vals={lastDates(end, 7).map((d) => data.days[d]?.coffee ?? null)} onOpen={() => setView("coffee")} />
+            <Tile title="Screen time" unit=" h" max={10} vals={lastDates(end, 7).map((d) => data.days[d]?.screen ?? null)} onOpen={() => setView("screen")} />
           </div>
           <p className="small muted">These charts are for you to notice patterns, not to judge a day. Share anything that worries you with your psychiatrist.</p>
         </>
@@ -43,7 +48,7 @@ export function ChartsPage() {
 type Days = Record<string, DayRecord>;
 const barW = (n: number) => { const gap = n > 14 ? 2 : 4; return { gap, bw: (W - gap * (n - 1)) / n }; };
 
-function MoodChart({ dates, days }: { dates: string[]; days: Days }) {
+function MoodChart({ dates, days, onOpen }: { dates: string[]; days: Days; onOpen: () => void }) {
   const { gap, bw } = barW(dates.length);
   const vals = dates.map((d) => days[d]?.mood).filter((m): m is number => m != null);
   const avg = mean(vals);
@@ -62,11 +67,12 @@ function MoodChart({ dates, days }: { dates: string[]; days: Days }) {
         })}
       </svg>
       <div className="between small muted"><span>+5 high</span><span>0 stable</span><span>−5 low</span></div>
+      <OpenFull onOpen={onOpen} />
     </section>
   );
 }
 
-function SleepChart({ dates, days, end }: { dates: string[]; days: Days; end: string }) {
+function SleepChart({ dates, days, end, onOpen }: { dates: string[]; days: Days; end: string; onOpen: () => void }) {
   const { gap, bw } = barW(dates.length);
   const usual = usualSleep(days, end);
   const hrs = dates.map((d) => sleepMinutes(days[d])).filter((m): m is number => m != null).map((m) => m / 60);
@@ -91,11 +97,12 @@ function SleepChart({ dates, days, end }: { dates: string[]; days: Days; end: st
         <span><i className="sw" style={{ background: "var(--warn)" }} />2 h+ under your usual</span>
         <span><i style={{ width: 14, borderTop: "2px dashed var(--muted)" }} />Your usual (4-week average)</span>
       </div>
+      <OpenFull onOpen={onOpen} />
     </section>
   );
 }
 
-function SleepWindow({ days, end }: { days: Days; end: string }) {
+function SleepWindow({ days, end, onOpen }: { days: Days; end: string; onOpen: () => void }) {
   return (
     <section className="card pad col" style={{ gap: 8 }}>
       <div className="col"><h2>Bed and wake times</h2><span className="small muted">Last 7 nights. Bars lining up means a steady rhythm.</span></div>
@@ -117,11 +124,12 @@ function SleepWindow({ days, end }: { days: Days; end: string }) {
           </div>
         );
       })}
+      <OpenFull onOpen={onOpen} />
     </section>
   );
 }
 
-function WaterPee({ days, end }: { days: Days; end: string }) {
+function WaterPee({ days, end, onOpen }: { days: Days; end: string; onOpen: (k: ChartKind) => void }) {
   const { data } = useMojo();
   const sep = decimalSep(data.settings);
   const d7 = lastDates(end, 7);
@@ -148,11 +156,12 @@ function WaterPee({ days, end }: { days: Days; end: string }) {
         })}
       </svg>
       <div className="row small muted" style={{ justifyContent: "space-between" }}>{d7.map((d) => <span key={d} style={{ width: 40, textAlign: "center" }}>{weekdayLetter(d)}</span>)}</div>
+      <div className="row" style={{ justifyContent: "flex-end", gap: 14 }}><OpenFull onOpen={() => onOpen("water")} label="Water full screen" /><OpenFull onOpen={() => onOpen("pees")} label="Peeing full screen" /></div>
     </section>
   );
 }
 
-function Doses({ days, end }: { days: Days; end: string }) {
+function Doses({ days, end, onOpen }: { days: Days; end: string; onOpen: () => void }) {
   const d7 = lastDates(end, 7);
   let on = 0, late = 0, miss = 0;
   const rows = (["am", "pm"] as const).map((k) => (
@@ -180,11 +189,12 @@ function Doses({ days, end }: { days: Days; end: string }) {
         <span><i className="sw" style={{ borderRadius: 999, border: "2px solid var(--warn)" }} />Late</span>
         <span><b style={{ color: "var(--warn)" }}>×</b>Missed</span>
       </div>
+      <OpenFull onOpen={onOpen} />
     </section>
   );
 }
 
-function Tile({ title, vals, max, unit }: { title: string; vals: (number | null)[]; max: number; unit: string }) {
+function Tile({ title, vals, max, unit, onOpen }: { title: string; vals: (number | null)[]; max: number; unit: string; onOpen: () => void }) {
   const avg = mean(vals.filter((v): v is number => v != null));
   return (
     <section className="card pad col" style={{ gap: 6 }}>
@@ -194,6 +204,15 @@ function Tile({ title, vals, max, unit }: { title: string; vals: (number | null)
       <div className="row" style={{ alignItems: "flex-end", gap: 4, height: 30 }}>
         {vals.map((v, i) => <div key={i} style={{ flex: 1, height: Math.max(3, Math.round(((v ?? 0) / max) * 30)), borderRadius: 3, background: i === 6 ? "var(--accent)" : "var(--bar-off)" }} />)}
       </div>
+      <OpenFull onOpen={onOpen} label="Full screen" />
     </section>
+  );
+}
+
+function OpenFull({ onOpen, label = "Open full screen" }: { onOpen: () => void; label?: string }) {
+  return (
+    <button className="link" onClick={onOpen} style={{ alignSelf: "flex-end", display: "flex", alignItems: "center", gap: 6 }}>
+      {label} <Icon.expand />
+    </button>
   );
 }

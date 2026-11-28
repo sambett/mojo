@@ -32,6 +32,13 @@ A night belongs to the day you wake up, the same way as in the Excel tracker. Pa
 
 The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`, columns **A to AF**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).
 
+## Full-screen charts
+
+- Tap **Open full screen** under any chart. Bars keep a fixed width, so months of data never squash: the chart opens at today and you **swipe right to go back in time**.
+- **Week / Month / Year (weekly)** zoom. Year shows one bar per Monday-to-Sunday week (the average).
+- Tap a bar to see its date and values. ✕ or the phone's back button closes it.
+- Turn the phone sideways for a wider view (auto-rotate on), or tap the rotate button to force landscape in the installed app.
+
 ## Medications and weight
 
 - **Prescriptions in, history out.** Enter each paper prescription; Mojo works out when every medication started, changed dose or schedule, and stopped (it stops when a later prescription no longer lists it). A prescription marked **Stopped all medication** starts a gap.
