@@ -3,6 +3,7 @@
  * Keep this order in sync with the workbook: a pasted row must land in the right columns.
  */
 import { dayDownUp, isMixed, mixedTag } from "./mood";
+import { excelSignCells } from "./signals";
 import { mealPillsStatus, sleepMinutes } from "./rules";
 import type { DayRecord, DecimalSep, Settings } from "./types";
 
@@ -37,7 +38,7 @@ export function cleanText(t: string | undefined): string {
 
 export const waterLitres = (glasses: number, glassMl: number) => (glasses * glassMl) / 1000;
 
-/** One day as the 32 cells of the Daily sheet, A..AF. Yes/no warning signs (I..L), daylight and stress stay empty: they are filled in Excel. */
+/** One day as the 32 cells of the Daily sheet, A..AF. Yes/no columns (I..L, M, P) get Y / N when logged in Mojo, and stay empty otherwise so you can fill them in Excel. */
 export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","): string[] {
   const sm = sleepMinutes(r);
   let note = cleanText(r.note);
@@ -45,6 +46,7 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
   if (isMixed(du)) note = note ? `${mixedTag(du!)} ${note}` : mixedTag(du!);
   if (r.recalled) note = note ? `[recalled] ${note}` : "[recalled]";
   const str = (v: number | undefined) => (v == null ? "" : String(v));
+  const ex = excelSignCells(r);
   return [
     date,
     str(r.mood),
@@ -54,10 +56,10 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
     str(r.wakeups),
     r.amStatus ?? "",
     r.pmStatus ?? "",
-    "", "", "", "",
-    r.walk ?? "",
+    ex.I, ex.J, ex.K, ex.L,
+    ex.M,
     str(r.screen),
-    "", "",
+    "", ex.P,
     r.meal1 ?? "",
     r.meal2 ?? "",
     note,

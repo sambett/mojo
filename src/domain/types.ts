@@ -1,3 +1,5 @@
+import { DEFAULT_SIGNS } from "./signals";
+import type { Sign } from "./signals";
 /** Status values are stored in English on purpose: they match the Excel dropdowns exactly. */
 export type DoseStatus = "Taken" | "Late" | "Missed" | "None due";
 export type DoseKey = "am" | "pm" | "noon";
@@ -28,6 +30,15 @@ export interface DayRecord {
   /** −5..+5, the Excel "Mood" column. Worked out from `checks` when there are check-ins; typed directly in older days. */
   mood?: number;
   checks?: MoodCheck[];
+  energy?: number; // −3..+3
+  anx?: number; // anxiety 0..10
+  signs?: Record<string, boolean>; // early signs: true = yes today, false = no
+  stress?: number; // 0 none, 1 some, 2 a lot (negative stress or conflict)
+  win?: boolean; // exciting win or big new project
+  walkLvl?: number; // index in WALK_LEVELS
+  dayLvl?: number; // index in DAYLIGHT_LEVELS
+  dayAM?: boolean; // some of the daylight was before noon
+  at?: string[]; // when entries were made, "YYYY-MM-DDTHH:MM" (silent; for analysis)
   am?: string;
   amStatus?: DoseStatus;
   pm?: string;
@@ -73,6 +84,7 @@ export interface Settings {
   lang: Lang; // screens only: data is always saved in English
   autoColor: AutoColor; // Mo (and the whole app) changes colour by itself
   haptics: boolean; // short vibration on taps
+  signs: Sign[]; // "my early signs" list
 }
 
 export type AutoColor = "off" | "daily" | "weekly";
@@ -158,6 +170,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lang: "en",
   autoColor: "off",
   haptics: true,
+  signs: DEFAULT_SIGNS,
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [

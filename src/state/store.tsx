@@ -5,6 +5,7 @@ import type { DayRecord, MojoData, Settings } from "../domain/types";
 import type { RestoreResult } from "../domain/backup";
 import { localRepository, normalize, requestPersistentStorage } from "../storage/localRepository";
 import { snapshot } from "../platform/snapshots";
+import { stamp } from "../domain/signals";
 import type { Repository } from "../storage/repository";
 
 export type Route = "today" | "send" | "history" | "charts" | "meds" | "weight" | "scales" | "settings";
@@ -100,6 +101,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
     const before = prev.days[d] ? structuredClone(prev.days[d]) : null;
     const r: DayRecord = structuredClone(prev.days[d] ?? {});
     fn(r);
+    stamp(r);
     if (!before && (d < addDays(today(), -1) || recallRef.current.has(d)) && r.recalled === undefined) r.recalled = true;
     r.sent = false;
     r.updated = Date.now();

@@ -5,6 +5,8 @@ import { formatNumber, decimalSep, waterLitres } from "../../domain/excel";
 import { activeMealPills, mealPillsStatus, sleepMinutes, usualTime } from "../../domain/rules";
 import { dayDownUp, moodSummary } from "../../domain/mood";
 import { MoodCard } from "./MoodCard";
+import { EarlySigns, StressWin, WalkDaylight } from "./SignalInputs";
+import { WALK_LEVELS } from "../../domain/signals";
 import { MoNod, WeekDots } from "./TodayExtras";
 import { DueCards } from "./DueCards";
 import type { DayRecord, DoseKey, Settings } from "../../domain/types";
@@ -36,7 +38,7 @@ export function TodayPage() {
   const greeting = t(past ? "Logging a past day" : part === "evening" ? "This evening" : part === "day" ? "Good afternoon" : "Good morning");
   const logged = [
     r.bed && r.wake && "sleep", (r.am || r.amStatus) && "morning dose", r.glasses && "water", r.pees && "peeing",
-    r.coffee && "coffee", r.naps?.length && "naps", (r.checks?.length || r.mood != null) && "mood", (r.pm || r.pmStatus) && "evening dose",
+    r.coffee && "coffee", r.naps?.length && "naps", (r.checks?.length || r.mood != null) && "mood", r.energy != null && "energy", r.anx != null && "anxiety", r.signs && "early signs", r.stress != null && "stress", (r.pm || r.pmStatus) && "evening dose",
   ].filter(Boolean).map((x) => t(x as string));
   const water = r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : "0 L";
   const coffee = (r.coffee ?? 0) >= 6 ? t("6+ cups") : t((r.coffee ?? 0) === 1 ? "{n} cup" : "{n} cups", { n: r.coffee ?? 0 });
@@ -50,7 +52,7 @@ export function TodayPage() {
     day: [
       `${t("Water")} ${water}`, t("peed {n}", { n: r.pees ?? 0 }), `${t("coffee")} ${coffee}`,
       ...(r.naps?.length ? [t(r.naps.length > 1 ? "{n} naps" : "{n} nap", { n: r.naps.length })] : []),
-      ...(r.walk ? [`${t("walk")} ${t(r.walk === "Y" ? "yes" : "no")}`] : []),
+      ...(r.walkLvl != null ? [`${t("walk")} ${t(WALK_LEVELS[r.walkLvl]).toLowerCase()}`] : r.walk ? [`${t("walk")} ${t(r.walk === "Y" ? "yes" : "no")}`] : []),
     ].join(" · "),
     evening: r.pm || r.pmStatus || r.screen || r.unusual
       ? `${t("Mood")} ${moodSummary(dayDownUp(r))}${r.pm ? " · " + t("dose {time} ✓", { time: r.pm }) : ""}`
@@ -242,12 +244,7 @@ function DayBody({ r, past, s, water, coffee }: { r: DayRecord; past: boolean; s
           <span className="small muted">Excel gets one status: {mealPillsStatus(r, s) || "not set yet"}</span>
         </div>
       )}
-      <div className="between" style={{ paddingTop: 12, borderTop: "1px solid var(--divider)" }}>
-        <span style={{ fontWeight: 600 }}>{t("Walk today?")}</span>
-        <div className="row">
-          {(["Y", "N"] as const).map((v) => <Chip key={v} pressed={r.walk === v} onClick={() => a.set((x) => { if (x.walk === v) delete x.walk; else x.walk = v; })}>{t(v === "Y" ? "Yes" : "No")}</Chip>)}
-        </div>
-      </div>
+      <WalkDaylight r={r} />
       <div className="col" style={{ gap: 10, paddingTop: 12, borderTop: "1px solid var(--divider)" }}>
         <div className="between">
           <span style={{ fontWeight: 600 }}>{t("Noon dose today?")}</span>
@@ -269,6 +266,8 @@ function EveningBody({ r, s }: { r: DayRecord; s: Settings }) {
   return (
     <>
       <DoseRow k="pm" label="Evening / night dose" r={r} s={s} />
+      <EarlySigns r={r} />
+      <StressWin r={r} />
       <div className="col" style={{ gap: 8 }}>
         <span className="lab">{t("Screen time")}</span>
         <SelectButton label="Screen time" placeholder={t("Choose hours")} value={r.screen ? (r.screen >= 10 ? t("10 hours or more") : t(r.screen === 1 ? "{n} hour" : "{n} hours", { n: r.screen })) : undefined}

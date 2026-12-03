@@ -7,6 +7,7 @@ import { nowHM, today } from "../../domain/dates";
 import { checkToEdit, dayDownUp, isMixed, MOOD_LEVELS, syncMood } from "../../domain/mood";
 import type { DayRecord, MoodCheck } from "../../domain/types";
 import { useMojo } from "../../state/store";
+import { EnergyAnxiety } from "./SignalInputs";
 import { t } from "../../i18n";
 
 type Side = "down" | "up";
@@ -90,6 +91,7 @@ export function MoodCard({ r }: { r: DayRecord }) {
           {forceNew && <span className="small muted">{t("Your next tap starts a new check-in.")}</span>}
         </div>
       )}
+      <EnergyAnxiety r={r} />
     </section>
   );
 }

@@ -3,6 +3,8 @@ import { EXCEL_COLUMNS, decimalSep, formatNumber, rowCells, toTSV, waterLitres }
 import { csvCell } from "../../domain/backup";
 import { mealPillsStatus, moodWord, signed, sleepMinutes } from "../../domain/rules";
 import { dayDownUp, moodSummary } from "../../domain/mood";
+import { DAYLIGHT_LEVELS, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
+import { energyWord } from "../today/SignalInputs";
 import { copyText, downloadText, isAbort, shareFile, shareText } from "../../platform/files";
 import { useMojo } from "../../state/store";
 import { napLabel } from "../today/useActions";
@@ -27,7 +29,12 @@ export function SendPage() {
     ["Noon meds", r.noonOn ? (r.noonStatus ? t(r.noonStatus) + (r.noon ? " · " + r.noon : "") : dash) : t("None due")],
     ["Meal pills", (mealPillsStatus(r, s) ? t(mealPillsStatus(r, s)) : dash)],
     ["Screen time", r.screen ? `${r.screen} h` : dash], ["First meal", r.meal1 ?? dash], ["Second meal", r.meal2 ?? dash],
-    ["Walk", r.walk ? t(r.walk === "Y" ? "Yes" : "No") : dash],
+    ["Walk", r.walkLvl != null ? t(WALK_LEVELS[r.walkLvl]) : r.walk ? t(r.walk === "Y" ? "Yes" : "No") : dash],
+    ["Energy", r.energy == null ? dash : `${r.energy > 0 ? "+" : ""}${r.energy} · ${t(energyWord(r.energy))}`],
+    ["Anxiety", r.anx == null ? dash : `${r.anx} / 10`],
+    ["Early signs", !r.signs ? dash : (signsList(s.signs).filter((x) => r.signs?.[x.id]).map((x) => t(x.label)).join(", ") || t("None today"))],
+    ["Stress or conflict", r.stress == null ? dash : t(STRESS_LEVELS[r.stress])],
+    ["Daylight outdoors", r.dayLvl == null ? dash : t(DAYLIGHT_LEVELS[r.dayLvl]) + (r.dayAM ? ` · ${t("some before noon")}` : "")],
     ["Water", r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : dash],
     ["Times peed", r.pees == null ? dash : String(r.pees)], ["Of which at night", r.pees == null ? dash : String(r.nightPees ?? 0)],
     ["Coffee", r.coffee == null ? dash : t("{n} cups", { n: r.coffee })],
@@ -70,7 +77,7 @@ export function SendPage() {
       <section className="card pad" aria-label={t("Logged")}>
         <dl className="dl">{items.map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v}</dd></div>)}</dl>
       </section>
-      {missing.length > 0 && <div className="banner"><span className="s13 muted">{t("Not logged yet: {list}. The yes/no warning signs stay in Excel.", { list: missing.join(", ") })}</span></div>}
+      {missing.length > 0 && <div className="banner"><span className="s13 muted">{t("Not logged yet: {list}.", { list: missing.join(", ") })}</span></div>}
       <section className="card pad col" style={{ gap: 10 }}>
         <strong style={{ fontSize: 14 }}>{t("How it gets to your Excel")}</strong>
         <ol className="s13 muted" style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 6 }}>

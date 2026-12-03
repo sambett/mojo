@@ -5,6 +5,7 @@ import { decimalSep } from "../../domain/excel";
 import { useBackup } from "../backup/useBackup";
 import { LANGS } from "../../i18n";
 import { LockSettings } from "../lock/LockSettings";
+import { SignsSettings } from "./SignsSettings";
 import type { BackupWhere } from "../backup/useBackup";
 import { KEEP_DAYS, listSnapshots, readSnapshot } from "../../platform/snapshots";
 import type { SnapshotInfo } from "../../platform/snapshots";
@@ -268,6 +269,7 @@ export function SettingsPage() {
         <p className="small muted">{t("Each backup is one complete CSV file with every day so far, one row per day, in the same Excel columns as before. Prescriptions, weights, side effects and questionnaires are extra rows at the bottom. Keep the newest one. It opens in Excel.")}</p>
         <input ref={fileRef} id="restoreFile" type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </section>
+      <SignsSettings />
       <LockSettings />
       <Snapshots />
       <p className="small muted">{t("Mojo keeps everything on this phone. Nothing is sent anywhere unless you share it. Every feature is free.")}</p>

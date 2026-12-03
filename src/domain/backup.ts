@@ -120,6 +120,9 @@ function fromColumns(c: string[]): DayRecord {
   if (c[6]) r.amStatus = c[6] as DayRecord["amStatus"];
   if (c[7]) r.pmStatus = c[7] as DayRecord["pmStatus"];
   if (c[12] === "Y" || c[12] === "N") r.walk = c[12];
+  const signIds = ["energy", "racing", "irritable", "thirsty"];
+  signIds.forEach((id, i) => { const v = c[8 + i]; if (v === "Y" || v === "N") (r.signs ??= {})[id] = v === "Y"; });
+  if (c[15] === "Y" || c[15] === "N") r.stress = c[15] === "Y" ? 1 : 0;
   r.screen = n(c[13]);
   if (c[16]) r.meal1 = c[16];
   if (c[17]) r.meal2 = c[17];

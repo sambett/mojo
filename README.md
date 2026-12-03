@@ -38,6 +38,18 @@ Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (se
 
 The medication bars sit above the Mood chart (Charts) and the weight charts, with a dashed line at each prescription change, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
 
+## Research-based daily signals
+
+Added after the research in the Project doc *Bipolar and anxiety tracking signals*:
+
+- **Energy** (−3..+3) and **anxiety** (0..10) once a day, in the mood card.
+- **My early signs** (Evening): a yes/no list you edit in Settings. The first four are the Excel warning signs and now fill columns **I–L** with `Y` / `N` (empty if not logged, so you can still fill them in Excel). Defaults also include three depression signs and an optional "spent more than usual"; add your own (up / down / either).
+- **Stress or conflict** (none / some / a lot) fills column **P** (`Y` when some or a lot), and a separate **exciting win or big new project** yes/no, since the two point in opposite directions.
+- **Walk** and **daylight** are minute ranges. Column **M** (Walk?) still gets `Y` / `N`; column **O** (Daylight outdoors) is left for Excel, the range is kept in the restore column.
+- Every change silently records when it was made (`at`, in the restore column), for later analysis of logging times and gaps.
+
+The CSV header and its 32 columns are unchanged.
+
 ## Colours and feel
 
 - **The whole app takes Mo's colour** (Settings › You): Sage, Sky, Lilac, Clay or Sand, each with its own evening dark mode. All pass WCAG AA contrast. Mood colours (down blue, up warm, mixed terracotta) never change.
