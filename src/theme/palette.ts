@@ -9,8 +9,8 @@ export const PALETTES: AvatarColor[] = ["sage", "sky", "lilac", "clay", "sand"];
 
 /** Background colour for the phone's status bar, light and dark, per palette. */
 export const STATUS_BAR: Record<AvatarColor, [string, string]> = {
-  sage: ["#F5F1E8", "#1C1A17"], sky: ["#EEF2F5", "#171B20"], lilac: ["#F3F0F6", "#1C1A21"],
-  clay: ["#F7EFE9", "#1E1A18"], sand: ["#F6F1E4", "#1D1B16"],
+  sage: ["#EBF1E8", "#171C18"], sky: ["#EEF2F5", "#171B20"], lilac: ["#F3F0F6", "#1C1A21"],
+  clay: ["#F7EFE9", "#1E1A18"], sand: ["#F8EFD9", "#1E1B13"],
 };
 
 const EPOCH = "2026-01-05"; // a Monday, so weekly changes happen on Mondays

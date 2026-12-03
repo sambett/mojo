@@ -179,15 +179,17 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 /* Charts read left to right in every language */
 svg,.viewer-scroll,.viewer-axis,.keypad,.num{direction:ltr}
 
-/* Palettes: the app follows Mo's colour (sage is the default above). Mood colours --low/--high/--warn stay the same everywhere. */
+/* Palettes: the app follows Mo's colour (each palette, sage included, sets its own colours). Mood colours --low/--high/--warn stay the same everywhere. */
+:root[data-palette="sage"]{--bg:#EBF1E8;--card:#FAFCF8;--field:#F0F5EE;--sheet:#F6F9F4;--border:#D6E1D2;--divider:#E2EADE;--accent:#4F6B55;--on-accent:#FFFFFF;--tint:#DDE9DA;--tint-ink:#3B5242;--link:#4F6B55;--bar:#A9BBA9;--bar-off:#CFDACB;--toast-link:#C3D6C6}
+:root[data-palette="sage"][data-theme="dark"]{--bg:#171C18;--card:#1F2620;--field:#252D26;--sheet:#1F2620;--border:#333D34;--divider:#2B342C;--accent:#9DB8A1;--on-accent:#171C18;--tint:#283A2B;--tint-ink:#C3D6C6;--link:#C3D6C6;--bar:#6F8572;--bar-off:#3C463D;--toast-link:#3B5242}
+:root[data-palette="sand"]{--bg:#F8EFD9;--card:#FFFCF2;--field:#FAF3E1;--sheet:#FCF6E8;--border:#EBDAB3;--divider:#F2E4C4;--accent:#76602F;--on-accent:#FFFFFF;--tint:#F3E2B8;--tint-ink:#5E4B22;--link:#76602F;--bar:#D2BC86;--bar-off:#E6D7B4;--toast-link:#E6D7B2}
+:root[data-palette="sand"][data-theme="dark"]{--bg:#1E1B13;--card:#28241A;--field:#2F2A1F;--sheet:#28241A;--border:#433C2B;--divider:#383224;--accent:#D9C08A;--on-accent:#1E1B13;--tint:#3E3520;--tint-ink:#E9D9AE;--link:#E9D9AE;--bar:#958159;--bar-off:#4D4532;--toast-link:#5E4B22}
 :root[data-palette="sky"]{--bg:#EEF2F5;--card:#FBFDFE;--field:#F2F5F8;--sheet:#F7F9FB;--border:#DCE3EA;--divider:#E6ECF1;--accent:#3F6383;--on-accent:#FFFFFF;--tint:#E1EAF2;--tint-ink:#2F4D68;--link:#3F6383;--bar:#A8BED3;--bar-off:#D3DCE4;--toast-link:#C2D4E6}
 :root[data-palette="sky"][data-theme="dark"]{--bg:#171B20;--card:#1F252C;--field:#252C34;--sheet:#1F252C;--border:#333C46;--divider:#2B333C;--accent:#9DB8D4;--on-accent:#171B20;--tint:#263241;--tint-ink:#C2D4E6;--link:#C2D4E6;--bar:#6A8299;--bar-off:#3D4650;--toast-link:#2F4D68}
 :root[data-palette="lilac"]{--bg:#F3F0F6;--card:#FDFCFE;--field:#F6F3F9;--sheet:#F9F7FB;--border:#E3DDEB;--divider:#ECE7F1;--accent:#65528C;--on-accent:#FFFFFF;--tint:#EAE4F3;--tint-ink:#4E3F70;--link:#65528C;--bar:#C0B3D9;--bar-off:#DDD6E6;--toast-link:#D5CBEA}
 :root[data-palette="lilac"][data-theme="dark"]{--bg:#1C1A21;--card:#24212B;--field:#2B2833;--sheet:#24212B;--border:#3A3645;--divider:#322E3C;--accent:#B9A9D8;--on-accent:#1C1A21;--tint:#322B42;--tint-ink:#D5CBEA;--link:#D5CBEA;--bar:#7E7199;--bar-off:#463F52;--toast-link:#4E3F70}
 :root[data-palette="clay"]{--bg:#F7EFE9;--card:#FFFCFA;--field:#F9F2ED;--sheet:#FBF6F2;--border:#EADDD3;--divider:#F0E6DE;--accent:#9A5A42;--on-accent:#FFFFFF;--tint:#F5E2D8;--tint-ink:#7A4330;--link:#9A5A42;--bar:#DDB3A1;--bar-off:#E3D4C9;--toast-link:#EBC7B6}
 :root[data-palette="clay"][data-theme="dark"]{--bg:#1E1A18;--card:#28221F;--field:#2F2825;--sheet:#28221F;--border:#40352F;--divider:#372E29;--accent:#DDA68E;--on-accent:#1E1A18;--tint:#3D2C24;--tint-ink:#EBC7B6;--link:#EBC7B6;--bar:#9A7363;--bar-off:#4D3F38;--toast-link:#7A4330}
-:root[data-palette="sand"]{--bg:#F6F1E4;--card:#FFFDF7;--field:#F8F3E8;--sheet:#FBF7EE;--border:#E8DEC9;--divider:#EFE7D6;--accent:#76602F;--on-accent:#FFFFFF;--tint:#F0E6CE;--tint-ink:#5E4B22;--link:#76602F;--bar:#CDB98C;--bar-off:#DFD4BD;--toast-link:#E6D7B2}
-:root[data-palette="sand"][data-theme="dark"]{--bg:#1D1B16;--card:#26231D;--field:#2D2A22;--sheet:#26231D;--border:#3E392E;--divider:#353127;--accent:#D3BD8A;--on-accent:#1D1B16;--tint:#3A3322;--tint-ink:#E6D7B2;--link:#E6D7B2;--bar:#8F7F5A;--bar-off:#4B4535;--toast-link:#5E4B22}
 html,body,.card,.btn,.chip,.q,.field,.banner,.quick,.select,.seg{transition:background-color .4s ease,border-color .4s ease,color .4s ease}
 
 /* Every tap answers back: a small press-in. */
