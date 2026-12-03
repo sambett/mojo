@@ -1,6 +1,6 @@
 /**
- * Today: the check-in card(s) for your profile, then Morning / Through the day / Evening.
- * The sections rotate: in the evening, Evening comes first. Details live on the Mood and Anxiety pages.
+ * Today: Morning / Through the day / Evening. The sections rotate: in the evening, Evening comes first.
+ * Mood and anxiety check-ins live on their own pages (menu), not here.
  */
 import { useState } from "react";
 import { fmtDate, today } from "../../domain/dates";
@@ -12,12 +12,10 @@ import type { DayRecord } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { isDark, partOfDay } from "../../theme/theme";
 import { Chip, PageHeader, Section } from "../../ui/controls";
-import { AnxietyCard } from "../anxiety/AnxietyCard";
 import { DayPicker } from "../shared/DayPicker";
 import { DayBody } from "./DayBody";
 import { DueCards } from "./DueCards";
 import { EveningBody } from "./EveningBody";
-import { MoodCard } from "./MoodCard";
 import { MorningBody } from "./MorningBody";
 import { NextGap } from "./NextGap";
 import { sectionSummaries } from "./summaries";
@@ -85,8 +83,6 @@ export function TodayPage() {
           <NextGap date={date} />
         </div>
       )}
-      {on("mood") && <MoodCard r={r} />}
-      {on("anxiety") && <AnxietyCard r={r} />}
       <WeekStrip />
       {order.map((k) => (
         <Section key={k} title={t(TITLES[k])} summary={summaries[k]} open={open[k]} onToggle={() => setOpen((o) => ({ ...o, [k]: !o[k] }))}>

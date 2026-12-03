@@ -1,6 +1,6 @@
 /**
- * Mood page (bipolar profile): the daily details that used to make Today long.
- * Energy, early signs, stress vs wins, and anxiety when the anxiety module is off.
+ * Mood page (bipolar profile): mood check-ins, then energy, early signs, stress vs wins,
+ * and a daily anxiety level when the anxiety module is off.
  */
 import { fmtDate, today } from "../../domain/dates";
 import { isOn } from "../../domain/profile";
@@ -12,6 +12,7 @@ import { YesNo } from "../shared/YesNo";
 import { DayPicker } from "../shared/DayPicker";
 import { EarlySigns } from "./EarlySigns";
 import { EnergyField } from "./EnergyField";
+import { MoodCard } from "./MoodCard";
 import { t } from "../../i18n";
 
 export function MoodPage() {
@@ -22,7 +23,8 @@ export function MoodPage() {
     <>
       <PageHeader title="Mood" />
       <DayPicker />
-      <p className="s13 muted">{date === today() ? t("Once a day is enough. The quick check-ins stay on Today.") : fmtDate(date)}</p>
+      <p className="s13 muted">{date === today() ? t("Check in as often as you like. The rest, once a day is enough.") : fmtDate(date)}</p>
+      <MoodCard r={r} />
       <section className="card pad col" style={{ gap: 14 }}>
         <EnergyField r={r} />
         {!anxietyModule && <AnxietyLevel r={r} />}

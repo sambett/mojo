@@ -7,6 +7,10 @@
  *   doses  "b1" / "a1" / "b2" / "a2"    -> r.mp (before/after-meal pills) (Excel AD, one combined status)
  *   meals  "m1" / "m2"                  -> r.meal1, r.meal2                 (Excel Q, R)
  * Anything you add yourself is stored in r.doses / r.dueOn / r.meals and kept in the backup's restore column.
+ *
+ * The Excel row follows the time of day, not the ids, so any schedule fills it (see excelScheduleCells):
+ *   doses before 11:00 -> Morning meds (G, U), 11:00-17:00 -> Noon meds (AB, AC), from 17:00 -> Evening meds (H, V),
+ *   meal-tied doses -> AD, the first two meals in your list -> Q, R.
  */
 import { toMinutes } from "./dates";
 import type { DayRecord, DoseStatus, MealPillKey, MealPillsStatus, Settings } from "./types";
@@ -36,12 +40,6 @@ const PILL_IDS: MealPillKey[] = ["b1", "a1", "b2", "a2"];
 const isTimeDose = (id: string): id is TimeDoseId => (TIME_DOSES as readonly string[]).includes(id);
 const isPill = (id: string): id is MealPillKey => (PILL_IDS as string[]).includes(id);
 
-/** Built-in ids that fill a fixed Excel column. */
-export const EXCEL_DOSE_COLUMN: Record<string, string> = {
-  am: "Morning meds", pm: "Evening / night meds", noon: "Noon meds",
-  b1: "Before / after meal pills", a1: "Before / after meal pills", b2: "Before / after meal pills", a2: "Before / after meal pills",
-};
-export const EXCEL_MEAL_COLUMN: Record<string, string> = { m1: "First meal", m2: "Second meal" };
 
 /** The schedule from Settings, or (for data saved before schedules existed) the one implied by the old settings. */
 export function scheduleOf(s: Settings): Schedule {
@@ -180,3 +178,36 @@ export function pickDoseSlot(r: DayRecord | undefined, sc: Schedule, now: string
 }
 
 export const newSlotId = (prefix: "d" | "m") => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+// ---- Excel ---------------------------------------------------------------------------------
+
+/** The Excel column a dose ends up in, by when it's taken. */
+export function excelColumnOf(d: DoseSlot): string {
+  if (d.meal) return "Before / after meal pills";
+  return { morning: "Morning meds", day: "Noon meds", evening: "Evening / night meds" }[sectionOf(d)];
+}
+
+const WORST: DoseStatus[] = ["Missed", "Late", "Taken"];
+
+/** One status and time for all doses due in a part of the day. With one dose it is just that dose. */
+function combined(r: DayRecord, doses: DoseSlot[]): { due: boolean; st: string; t: string } {
+  const due = doses.filter((d) => isDue(r, d));
+  const logs = due.map((d) => doseLog(r, d.id)).filter((l) => l.st && l.st !== "None due");
+  const st = WORST.find((w) => logs.some((l) => l.st === w)) ?? "";
+  const t = logs.map((l) => l.t).filter((x): x is string => !!x).sort()[0] ?? "";
+  return { due: due.length > 0, st, t };
+}
+
+export interface ExcelScheduleCells { G: string; H: string; U: string; V: string; AB: string; AC: string; AD: MealPillsStatus; Q: string; R: string }
+
+export function excelScheduleCells(r: DayRecord, sc: Schedule): ExcelScheduleCells {
+  const timed = (part: DaySection) => combined(r, sc.doses.filter((d) => !d.meal && d.time && sectionOf(d) === part));
+  const am = timed("morning"), noon = timed("day"), pm = timed("evening");
+  const [m1, m2] = sc.meals;
+  return {
+    G: am.st, U: am.t, H: pm.st, V: pm.t,
+    AB: noon.due ? noon.st : "None due", AC: noon.due ? noon.t : "",
+    AD: mealDosesStatus(r, sc),
+    Q: m1 ? mealTime(r, m1.id) ?? "" : "", R: m2 ? mealTime(r, m2.id) ?? "" : "",
+  };
+}

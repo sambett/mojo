@@ -4,6 +4,7 @@ import { signsList } from "../../domain/signals";
 import type { Pole, Sign } from "../../domain/signals";
 import { useMojo } from "../../state/store";
 import { Chip } from "../../ui/controls";
+import { Fold } from "../../ui/Fold";
 import { t } from "../../i18n";
 
 export const MAX_CUSTOM_SIGNS = 12;
@@ -30,8 +31,8 @@ export function SignsSettings() {
   });
 
   return (
-    <section className="card pad col" style={{ gap: 12 }}>
-      <div className="col"><h2>{t("My early signs")}</h2><span className="s13 muted">{t("Your personal warning signs, asked each evening as yes / no. Most people can learn which ones come first for them; your psychiatrist can help pick them.")}</span></div>
+    <Fold title={t("My early signs")} summary={t("{n} shown each evening", { n: list.filter((x) => x.on).length })}>
+      <span className="s13 muted">{t("Your personal warning signs, asked each evening as yes / no. Most people can learn which ones come first for them; your psychiatrist can help pick them.")}</span>
       <div className="col" style={{ gap: 6 }}>
         {list.map((s) => (
           <div key={s.id} className="between" style={{ gap: 8, paddingTop: 6, borderTop: "1px solid var(--divider)" }}>
@@ -54,6 +55,6 @@ export function SignsSettings() {
         </div>
         <button className="btn" onClick={add} disabled={!label.trim()}>{t("Add sign")}</button>
       </div>
-    </section>
+    </Fold>
   );
 }

@@ -2,6 +2,7 @@
  * One chart, full screen. Every day (or week, in Year zoom) keeps a fixed width, so bars never shrink:
  * the whole history is one long strip that opens at today and scrolls back in time.
  */
+import { scheduleOf } from "../../domain/schedule";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fmtDate, fromMinutes, today } from "../../domain/dates";
 import { t } from "../../i18n";
@@ -71,7 +72,8 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
   }, [onClose]);
 
   const bs = useMemo(() => buckets(data.days, end, zoom), [data.days, end, zoom]);
-  const vals = useMemo(() => bs.map((b) => valueOf(kind, b, data.days, data.settings.glassMl)), [bs, kind, data.days, data.settings.glassMl]);
+  const sc = useMemo(() => scheduleOf(data.settings), [data.settings]);
+  const vals = useMemo(() => bs.map((b) => valueOf(kind, b, data.days, data.settings.glassMl, sc)), [bs, kind, data.days, data.settings.glassMl, sc]);
   const slot = SLOT[zoom];
   // Mood: medication bars on top, on the same time axis.
   const bands = useMemo(() => (kind === "mood" && bs.length ? bandsIn(buildHistory(data.prescriptions, data.helped), bs[0].start, end) : []), [kind, bs, data.prescriptions, data.helped, end]);

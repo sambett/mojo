@@ -45,3 +45,23 @@ describe("anxiety", () => {
     expect(back.settings?.profiles).toEqual(["anxiety"]);
   });
 });
+
+import { panicStats } from "../src/domain/anxiety";
+describe("panic stats", () => {
+  it("sums attacks, symptoms, leaving, avoidance and worry over the days", () => {
+    const days = {
+      "2026-12-01": { panics: [{ id: "a", t: "09:00", peak: 8, min: 20, symptoms: ["heart", "breath"], left: true }], avoided: true, worryMin: 60 },
+      "2026-12-02": { panics: [{ id: "b", t: "20:30", peak: 4, symptoms: ["heart"], left: false }, { id: "c", t: "03:10", peak: 6 }], worryMin: 30 },
+    };
+    const s = panicStats(days, ["2026-12-01", "2026-12-02", "2026-12-03"]);
+    expect(s.count).toBe(3);
+    expect(s.days).toBe(2);
+    expect(s.avgPeak).toBe(6);
+    expect(s.avgMin).toBe(20);
+    expect(s.leftShare).toBe(0.5);
+    expect(s.topSymptoms[0]).toEqual(["heart", 2]);
+    expect(s.byPart).toEqual({ morning: 1, day: 0, evening: 1, night: 1 });
+    expect(s.avoidedDays).toBe(1);
+    expect(s.worryAvgMin).toBe(45);
+  });
+});

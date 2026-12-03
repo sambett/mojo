@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { bioAvailable, makeLock, readLock, registerBio, writeLock } from "../../platform/lock";
 import type { LockConfig } from "../../platform/lock";
 import { useMojo } from "../../state/store";
+import { Fold } from "../../ui/Fold";
 import { t } from "../../i18n";
 
 const AFTER: [number, string][] = [[0, "Every time"], [1, "After 1 min"], [5, "After 5 min"], [15, "After 15 min"]];
@@ -40,8 +41,7 @@ export function LockSettings() {
   });
 
   return (
-    <section className="card pad col" style={{ gap: 12 }}>
-      <div className="col"><h2>{t("App lock")}</h2><span className="s13 muted">{lock ? t("On · PIN of {n} digits", { n: lock.len }) + (lock.credId ? ` · ${t("fingerprint")}` : "") : t("Off. Anyone holding your phone can open Mojo.")}</span></div>
+    <Fold title={t("App lock")} summary={lock ? t("On · PIN of {n} digits", { n: lock.len }) + (lock.credId ? ` · ${t("fingerprint")}` : "") : t("Off. Anyone holding your phone can open Mojo.")}>
       {(editing || !lock) && (editing ? (
         <div className="col" style={{ gap: 8 }}>
           <input type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={p1} placeholder={t("New PIN (4 to 6 digits)")} aria-label={t("New PIN")} onChange={(e) => setP1(e.target.value.replace(/\D/g, ""))} />
@@ -73,6 +73,6 @@ export function LockSettings() {
         </>
       )}
       <span className="small muted">{t("The lock keeps others out of the app. It is not encryption, and the PIN is never put in your backup.")}</span>
-    </section>
+    </Fold>
   );
 }

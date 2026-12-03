@@ -10,12 +10,11 @@ import { checkToEdit } from "../../domain/checkins";
 import type { DayRecord } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { CheckInList } from "../shared/CheckInList";
-import { openPanicForm } from "./panicNav";
 import { t } from "../../i18n";
 
 const LEVELS = Array.from({ length: ANX_MAX + 1 }, (_, i) => i);
 
-export function AnxietyCard({ r }: { r: DayRecord }) {
+export function AnxietyCard({ r, onPanic }: { r: DayRecord; onPanic: () => void }) {
   const { date, mutateDay, openSheet } = useMojo();
   const [forceNew, setForceNew] = useState(false);
   const isToday = date === today();
@@ -60,10 +59,9 @@ export function AnxietyCard({ r }: { r: DayRecord }) {
       <CheckInList items={checks.map((c) => ({ t: c.t, text: `${c.v}/${ANX_MAX}` }))} editIdx={editIdx} isToday={isToday}
         canStartNew={!!current} forceNew={forceNew} onEditTime={editTime} onRemove={remove} onNew={() => setForceNew(true)} />
       <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
-        <button className="btn" onClick={() => openPanicForm()}>{t("Log a panic attack")}</button>
+        <button className="btn" onClick={onPanic}>{t("Log a panic attack")}</button>
         {(r.panics?.length ?? 0) > 0 && <span className="small muted">{t(r.panics!.length === 1 ? "{n} panic attack logged" : "{n} panic attacks logged", { n: r.panics!.length })}</span>}
       </div>
-      <a className="link" href="#anxiety" style={{ alignSelf: "flex-start" }}>{t("More about anxiety →")}</a>
     </section>
   );
 }

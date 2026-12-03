@@ -28,7 +28,8 @@ export function useShortcut(ready: boolean) {
     done.current = true;
     const d = today();
     setDate(d);
-    if (window.location.hash !== "#today") window.location.hash = "today";
+    const page = START_ACTION === "mood" ? (isOn(data.settings, "mood") ? "mood" : "anxiety") : "today";
+    if (window.location.hash !== "#" + page) window.location.hash = page;
     if (START_ACTION === "water") {
       mutateDay(d, (r) => { r.glasses = Math.min(40, (r.glasses ?? 0) + 1); }, `${t("Water +1")} · ${nowHM()}`);
     } else if (START_ACTION === "dose") {
@@ -38,8 +39,6 @@ export function useShortcut(ready: boolean) {
       const now = nowHM();
       const st = statusFor(usualOf(slot, sc), now, data.settings.lateMin);
       mutateDay(d, (r) => setDoseLog(r, slot.id, { t: now, st }), `${t(slot.name)} ${t(st).toLowerCase()} · ${now}`);
-    } else {
-      window.setTimeout(() => document.getElementById(isOn(data.settings, "mood") ? "mood-card" : "anxiety-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
     }
   }, [ready, data, mutateDay, setDate, openSheet]);
 }

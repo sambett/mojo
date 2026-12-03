@@ -1,4 +1,4 @@
-/** Anxiety page (anxiety profile): the day's panic attacks, avoidance, worry time and stress. Check-ins stay on Today. */
+/** Anxiety page (anxiety profile): anxiety check-ins, the day's panic attacks, avoidance, worry time and stress. */
 import { useState } from "react";
 import { fmtDate, today } from "../../domain/dates";
 import { ANX_MAX, severityWord } from "../../domain/anxiety";
@@ -10,6 +10,7 @@ import { DurationInput } from "../../ui/DurationInput";
 import { DayPicker } from "../shared/DayPicker";
 import { StressField } from "../shared/StressField";
 import { YesNo } from "../shared/YesNo";
+import { AnxietyCard } from "./AnxietyCard";
 import { PanicForm } from "./PanicForm";
 import { takePanicRequest } from "./panicNav";
 import { t } from "../../i18n";
@@ -31,7 +32,8 @@ export function AnxietyPage() {
     <>
       <PageHeader title="Anxiety" />
       <DayPicker />
-      <p className="s13 muted">{date === today() ? t("Quick check-ins stay on Today. Here you log panic attacks and the rest of the day.") : fmtDate(date)}</p>
+      <p className="s13 muted">{date === today() ? t("Check in as often as you like, and log panic attacks when they happen.") : fmtDate(date)}</p>
+      <AnxietyCard r={r} onPanic={() => setForm({})} />
       <section className="card pad col" style={{ gap: 10 }}>
         <div className="between">
           <h2>{t("Panic attacks")}</h2>

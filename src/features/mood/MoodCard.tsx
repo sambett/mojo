@@ -78,7 +78,6 @@ export function MoodCard({ r }: { r: DayRecord }) {
       {isMixed(du) && <span className="s13" style={{ color: "var(--warn)", fontWeight: 600 }}>{t("Down and up together today: a mixed day. Worth mentioning to your psychiatrist.")}</span>}
       <CheckInList items={checks.map((c) => ({ t: c.t, text: `↓${c.down} ↑${c.up}` }))} editIdx={editIdx} isToday={isToday}
         canStartNew={!!current} forceNew={forceNew} onEditTime={editTime} onRemove={removeCheck} onNew={() => setForceNew(true)} />
-      <a className="link" href="#mood" style={{ alignSelf: "flex-start" }}>{t("More about your mood →")}</a>
     </section>
   );
 }

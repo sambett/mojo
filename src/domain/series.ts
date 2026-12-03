@@ -3,6 +3,8 @@
  * (one day each in Week/Month zoom, one Monday-to-Sunday week each in Year zoom),
  * and one value per bucket for each kind of chart. Pure functions, tested.
  */
+import { doseLog, excelScheduleCells, isDue } from "./schedule";
+import type { Schedule } from "./schedule";
 import { addDays, parseDate, toMinutes, ymd } from "./dates";
 import { dayDownUp } from "./mood";
 import { sleepMinutes } from "./rules";
@@ -55,7 +57,8 @@ export interface BucketValue {
   up?: number | null; // mood: average "up" rating (0..5)
 }
 
-export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayRecord>, glassMl: number): BucketValue {
+/** `sc` is your dose schedule; without it (older callers) only the morning and evening doses count. */
+export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayRecord>, glassMl: number, sc?: Schedule): BucketValue {
   const rs = b.days.map((d) => days[d]).filter(Boolean) as DayRecord[];
   switch (kind) {
     case "mood": {
@@ -75,9 +78,15 @@ export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayReco
       return { v: mean(full.map((r) => nightHours(r.bed!))), v2: mean(full.map((r) => nightHours(r.wake!))) };
     }
     case "doses": {
-      const st = rs.flatMap((r) => [r.amStatus, r.pmStatus]).filter((s) => s && s !== "None due");
-      const share = st.length ? st.filter((s) => s === "Taken").length / st.length : null;
-      return b.days.length === 1 ? { v: share, statuses: { am: days[b.days[0]]?.amStatus, pm: days[b.days[0]]?.pmStatus } } : { v: share };
+      const st = sc
+        ? rs.flatMap((r) => sc.doses.filter((d) => isDue(r, d)).map((d) => doseLog(r, d.id).st))
+        : rs.flatMap((r) => [r.amStatus, r.pmStatus]);
+      const logged = st.filter((x) => x && x !== "None due");
+      const share = logged.length ? logged.filter((x) => x === "Taken").length / logged.length : null;
+      if (b.days.length !== 1) return { v: share };
+      const r = days[b.days[0]] ?? {};
+      const cells = sc ? excelScheduleCells(r, sc) : null;
+      return { v: share, statuses: { am: (cells ? cells.G || undefined : r.amStatus) as DoseStatus | undefined, pm: (cells ? cells.H || undefined : r.pmStatus) as DoseStatus | undefined } };
     }
   }
 }

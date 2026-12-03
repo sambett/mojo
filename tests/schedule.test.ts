@@ -79,3 +79,28 @@ describe("your own doses and meals", () => {
     expect(mealDosesStatus(r, { ...sc, doses: sc.doses.filter((d) => !d.meal) })).toBe("None due");
   });
 });
+
+import { excelColumnOf, excelScheduleCells } from "../src/domain/schedule";
+describe("Excel follows the time of day", () => {
+  const sc: Schedule = {
+    meals: [{ id: "mA", name: "Breakfast" }, { id: "mB", name: "Lunch" }, { id: "mC", name: "Dinner" }],
+    doses: [
+      { id: "d1", name: "Lithium", time: "08:30", days: "daily" },
+      { id: "d2", name: "Vitamin D", time: "09:00", days: "daily" },
+      { id: "d3", name: "Quetiapine", time: "22:00", days: "daily" },
+      { id: "d4", name: "Afternoon pill", time: "14:00", days: "some" },
+      { id: "d5", name: "With lunch", meal: { id: "mB", rel: "after" }, days: "daily" },
+    ],
+  };
+  it("names the column for each dose", () => {
+    expect(sc.doses.map(excelColumnOf)).toEqual(["Morning meds", "Morning meds", "Evening / night meds", "Noon meds", "Before / after meal pills"]);
+  });
+  it("combines several doses in one part of the day: the worst status, the first time", () => {
+    const r: DayRecord = { doses: { d1: { t: "08:35", st: "Taken" }, d2: { t: "10:30", st: "Late" }, d3: { st: "Missed" } }, meals: { mA: "08:00", mB: "13:00" } };
+    expect(excelScheduleCells(r, sc)).toEqual({ G: "Late", U: "08:35", H: "Missed", V: "", AB: "None due", AC: "", AD: "", Q: "08:00", R: "13:00" });
+  });
+  it("matches the old row for the old schedule", () => {
+    const r: DayRecord = { am: "08:20", amStatus: "Taken", pmStatus: "Missed", noonOn: true, noon: "13:10", noonStatus: "Late", meal1: "12:00", mp: { b1: true } };
+    expect(excelScheduleCells(r, legacySchedule(legacy))).toEqual({ G: "Taken", U: "08:20", H: "Missed", V: "", AB: "Late", AC: "13:10", AD: "Some missed", Q: "12:00", R: "" });
+  });
+});

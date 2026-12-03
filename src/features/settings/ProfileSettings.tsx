@@ -3,6 +3,7 @@ import { PROFILES, TRACKERS, isOn, profilesOf } from "../../domain/profile";
 import type { OptionalTracker, Profile } from "../../domain/profile";
 import { useMojo } from "../../state/store";
 import { Chip } from "../../ui/controls";
+import { Fold } from "../../ui/Fold";
 import { t } from "../../i18n";
 
 const PROFILE_LABEL: Record<Profile, [string, string]> = {
@@ -21,8 +22,8 @@ export function ProfileSettings() {
   const toggleTracker = (id: OptionalTracker) => updateSettings({ trackers: { ...s.trackers, [id]: !isOn(s, id) } });
 
   return (
-    <section className="card pad col" style={{ gap: 12 }}>
-      <div className="col"><h2>{t("What Mojo is for")}</h2><span className="s13 muted">{t("Pick one or both. Today, the menu and the charts follow this.")}</span></div>
+    <Fold title={t("What Mojo is for")} summary={mine.map((p) => t(PROFILE_LABEL[p][0])).join(" + ")}>
+      <span className="s13 muted">{t("Pick one or both. Today, the menu and the charts follow this.")}</span>
       <div className="col" style={{ gap: 8 }}>
         {PROFILES.map((p) => (
           <Chip key={p} check pressed={mine.includes(p)} onClick={() => toggleProfile(p)}>
@@ -39,6 +40,6 @@ export function ProfileSettings() {
         </div>
         <span className="small muted">{t("Hiding something never deletes it. Past entries stay in your backups and come back if you switch it on again.")}</span>
       </div>
-    </section>
+    </Fold>
   );
 }

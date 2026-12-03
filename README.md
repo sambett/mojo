@@ -109,11 +109,10 @@ Settings › **What Mojo is for** picks one or both. Everything on screen follow
 
 | | Bipolar | Anxiety | Both |
 |---|---|---|---|
-| Today check-in card | Mood (down / up) | Anxiety now, 0–10 + "Log a panic attack" | both cards |
-| Menu page | Mood (energy, early signs, stress, win) | Anxiety (panic attacks, avoided, worry time, stress) | both pages |
+| Menu page | Mood: check-ins (down / up), energy, early signs, stress, win | Anxiety: check-ins 0–10, panic attacks, avoided, worry time, stress | both pages |
 | Quick bar | Water +, Pee +, Coffee +, Note | Coffee +, Panic, Note | all |
 | Weekly questionnaires | ASRM, PHQ-9, GAD-7 | GAD-7, PHQ-9 | all three |
-| Charts | mood, sleep, water/pee, doses, coffee, screen | anxiety (daily highest + panic dots), sleep, doses, coffee, screen | all |
+| Charts | mood, energy, early signs, stress and wins, sleep, doses, meals, water/pee, walk and daylight, coffee, screen, naps | anxiety (daily highest + panic dots), panic attacks (count, peak, length, symptoms, time of day, avoidance, worry), stress, sleep, doses, meals, walk and daylight, coffee, screen, naps | all |
 
 A panic attack records its start time, peak (1–10, the only required field), how long it lasted, symptoms, where you were and whether you left. Severity words: 0 none, 1–3 mild, 4–6 moderate, 7–9 severe, 10 extreme.
 
@@ -123,9 +122,11 @@ Hiding something never deletes it. Older entries stay on the phone and in every 
 
 ## Meals and medicines
 
-Settings › **Meals and medicines**: up to 5 meals and 10 doses. Each dose has a usual time, or is tied to a meal (before / after), and is taken every day or only on some days (Today then asks "… today?"). Today places each dose in Morning (before 11:00), Through the day (or next to its meal), or Evening (from 17:00).
+Settings › **Meals and medicines**: up to 5 meals and 10 doses, as two lists. Tap one to change it, or add your own: a name, then a time (shortcuts for morning, noon, afternoon, evening, or any time you type) or before / after one of your meals, and every day or only some days (Today then asks "… today?"). Today places each dose in Morning (before 11:00), Through the day (or next to its meal), or Evening (from 17:00).
 
-The built-in slots keep filling their Excel columns: Morning dose → G, Evening / night dose → H, Noon dose → U/V/AB, First and second meal → Q/R, and every meal-tied dose together → AD (All taken / Some missed / All missed). Doses and meals you add are kept in the backup's Mojo data column.
+The Excel row follows the time of day, so any schedule fills it: doses before 11:00 → Morning meds (G, U), 11:00–17:00 → Noon meds (AB, AC), from 17:00 → Evening meds (H, V), meal-tied doses → AD, the first two meals in your list → Q, R. With several doses in one part of the day, Excel gets the worst status (Missed, then Late, then Taken) and the first time.
+
+Today only has Morning / Through the day / Evening. Mood and anxiety check-ins are on their own pages in the menu. Settings are folding cards, one file each.
 
 ## Data and backup
 

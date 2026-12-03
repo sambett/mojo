@@ -4,7 +4,8 @@
  */
 import { dayDownUp, isMixed, mixedTag } from "./mood";
 import { excelSignCells } from "./signals";
-import { mealPillsStatus, sleepMinutes } from "./rules";
+import { sleepMinutes } from "./rules";
+import { excelScheduleCells, scheduleOf } from "./schedule";
 import type { DayRecord, DecimalSep, Settings } from "./types";
 
 export const EXCEL_COLUMNS = [
@@ -47,6 +48,7 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
   if (r.recalled) note = note ? `[recalled] ${note}` : "[recalled]";
   const str = (v: number | undefined) => (v == null ? "" : String(v));
   const ex = excelSignCells(r);
+  const dz = excelScheduleCells(r, scheduleOf(s));
   return [
     date,
     str(r.mood),
@@ -54,26 +56,26 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
     r.wake ?? "",
     sm == null ? "" : formatNumber(sm / 60, sep),
     str(r.wakeups),
-    r.amStatus ?? "",
-    r.pmStatus ?? "",
+    dz.G,
+    dz.H,
     ex.I, ex.J, ex.K, ex.L,
     ex.M,
     str(r.screen),
     ex.O == null ? "" : formatNumber(ex.O, sep), ex.P,
-    r.meal1 ?? "",
-    r.meal2 ?? "",
+    dz.Q,
+    dz.R,
     note,
     str(r.quality),
-    r.am ?? "",
-    r.pm ?? "",
+    dz.U,
+    dz.V,
     r.glasses ? formatNumber(waterLitres(r.glasses, s.glassMl), sep) : "",
     str(r.pees),
     r.pees == null ? "" : String(r.nightPees ?? 0),
     str(r.coffee),
     r.unusual ?? "",
-    r.noonOn ? r.noonStatus ?? "" : "None due",
-    r.noonOn ? r.noon ?? "" : "",
-    mealPillsStatus(r, s),
+    dz.AB,
+    dz.AC,
+    dz.AD,
     r.naps ? String(r.naps.length) : "",
     r.naps?.length ? String(r.naps.reduce((a, b) => a + b, 0)) : "",
   ];

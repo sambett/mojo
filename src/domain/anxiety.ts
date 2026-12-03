@@ -59,3 +59,35 @@ export function removePanic(r: DayRecord, id: string): void {
 }
 
 export const worstPanic = (r: DayRecord | undefined) => (r?.panics?.length ? Math.max(...r.panics.map((p) => p.peak)) : null);
+
+export interface PanicStats {
+  count: number; days: number; avgPeak: number | null; avgMin: number | null;
+  leftShare: number | null; // share of attacks where you left, among those answered
+  topSymptoms: [id: string, n: number][]; // most frequent first
+  byPart: { morning: number; day: number; evening: number; night: number };
+  avoidedDays: number; worryAvgMin: number | null;
+}
+
+const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+
+/** Panic attack, avoidance and worry figures over a set of days. Pure, so charts and tests share it. */
+export function panicStats(days: Record<string, DayRecord | undefined>, dates: string[]): PanicStats {
+  const list = dates.flatMap((d) => days[d]?.panics ?? []);
+  const sym = new Map<string, number>();
+  list.forEach((p) => p.symptoms?.forEach((s) => sym.set(s, (sym.get(s) ?? 0) + 1)));
+  const answered = list.filter((p) => p.left != null);
+  const part = (t: string) => { const h = Number(t.slice(0, 2)); return h < 6 ? "night" : h < 12 ? "morning" : h < 18 ? "day" : "evening"; };
+  const byPart = { morning: 0, day: 0, evening: 0, night: 0 };
+  list.forEach((p) => byPart[part(p.t)]++);
+  return {
+    count: list.length,
+    days: dates.filter((d) => days[d]?.panics?.length).length,
+    avgPeak: avg(list.map((p) => p.peak)),
+    avgMin: avg(list.filter((p) => p.min != null).map((p) => p.min!)),
+    leftShare: answered.length ? answered.filter((p) => p.left).length / answered.length : null,
+    topSymptoms: [...sym.entries()].sort((a, b) => b[1] - a[1]),
+    byPart,
+    avoidedDays: dates.filter((d) => days[d]?.avoided).length,
+    worryAvgMin: avg(dates.map((d) => days[d]?.worryMin).filter((v): v is number => v != null)),
+  };
+}
