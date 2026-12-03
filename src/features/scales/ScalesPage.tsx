@@ -112,7 +112,7 @@ function ScaleForm({ id, edit, onDone }: { id: ScaleId; edit?: ScaleResult; onDo
       type: "msg", title: `${id}: ${score} · ${band(id, score)}`,
       text: urgent
         ? "You said you've had thoughts of being better off dead or of hurting yourself. Please tell your psychiatrist soon, or someone you trust today. If you feel in danger, call 112 (emergency, Europe) or the free Telefonseelsorge line 0800 111 0 111 (Germany, day and night)."
-        : score >= def.flagAt ? "This score is worth mentioning to your psychiatrist. It's saved with today's date and shows on the Timeline." : "Saved with today's date. It shows on the Timeline and in your backup.",
+        : score >= def.flagAt ? "This score is worth mentioning to your psychiatrist. It's saved with today's date." : "Saved with today's date. It's in your backup too.",
     });
   };
   return (

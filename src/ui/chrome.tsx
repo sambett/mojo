@@ -9,7 +9,6 @@ import { useActions } from "../features/today/useActions";
 
 const NAV: [Route, string, () => JSX.Element][] = [
   ["today", "Today", Icon.sun],
-  ["timeline", "Timeline", Icon.timeline],
   ["charts", "Charts", Icon.chart],
   ["history", "History", Icon.list],
   ["meds", "Medications", Icon.pill],

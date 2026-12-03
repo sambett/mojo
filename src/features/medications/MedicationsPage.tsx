@@ -29,10 +29,6 @@ export function MedicationsPage() {
     <>
       <PageHeader title="Medications" />
       <p className="s13 muted">Add each prescription as it was written. Mojo works out when each medication started, changed and stopped.</p>
-      <a className="banner" href="#timeline" style={{ textDecoration: "none", color: "inherit" }}>
-        <strong className="s13">See every change with your mood and weight →</strong>
-        <span className="small muted">The Timeline puts prescriptions, mood, weight and questionnaires on one time axis, with before/after for each change.</span>
-      </a>
       <NowCard now={now} />
       {history.length > 0 && <HistoryChart history={history} />}
       {history.length > 0 && <MedNotesCard history={history} />}

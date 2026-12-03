@@ -7,7 +7,6 @@ import { TodayPage } from "./features/today/TodayPage";
 import { MedicationsPage } from "./features/medications/MedicationsPage";
 import { WeightPage } from "./features/weight/WeightPage";
 import { ScalesPage } from "./features/scales/ScalesPage";
-import { TimelinePage } from "./features/timeline/TimelinePage";
 import { WelcomePage } from "./features/welcome/WelcomePage";
 import { welcomeOnResume } from "./domain/greeting";
 import { useMojo } from "./state/store";
@@ -42,7 +41,7 @@ export function App() {
   if (welcome) {
     return (<><WelcomePage onDone={() => { if (welcome === "fresh") window.location.hash = "today"; setWelcome(null); window.scrollTo(0, 0); }} /><SheetHost /></>);
   }
-  const Page = { today: TodayPage, timeline: TimelinePage, scales: ScalesPage, send: SendPage, history: HistoryPage, charts: ChartsPage, meds: MedicationsPage, weight: WeightPage, settings: SettingsPage }[route];
+  const Page = { today: TodayPage, scales: ScalesPage, send: SendPage, history: HistoryPage, charts: ChartsPage, meds: MedicationsPage, weight: WeightPage, settings: SettingsPage }[route];
   return (
     <>
       <div className="wrap"><Page /></div>

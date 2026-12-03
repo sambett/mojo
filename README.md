@@ -34,9 +34,9 @@ A night belongs to the day you wake up, the same way as in the Excel tracker. Pa
 
 Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (severe), because one −5..+5 number can't show a mixed state. The Excel **Mood** column (B, −5..+5) is still filled in: the stronger side of the day, signed (down 3 / up 1 → −3). When both are 2 or more, the day is a mixed day and Notes starts with `[mixed: down 3, up 2]`. Older days typed as −5..+5 keep working.
 
-## Timeline (the main view for appointments)
+## Medications on the charts
 
-Every prescription change on one time axis with mood, weight and questionnaires. Tap a dashed line, or a change in the list, to see what changed, the average mood in the 4 weeks before and after, weight before and after, and the side effects you noted. The same medication bars sit above the Mood chart (Charts) and the weight chart, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
+The medication bars sit above the Mood chart (Charts) and the weight charts, with a dashed line at each prescription change, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
 
 ## Excel compatibility
 
@@ -85,7 +85,7 @@ src/
   state/         app state (React context): data, selected day, sheets, toast/undo
   platform/      share / download / copy through the phone's own menus
   ui/            reusable pieces: controls, bottom sheets (time picker, calendar, lists), drawer, quick bar
-  features/      one folder per screen: today, timeline, scales, send, history, charts, medications, weight, settings
+  features/      one folder per screen: today, scales, send, history, charts, medications, weight, settings
   theme/         colours (light + evening dark mode)
 public/          manifest, service worker (offline), icons
 tests/           Vitest: Excel row order, CSV round trip, night and dose rules, medication timeline

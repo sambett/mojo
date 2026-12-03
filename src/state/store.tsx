@@ -7,8 +7,8 @@ import { localRepository, normalize, requestPersistentStorage } from "../storage
 import { snapshot } from "../platform/snapshots";
 import type { Repository } from "../storage/repository";
 
-export type Route = "today" | "timeline" | "send" | "history" | "charts" | "meds" | "weight" | "scales" | "settings";
-export const ROUTES: Route[] = ["today", "timeline", "send", "history", "charts", "meds", "weight", "scales", "settings"];
+export type Route = "today" | "send" | "history" | "charts" | "meds" | "weight" | "scales" | "settings";
+export const ROUTES: Route[] = ["today", "send", "history", "charts", "meds", "weight", "scales", "settings"];
 
 export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
 export type SheetState =

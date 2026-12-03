@@ -82,13 +82,13 @@ export function TodayPage() {
         </div>
       )}
       <MoodCard r={r} />
-      {!past && <DueCards />}
       <WeekStrip />
       {order.map((k) => (
         <Section key={k} title={{ morning: "Morning", day: "Through the day", evening: "Evening" }[k]} summary={summaries[k]} open={open[k]} onToggle={() => toggle(k)}>
           {bodies[k]}
         </Section>
       ))}
+      {!past && <DueCards />}
     </>
   );
 }

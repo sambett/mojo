@@ -92,10 +92,7 @@ function MoodChart({ dates, days, onOpen }: { dates: string[]; days: Days; onOpe
         <span><i className="sw" style={{ borderRadius: 999, background: "var(--warn)" }} />Mixed</span>
         {bands.length > 0 && <span><i style={{ width: 14, borderTop: "2px dashed var(--accent)" }} />Medication change</span>}
       </div>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <a className="link" href="#timeline" style={{ fontWeight: 600 }}>Timeline with weight</a>
-        <OpenFull onOpen={onOpen} />
-      </div>
+      <OpenFull onOpen={onOpen} />
     </section>
   );
 }
