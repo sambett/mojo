@@ -45,7 +45,7 @@ Added after the research in the Project doc *Bipolar and anxiety tracking signal
 - **Energy** (−3..+3) and **anxiety** (0..10) once a day, in the mood card.
 - **My early signs** (Evening): a yes/no list you edit in Settings. The first four are the Excel warning signs and now fill columns **I–L** with `Y` / `N` (empty if not logged, so you can still fill them in Excel). Defaults also include three depression signs and an optional "spent more than usual"; add your own (up / down / either).
 - **Stress or conflict** (none / some / a lot) fills column **P** (`Y` when some or a lot), and a separate **exciting win or big new project** yes/no, since the two point in opposite directions.
-- **Walk** and **daylight** are minute ranges. Column **M** (Walk?) still gets `Y` / `N`; column **O** (Daylight outdoors) is left for Excel, the range is kept in the restore column.
+- **Walk** is a minute range; column **M** (Walk?) still gets `Y` / `N`. **Daylight** is typed as a number in minutes or hours (`30` min, `1.5` h, or None); column **O** (Daylight outdoors) gets hours, like sleep (30 min → 0.5).
 - Every change silently records when it was made (`at`, in the restore column), for later analysis of logging times and gaps.
 
 The CSV header and its 32 columns are unchanged.

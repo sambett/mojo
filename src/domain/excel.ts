@@ -38,7 +38,7 @@ export function cleanText(t: string | undefined): string {
 
 export const waterLitres = (glasses: number, glassMl: number) => (glasses * glassMl) / 1000;
 
-/** One day as the 32 cells of the Daily sheet, A..AF. Yes/no columns (I..L, M, P) get Y / N when logged in Mojo, and stay empty otherwise so you can fill them in Excel. */
+/** One day as the 32 cells of the Daily sheet, A..AF. Yes/no columns (I..L, M, P) get Y / N and daylight (O) gets hours when logged in Mojo, and stay empty otherwise so you can fill them in Excel. */
 export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","): string[] {
   const sm = sleepMinutes(r);
   let note = cleanText(r.note);
@@ -59,7 +59,7 @@ export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","
     ex.I, ex.J, ex.K, ex.L,
     ex.M,
     str(r.screen),
-    "", ex.P,
+    ex.O == null ? "" : formatNumber(ex.O, sep), ex.P,
     r.meal1 ?? "",
     r.meal2 ?? "",
     note,

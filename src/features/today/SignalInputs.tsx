@@ -1,5 +1,6 @@
 /** Inputs for the research-based daily signals: energy, anxiety, early signs, stress / win, walk and daylight ranges. */
-import { ANXIETY_MAX, DAYLIGHT_LEVELS, ENERGY_MAX, ENERGY_MIN, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
+import { useState } from "react";
+import { ANXIETY_MAX, DAYLIGHT_LEVELS, parseDuration, showDuration, ENERGY_MAX, ENERGY_MIN, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
 import type { DayRecord } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { Chip } from "../../ui/controls";
@@ -110,18 +111,51 @@ export function WalkDaylight({ r }: { r: DayRecord }) {
           ))}
         </div>
       </div>
-      <div className="col" style={{ gap: 6 }}>
-        <span className="lab">{t("Daylight outdoors")}</span>
-        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-          {DAYLIGHT_LEVELS.map((l, i) => (
-            <Chip key={l} pressed={r.dayLvl === i} onClick={() => mutateDay(date, (x) => { if (x.dayLvl === i) { delete x.dayLvl; delete x.dayAM; } else x.dayLvl = i; })}>{t(l)}</Chip>
+      <DaylightField key={date} r={r} />
+    </div>
+  );
+}
+
+/**
+ * Daylight outdoors: type a number, pick minutes or hours ("30" min, "1.5" h). Saved as minutes; Excel gets hours.
+ * "None" is one tap. Invalid input is not saved and shows a hint instead.
+ */
+function DaylightField({ r }: { r: DayRecord }) {
+  const { date, mutateDay } = useMojo();
+  const legacy = r.dayMin == null && r.dayLvl != null ? DAYLIGHT_LEVELS[r.dayLvl] : null;
+  const [unit, setUnit] = useState<"min" | "h">(r.dayUnit ?? "min");
+  const [text, setText] = useState(r.dayMin != null && r.dayMin > 0 ? showDuration(r.dayMin, r.dayUnit) : "");
+  const [bad, setBad] = useState(false);
+
+  const save = (txt: string, u: "min" | "h") => {
+    if (!txt.trim()) { setBad(false); mutateDay(date, (x) => { delete x.dayMin; delete x.dayUnit; delete x.dayLvl; delete x.dayAM; }); return; }
+    const min = parseDuration(txt, u);
+    setBad(min == null);
+    if (min == null) return;
+    mutateDay(date, (x) => { x.dayMin = min; x.dayUnit = u; delete x.dayLvl; if (min === 0) delete x.dayAM; });
+  };
+  const none = () => { setText(""); setBad(false); mutateDay(date, (x) => { if (x.dayMin === 0) { delete x.dayMin; delete x.dayUnit; } else { x.dayMin = 0; delete x.dayAM; } delete x.dayLvl; }); };
+
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <label className="lab" htmlFor="daylight">{t("Daylight outdoors")}</label>
+      <div className="row" style={{ gap: 8, alignItems: "stretch" }}>
+        <input id="daylight" type="text" inputMode="decimal" autoComplete="off" value={text} placeholder={unit === "h" ? "1.5" : "30"}
+          style={{ width: 90, textAlign: "center" }} aria-invalid={bad}
+          onChange={(e) => { setText(e.target.value); save(e.target.value, unit); }} />
+        <div className="seg" style={{ flex: 1, gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
+          {(["min", "h"] as const).map((u) => (
+            <button key={u} aria-pressed={unit === u} onClick={() => { setUnit(u); save(text, u); }}>{t(u === "min" ? "Minutes" : "Hours")}</button>
           ))}
         </div>
-        {(r.dayLvl ?? 0) > 0 && (
-          <Chip check pressed={!!r.dayAM} onClick={() => mutateDay(date, (x) => { x.dayAM = !x.dayAM; })}>{t("Some of it before noon")}</Chip>
-        )}
-        <span className="small muted">{t("Morning light helps keep your body clock steady.")}</span>
+        <Chip pressed={r.dayMin === 0} onClick={none}>{t("None")}</Chip>
       </div>
+      {bad && <span className="small" style={{ color: "var(--warn)" }}>{t("Type a number like 30 or 1.5 (up to 16 hours).")}</span>}
+      {legacy && <span className="small muted">{t("Logged earlier as: {v}", { v: t(legacy) })}</span>}
+      {(r.dayMin ?? 0) > 0 && (
+        <Chip check pressed={!!r.dayAM} onClick={() => mutateDay(date, (x) => { x.dayAM = !x.dayAM; })}>{t("Some of it before noon")}</Chip>
+      )}
+      <span className="small muted">{(r.dayMin ?? 0) > 0 ? t("Excel gets {h} hours.", { h: +((r.dayMin ?? 0) / 60).toFixed(2) }) + " " : ""}{t("Morning light helps keep your body clock steady.")}</span>
     </div>
   );
 }

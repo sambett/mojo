@@ -689,5 +689,11 @@ export const FR: Record<string, string> = {
  "List is full": "La liste est pleine",
  "Hide or delete one of your own signs first.": "Masque ou supprime d'abord un de tes signes.",
  "Delete this sign?": "Supprimer ce signe ?",
- "Days where you marked it keep their answer in the backup.": "Les jours où tu l'as coché gardent leur réponse dans la sauvegarde."
+ "Days where you marked it keep their answer in the backup.": "Les jours où tu l'as coché gardent leur réponse dans la sauvegarde.",
+ "Hours": "Heures",
+ "Type a number like 30 or 1.5 (up to 16 hours).": "Écris un nombre comme 30 ou 1,5 (jusqu'à 16 heures).",
+ "Logged earlier as: {v}": "Noté avant comme : {v}",
+ "Excel gets {h} hours.": "Excel reçoit {h} heures.",
+ "h": "h",
+ "min": "min"
 };

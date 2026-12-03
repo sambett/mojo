@@ -36,7 +36,9 @@ export interface DayRecord {
   stress?: number; // 0 none, 1 some, 2 a lot (negative stress or conflict)
   win?: boolean; // exciting win or big new project
   walkLvl?: number; // index in WALK_LEVELS
-  dayLvl?: number; // index in DAYLIGHT_LEVELS
+  dayLvl?: number; // older daylight range (index in DAYLIGHT_LEVELS), kept for days logged before dayMin
+  dayMin?: number; // daylight outdoors in minutes (typed as minutes or hours)
+  dayUnit?: "min" | "h"; // how you typed it, so it shows back the same way
   dayAM?: boolean; // some of the daylight was before noon
   at?: string[]; // when entries were made, "YYYY-MM-DDTHH:MM" (silent; for analysis)
   am?: string;

@@ -14,7 +14,7 @@ describe("early signs, stress, walk and daylight", () => {
     expect(EXCEL_COLUMNS[14]).toBe("Daylight outdoors");
   });
   it("leaves the columns empty when nothing was logged", () => {
-    expect(excelSignCells({})).toEqual({ I: "", J: "", K: "", L: "", M: "", P: "" });
+    expect(excelSignCells({})).toEqual({ I: "", J: "", K: "", L: "", M: "", O: null, P: "" });
     expect(excelSignCells({ walk: "Y" }).M).toBe("Y");
   });
   it("keeps built-in signs (with their Excel columns) and adds yours after them", () => {
@@ -44,5 +44,27 @@ describe("early signs, stress, walk and daylight", () => {
     expect(back.signs).toEqual({ energy: false, racing: true, irritable: false, thirsty: false });
     expect(back.stress).toBe(1);
     expect(back.walk).toBe("Y");
+  });
+});
+
+import { parseDuration, showDuration } from "../src/domain/signals";
+describe("daylight typed as minutes or hours", () => {
+  it("reads 30 min, 1.5 h, 1,5 h and rejects nonsense", () => {
+    expect(parseDuration("30", "min")).toBe(30);
+    expect(parseDuration("30", "h")).toBeNull(); // more than 16 hours
+    expect(parseDuration("1.5", "h")).toBe(90);
+    expect(parseDuration("1,5", "h")).toBe(90);
+    expect(parseDuration("3", "h")).toBe(180);
+    expect(parseDuration("abc", "min")).toBeNull();
+    expect(parseDuration("-2", "min")).toBeNull();
+    expect(parseDuration("", "min")).toBeNull();
+  });
+  it("shows it back the way it was typed, and gives Excel column O hours", () => {
+    expect(showDuration(90, "h")).toBe("1.5");
+    expect(showDuration(45, "min")).toBe("45");
+    const c = rowCells("2026-12-03", { dayMin: 30, dayUnit: "min" }, DEFAULT_SETTINGS, ",");
+    expect(c[14]).toBe("0,5");
+    expect(rowCells("2026-12-03", { dayMin: 0 }, DEFAULT_SETTINGS, ".")[14]).toBe("0");
+    expect(rowCells("2026-12-03", { dayLvl: 2 }, DEFAULT_SETTINGS, ".")[14]).toBe("");
   });
 });

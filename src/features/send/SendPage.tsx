@@ -3,7 +3,7 @@ import { EXCEL_COLUMNS, decimalSep, formatNumber, rowCells, toTSV, waterLitres }
 import { csvCell } from "../../domain/backup";
 import { mealPillsStatus, moodWord, signed, sleepMinutes } from "../../domain/rules";
 import { dayDownUp, moodSummary } from "../../domain/mood";
-import { DAYLIGHT_LEVELS, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
+import { DAYLIGHT_LEVELS, showDuration, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
 import { energyWord } from "../today/SignalInputs";
 import { copyText, downloadText, isAbort, shareFile, shareText } from "../../platform/files";
 import { useMojo } from "../../state/store";
@@ -34,7 +34,8 @@ export function SendPage() {
     ["Anxiety", r.anx == null ? dash : `${r.anx} / 10`],
     ["Early signs", !r.signs ? dash : (signsList(s.signs).filter((x) => r.signs?.[x.id]).map((x) => t(x.label)).join(", ") || t("None today"))],
     ["Stress or conflict", r.stress == null ? dash : t(STRESS_LEVELS[r.stress])],
-    ["Daylight outdoors", r.dayLvl == null ? dash : t(DAYLIGHT_LEVELS[r.dayLvl]) + (r.dayAM ? ` · ${t("some before noon")}` : "")],
+    ["Daylight outdoors", r.dayMin != null ? (r.dayMin === 0 ? t("None") : `${showDuration(r.dayMin, r.dayUnit)} ${t(r.dayUnit === "h" ? "h" : "min")}`) + (r.dayAM ? ` · ${t("some before noon")}` : "")
+      : r.dayLvl != null ? t(DAYLIGHT_LEVELS[r.dayLvl]) : dash],
     ["Water", r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : dash],
     ["Times peed", r.pees == null ? dash : String(r.pees)], ["Of which at night", r.pees == null ? dash : String(r.nightPees ?? 0)],
     ["Coffee", r.coffee == null ? dash : t("{n} cups", { n: r.coffee })],

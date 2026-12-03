@@ -592,7 +592,7 @@ export const TN: Record<string, string> = {
  "Nothing logged yet today.": "مازال ما تسجّل شي اليوم.",
  "Pick a day": "اختار نهار",
  "Hour": "الساعة",
- "Minutes": "الدقايق",
+ "Minutes": "دقايق",
  "One minute earlier": "دقيقة قبل",
  "One minute later": "دقيقة بعد",
  "−1 min": "−1 دق",
@@ -689,5 +689,11 @@ export const TN: Record<string, string> = {
  "List is full": "القائمة عمرت",
  "Hide or delete one of your own signs first.": "خبّي ولا امسح علامة من متاعك قبل.",
  "Delete this sign?": "تمسح العلامة هذي؟",
- "Days where you marked it keep their answer in the backup.": "النهارات اللي علّمتها فيهم يخلّيو الجواب في السوفگارد."
+ "Days where you marked it keep their answer in the backup.": "النهارات اللي علّمتها فيهم يخلّيو الجواب في السوفگارد.",
+ "Hours": "سوايع",
+ "Type a number like 30 or 1.5 (up to 16 hours).": "اكتب رقم كيف 30 ولا 1.5 (حتى 16 ساعة).",
+ "Logged earlier as: {v}": "تسجّل قبل: {v}",
+ "Excel gets {h} hours.": "الإكسال ياخذ {h} سوايع.",
+ "h": "سا",
+ "min": "دق"
 };

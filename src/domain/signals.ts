@@ -48,17 +48,36 @@ export const STRESS_LEVELS = ["None", "Some", "A lot"] as const;
 export const ENERGY_MIN = -3, ENERGY_MAX = 3;
 export const ANXIETY_MAX = 10;
 
+/** Daylight limits for the typed value. */
+export const DAYLIGHT_MAX_MIN = 16 * 60; // no more than 16 hours of daylight in a day
+
 /**
- * Excel columns I..L (signs), M (walk), P (stressful event), as Y / N / empty.
- * Column O ("Daylight outdoors") is not a yes/no column, so Mojo leaves it for you to fill in Excel;
- * the daylight range is kept in the restore column.
+ * Reads "30", "1.5" or "1,5" as minutes or hours. Returns whole minutes, or null if it isn't a usable number.
+ * Hours keep up to 2 decimals (1.25 h = 75 min).
  */
-export function excelSignCells(r: DayRecord): { I: string; J: string; K: string; L: string; M: string; P: string } {
+export function parseDuration(text: string, unit: "min" | "h"): number | null {
+  const v = Number(text.trim().replace(",", "."));
+  if (!text.trim() || !Number.isFinite(v) || v < 0) return null;
+  const min = Math.round(unit === "h" ? v * 60 : v);
+  return min <= DAYLIGHT_MAX_MIN ? min : null;
+}
+
+/** How a stored minute value shows back: in the unit you typed it in. */
+export function showDuration(min: number, unit: "min" | "h" = "min"): string {
+  return unit === "h" ? String(+(min / 60).toFixed(2)) : String(min);
+}
+
+/**
+ * Excel columns I..L (signs), M (walk), P (stressful event) as Y / N / empty,
+ * and O (daylight outdoors) as hours, like sleep and screen time (30 min -> 0.5).
+ */
+export function excelSignCells(r: DayRecord): { I: string; J: string; K: string; L: string; M: string; O: number | null; P: string } {
   const s = r.signs ?? {};
   const walk = r.walkLvl != null ? yn(r.walkLvl > 0) : (r.walk ?? "");
   return {
     I: yn(s.energy), J: yn(s.racing), K: yn(s.irritable), L: yn(s.thirsty),
     M: walk,
+    O: r.dayMin != null ? +(r.dayMin / 60).toFixed(2) : null,
     P: r.stress != null ? yn(r.stress > 0) : "",
   };
 }
