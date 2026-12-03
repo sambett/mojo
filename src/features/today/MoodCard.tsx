@@ -54,7 +54,7 @@ export function MoodCard({ r }: { r: DayRecord }) {
   const row = (side: Side) => (
     <div className="col" style={{ gap: 6 }}>
       <div className="between">
-        <span style={{ fontWeight: 600 }}>{t(side === "down" ? "Down" : "Up")}</span>
+        <span style={{ fontWeight: 600 }}>{t(side === "down" ? "Down" : "Up")}{shown && shown[side] > 0 && <span className={`mood-word ${side}`}> · {t(MOOD_LEVELS[shown[side]])}</span>}</span>
         <span className="small muted">{t(side === "down" ? "low, flat, hopeless" : "high, wired, racing, irritable")}</span>
       </div>
       <div className={`mood6 ${side}`} role="group" aria-label={t(side === "down" ? "How down, 0 to 5" : "How up, 0 to 5")}>

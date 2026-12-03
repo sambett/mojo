@@ -73,3 +73,17 @@ describe("shortcut and gap helpers", () => {
     expect(gapDays({}, "2026-12-03", 7)).toEqual([]);
   });
 });
+
+import { moColor } from "../src/theme/palette";
+describe("Mo's colour rotation", () => {
+  it("keeps your pick when rotation is off", () => {
+    expect(moColor({ avatar: "clay", autoColor: "off" }, "2026-12-03")).toBe("clay");
+  });
+  it("changes every day, or every Monday, starting from your pick", () => {
+    expect(moColor({ avatar: "sage", autoColor: "daily" }, "2026-01-05")).toBe("sage");
+    expect(moColor({ avatar: "sage", autoColor: "daily" }, "2026-01-06")).toBe("sky");
+    expect(moColor({ avatar: "sand", autoColor: "daily" }, "2026-01-06")).toBe("sage");
+    expect(moColor({ avatar: "sage", autoColor: "weekly" }, "2026-01-11")).toBe("sage");
+    expect(moColor({ avatar: "sage", autoColor: "weekly" }, "2026-01-12")).toBe("sky");
+  });
+});

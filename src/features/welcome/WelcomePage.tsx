@@ -4,6 +4,7 @@ import { fmtDate, today } from "../../domain/dates";
 import { greeting, periodOf, todayLine } from "../../domain/greeting";
 import { useMojo } from "../../state/store";
 import { Avatar } from "../../ui/Avatar";
+import { moColor } from "../../theme/palette";
 import { t } from "../../i18n";
 
 export function WelcomePage({ onDone }: { onDone: () => void }) {
@@ -22,7 +23,7 @@ export function WelcomePage({ onDone }: { onDone: () => void }) {
       <span className="welcome-brand">{t("Mojo")}</span>
       <div className="welcome-mid">
         <button key={wiggle} className="welcome-avatar" onClick={() => setWiggle((w) => w + 1)} aria-label={t("Mo, your Mojo companion")}>
-          <Avatar color={s.avatar} look={s.avatarStyle} period={period} size={156} animate />
+          <Avatar color={moColor(s)} look={s.avatarStyle} period={period} size={156} animate />
         </button>
         <h1 className="welcome-hi">{greeting(now, s.name)}</h1>
         <p className="muted" style={{ margin: 0 }}>{fmtDate(today(now))}</p>

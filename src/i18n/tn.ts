@@ -421,7 +421,7 @@ export const TN: Record<string, string> = {
  "Mild": "خفيف",
  "Moderate": "متوسّط",
  "Moderately severe": "متوسّط لقوي",
- "Severe": "قوي",
+ "Severe": "قوي برشا",
  "Questionnaires help you and your psychiatrist see change over time. They don't make a diagnosis.": "الأسئلة يعاونوك انت والطبيب متاعك تشوفو التبدّل مع الوقت. ما يعطيوش تشخيص.",
  "Scores over time": "النتايج مع الوقت",
  "Think about the past week, compared with how you usually are. Pick the sentence that fits best.": "فكّر في الجمعة اللي فاتت، مقارنة بالعادة متاعك. اختار الجملة اللي تجي عليك أكثر.",
@@ -617,5 +617,14 @@ export const TN: Record<string, string> = {
  "not logged yet": "مازال ما تسجّلش",
  "avg {l} L a day": "المعدّل {l} لتر في النهار",
  "avg {n} a day · {m} at night": "المعدّل {n} في النهار · {m} في الليل",
- "Mojo saves a copy of everything on this phone each day and keeps the last {n} days. Useful after a wrong edit. If the phone is lost they're lost too, so keep the Drive backup.": "Mojo يعمل كل نهار نسخة من كل شي على التليفون هذا ويخلّي آخر {n} يوم. تنفع كي تغلط. كان التليفون ضاع يضيعو معاه، ماللا خلّي السوفگارد على Drive."
+ "Mojo saves a copy of everything on this phone each day and keeps the last {n} days. Useful after a wrong edit. If the phone is lost they're lost too, so keep the Drive backup.": "Mojo يعمل كل نهار نسخة من كل شي على التليفون هذا ويخلّي آخر {n} يوم. تنفع كي تغلط. كان التليفون ضاع يضيعو معاه، ماللا خلّي السوفگارد على Drive.",
+ "The whole app takes Mo's colour.": "الأپليكاسيون الكل ياخذ لون Mo.",
+ "Fresh look": "لوك جديد",
+ "Every day": "كل نهار",
+ "Every week": "كل جمعة",
+ "Mo changes colour by itself, starting from yours. Picking a colour turns this off.": "Mo يبدّل اللون وحدو، يبدا من اللون متاعك. كي تختار لون تتطفى هذي.",
+ "Vibrate on tap": "يرعش كي تضغط",
+ "{n} of {m} days logged this week": "{n} من {m} أيام مسجّلين الجمعة هذي",
+ "Slight": "شوية صغار",
+ "Strong": "قوي"
 };

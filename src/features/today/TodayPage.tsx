@@ -5,6 +5,7 @@ import { formatNumber, decimalSep, waterLitres } from "../../domain/excel";
 import { activeMealPills, mealPillsStatus, sleepMinutes, usualTime } from "../../domain/rules";
 import { dayDownUp, moodSummary } from "../../domain/mood";
 import { MoodCard } from "./MoodCard";
+import { MoNod, WeekDots } from "./TodayExtras";
 import { DueCards } from "./DueCards";
 import type { DayRecord, DoseKey, Settings } from "../../domain/types";
 import { UNUSUAL_OPTIONS } from "../../domain/types";
@@ -64,7 +65,7 @@ export function TodayPage() {
 
   return (
     <>
-      <PageHeader note={isDark(s.theme) ? t("Evening mode") : ""} />
+      <PageHeader note={isDark(s.theme) ? t("Evening mode") : ""} center={<MoNod />} />
       <div className="row">
         <button className="iconbtn" onClick={() => setDate(addDays(date, -1))} aria-label={t("Previous day")}><Icon.left /></button>
         <button className="btn" onClick={() => openSheet({ type: "calendar" })} aria-label={`Pick the day you are logging, now ${label}`}
@@ -76,6 +77,7 @@ export function TodayPage() {
       <div className="col">
         <h1>{greeting}</h1>
         <p className="s13 muted">{logged.length ? t("Logged: ") + logged.join(", ") : t("Nothing logged yet for this day.")}{r.sent && <> <span className="tag ok">{t("sent")}</span></>}</p>
+        {!past && <WeekDots />}
       </div>
       {!storageOk && <div className="banner" style={{ borderColor: "var(--warn)" }}><strong>{t("This browser is not saving.")}</strong><span className="s13 muted">{t("Send your row before closing Mojo.")}</span></div>}
       {data.sleepingRow && (
@@ -149,7 +151,10 @@ function DoseRow({ k, label, r, s }: { k: DoseKey; label: string; r: DayRecord; 
   const sub = t0 ? `${t("Taken at {time}", { time: t0 })} · ${t(st === "Late" ? "late" : "on time")}` : st ? t(st) : t("Usually {time}", { time: usualTime(s, k) });
   return (
     <div className="field between">
-      <div className="col"><span style={{ fontWeight: 600 }}>{t(label)}</span><span className="small muted">{sub}</span></div>
+      <div className="row" style={{ gap: 10 }}>
+        {t0 && st !== "Missed" && <svg key={t0} className="check-draw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+        <div className="col"><span style={{ fontWeight: 600 }}>{t(label)}</span><span className="small muted">{sub}</span></div>
+      </div>
       {t0 || st ? <button className="link" onClick={() => a.doseMenu(k)}>{t("Edit")}</button> : (
         <div className="row">
           <button className="link" onClick={() => a.skipDose(k)}>{t("Skip")}</button>

@@ -71,7 +71,11 @@ export interface Settings {
   gapDays: number; // how many days back the "you haven't logged" check looks (0 = off)
   gapDismissed: string; // "YYYY-MM-DD" the gap check was dismissed on
   lang: Lang; // screens only: data is always saved in English
+  autoColor: AutoColor; // Mo (and the whole app) changes colour by itself
+  haptics: boolean; // short vibration on taps
 }
+
+export type AutoColor = "off" | "daily" | "weekly";
 
 export type Lang = "en" | "fr" | "tn";
 
@@ -152,6 +156,8 @@ export const DEFAULT_SETTINGS: Settings = {
   gapDays: 7,
   gapDismissed: "",
   lang: "en",
+  autoColor: "off",
+  haptics: true,
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [

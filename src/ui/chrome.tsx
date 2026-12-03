@@ -1,5 +1,6 @@
 /** App-level chrome: menu drawer, quick-tap bar, toast with Undo. */
 import { Avatar } from "./Avatar";
+import { moColor } from "../theme/palette";
 import { periodOf } from "../domain/greeting";
 import { diffDays, fmtDate, today } from "../domain/dates";
 import { useMojo } from "../state/store";
@@ -29,7 +30,7 @@ export function Drawer() {
       <nav className="drawer" aria-label={t("Main menu")}>
         <div className="between" style={{ padding: "0 6px" }}>
           <div className="row" style={{ gap: 10 }}>
-            <Avatar color={data.settings.avatar} look={data.settings.avatarStyle} period={periodOf(new Date())} size={44} />
+            <Avatar color={moColor(data.settings)} look={data.settings.avatarStyle} period={periodOf(new Date())} size={44} />
             <div className="col"><span style={{ font: "500 24px Fraunces, Georgia, serif" }}>{t("Mojo")}</span><span className="small muted">{data.settings.name ? t("Hey {name}", { name: data.settings.name }) : t("Your daily rhythm")}</span></div>
           </div>
           <button className="iconbtn" onClick={() => setDrawer(false)} aria-label={t("Close menu")}><Icon.x /></button>

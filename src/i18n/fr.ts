@@ -617,5 +617,14 @@ export const FR: Record<string, string> = {
  "not logged yet": "pas encore noté",
  "avg {l} L a day": "moy. {l} L par jour",
  "avg {n} a day · {m} at night": "moy. {n} par jour · {m} la nuit",
- "Mojo saves a copy of everything on this phone each day and keeps the last {n} days. Useful after a wrong edit. If the phone is lost they're lost too, so keep the Drive backup.": "Mojo enregistre chaque jour une copie de tout sur ce téléphone et garde les {n} derniers jours. Utile après une erreur. Si le téléphone est perdu, elles le sont aussi : garde la sauvegarde Drive."
+ "Mojo saves a copy of everything on this phone each day and keeps the last {n} days. Useful after a wrong edit. If the phone is lost they're lost too, so keep the Drive backup.": "Mojo enregistre chaque jour une copie de tout sur ce téléphone et garde les {n} derniers jours. Utile après une erreur. Si le téléphone est perdu, elles le sont aussi : garde la sauvegarde Drive.",
+ "The whole app takes Mo's colour.": "Toute l'appli prend la couleur de Mo.",
+ "Fresh look": "Nouveau look",
+ "Every day": "Chaque jour",
+ "Every week": "Chaque semaine",
+ "Mo changes colour by itself, starting from yours. Picking a colour turns this off.": "Mo change de couleur tout seul, en partant de la tienne. Choisir une couleur désactive ceci.",
+ "Vibrate on tap": "Vibrer au toucher",
+ "{n} of {m} days logged this week": "{n} jours notés sur {m} cette semaine",
+ "Slight": "Très léger",
+ "Strong": "Fort"
 };

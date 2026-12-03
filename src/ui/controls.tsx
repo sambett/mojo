@@ -4,13 +4,14 @@ import { Icon } from "./Icons";
 import { useMojo } from "../state/store";
 import { t } from "../i18n";
 
-export function PageHeader({ title, note }: { title?: string; note?: string }) {
+export function PageHeader({ title, note, center }: { title?: string; note?: string; center?: ReactNode }) {
   const { setDrawer } = useMojo();
   return (
     <>
       <header className="between">
         <button className="iconbtn" onClick={() => setDrawer(true)} aria-label={t("Open menu")}><Icon.menu /></button>
-        {note ? <span className="small muted">{note}</span> : null}
+        {center}
+        {note ? <span className="small muted">{note}</span> : center ? <span style={{ width: 48 }} /> : null}
       </header>
       {title ? <h1>{title}</h1> : null}
     </>

@@ -38,6 +38,14 @@ Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (se
 
 The medication bars sit above the Mood chart (Charts) and the weight charts, with a dashed line at each prescription change, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
 
+## Colours and feel
+
+- **The whole app takes Mo's colour** (Settings › You): Sage, Sky, Lilac, Clay or Sand, each with its own evening dark mode. All pass WCAG AA contrast. Mood colours (down blue, up warm, mixed terracotta) never change.
+- **Fresh look:** Off / Every day / Every week: Mo changes colour by itself, starting from yours. Picking a colour turns it off.
+- **Feedback:** buttons press in, a short vibration on tap (Settings › Vibrate on tap), a drawn check when a dose is taken, Mo nods at the top of Today when you log something, and the picked mood number shows its word (mild, strong...). All motion stops when the phone's "reduce motion" is on.
+- **This week:** dots for the days logged Monday to Sunday. Nothing resets and nothing is "lost".
+- **Tap areas** are at least 48 px.
+
 ## Shortcuts, missed days, lock and languages
 
 - **Home-screen shortcuts:** long-press the Mojo icon for **Mood now**, **Water +** and **Took my dose**. "Took my dose" marks the dose not logged yet whose usual time is closest to now. If the shortcuts don't show, remove Mojo from the home screen and install it again (Android reads them at install).

@@ -5,6 +5,7 @@ import type { LockConfig } from "../../platform/lock";
 import { useMojo } from "../../state/store";
 import { periodOf } from "../../domain/greeting";
 import { Avatar } from "../../ui/Avatar";
+import { moColor } from "../../theme/palette";
 import { t } from "../../i18n";
 
 export function LockScreen({ config, onUnlock }: { config: LockConfig; onUnlock: () => void }) {
@@ -47,7 +48,7 @@ export function LockScreen({ config, onUnlock }: { config: LockConfig; onUnlock:
     <main className="welcome lock" aria-label={t("Mojo is locked")}>
       <span className="welcome-brand">Mojo</span>
       <div className="welcome-mid" style={{ gap: 14 }}>
-        <Avatar color={data.settings.avatar} look={data.settings.avatarStyle} period={periodOf(new Date())} size={96} />
+        <Avatar color={moColor(data.settings)} look={data.settings.avatarStyle} period={periodOf(new Date())} size={96} />
         <h1 className="welcome-hi" style={{ fontSize: 26 }}>{t("Enter your PIN")}</h1>
         <div className="pin-dots" aria-label={t("{n} of {m} digits", { n: pin.length, m: config.len })}>
           {Array.from({ length: config.len }, (_, i) => <i key={i} className={i < pin.length ? "on" : ""} />)}

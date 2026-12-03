@@ -178,3 +178,53 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 .key:disabled{opacity:.4}
 /* Charts read left to right in every language */
 svg,.viewer-scroll,.viewer-axis,.keypad,.num{direction:ltr}
+
+/* Palettes: the app follows Mo's colour (sage is the default above). Mood colours --low/--high/--warn stay the same everywhere. */
+:root[data-palette="sky"]{--bg:#EEF2F5;--card:#FBFDFE;--field:#F2F5F8;--sheet:#F7F9FB;--border:#DCE3EA;--divider:#E6ECF1;--accent:#3F6383;--on-accent:#FFFFFF;--tint:#E1EAF2;--tint-ink:#2F4D68;--link:#3F6383;--bar:#A8BED3;--bar-off:#D3DCE4;--toast-link:#C2D4E6}
+:root[data-palette="sky"][data-theme="dark"]{--bg:#171B20;--card:#1F252C;--field:#252C34;--sheet:#1F252C;--border:#333C46;--divider:#2B333C;--accent:#9DB8D4;--on-accent:#171B20;--tint:#263241;--tint-ink:#C2D4E6;--link:#C2D4E6;--bar:#6A8299;--bar-off:#3D4650;--toast-link:#2F4D68}
+:root[data-palette="lilac"]{--bg:#F3F0F6;--card:#FDFCFE;--field:#F6F3F9;--sheet:#F9F7FB;--border:#E3DDEB;--divider:#ECE7F1;--accent:#65528C;--on-accent:#FFFFFF;--tint:#EAE4F3;--tint-ink:#4E3F70;--link:#65528C;--bar:#C0B3D9;--bar-off:#DDD6E6;--toast-link:#D5CBEA}
+:root[data-palette="lilac"][data-theme="dark"]{--bg:#1C1A21;--card:#24212B;--field:#2B2833;--sheet:#24212B;--border:#3A3645;--divider:#322E3C;--accent:#B9A9D8;--on-accent:#1C1A21;--tint:#322B42;--tint-ink:#D5CBEA;--link:#D5CBEA;--bar:#7E7199;--bar-off:#463F52;--toast-link:#4E3F70}
+:root[data-palette="clay"]{--bg:#F7EFE9;--card:#FFFCFA;--field:#F9F2ED;--sheet:#FBF6F2;--border:#EADDD3;--divider:#F0E6DE;--accent:#9A5A42;--on-accent:#FFFFFF;--tint:#F5E2D8;--tint-ink:#7A4330;--link:#9A5A42;--bar:#DDB3A1;--bar-off:#E3D4C9;--toast-link:#EBC7B6}
+:root[data-palette="clay"][data-theme="dark"]{--bg:#1E1A18;--card:#28221F;--field:#2F2825;--sheet:#28221F;--border:#40352F;--divider:#372E29;--accent:#DDA68E;--on-accent:#1E1A18;--tint:#3D2C24;--tint-ink:#EBC7B6;--link:#EBC7B6;--bar:#9A7363;--bar-off:#4D3F38;--toast-link:#7A4330}
+:root[data-palette="sand"]{--bg:#F6F1E4;--card:#FFFDF7;--field:#F8F3E8;--sheet:#FBF7EE;--border:#E8DEC9;--divider:#EFE7D6;--accent:#76602F;--on-accent:#FFFFFF;--tint:#F0E6CE;--tint-ink:#5E4B22;--link:#76602F;--bar:#CDB98C;--bar-off:#DFD4BD;--toast-link:#E6D7B2}
+:root[data-palette="sand"][data-theme="dark"]{--bg:#1D1B16;--card:#26231D;--field:#2D2A22;--sheet:#26231D;--border:#3E392E;--divider:#353127;--accent:#D3BD8A;--on-accent:#1D1B16;--tint:#3A3322;--tint-ink:#E6D7B2;--link:#E6D7B2;--bar:#8F7F5A;--bar-off:#4B4535;--toast-link:#5E4B22}
+html,body,.card,.btn,.chip,.q,.field,.banner,.quick,.select,.seg{transition:background-color .4s ease,border-color .4s ease,color .4s ease}
+
+/* Every tap answers back: a small press-in. */
+button,.btn,.chip,.q,.round,.iconbtn,.link,.linkbtn{transition:transform .12s ease,background-color .4s ease,border-color .4s ease,color .4s ease}
+button:active:not(:disabled){transform:scale(.96)}
+
+/* Bigger tap areas (48 px, Material / WCAG guidance). */
+.link{min-height:48px;padding:0 8px;display:inline-flex;align-items:center}
+.linkbtn{min-height:48px}
+.iconbtn,.round{width:48px;height:48px}
+.chip{min-height:48px}
+.q{min-height:48px}
+.mood6 .q{min-height:48px}
+.checks .chip{min-height:44px}
+.checks .link{min-width:44px;justify-content:center;font-size:18px}
+
+/* Mood word under the picked number */
+.mood-word{font-size:12px;font-weight:600;min-height:16px}
+.mood-word.down{color:var(--low)} .mood-word.up{color:var(--high)}
+
+/* "Taken" check draws itself */
+.check-draw path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* Mo nods when you log something */
+.mo-nod{display:inline-flex}
+.mo-nod.on{animation:nod .6s ease-in-out}
+@keyframes nod{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-8deg) translateY(2px)}60%{transform:rotate(6deg) translateY(0)}}
+
+/* Week dots: days logged this week, never a streak that resets */
+.wdots{display:flex;gap:6px;align-items:center}
+.wdots i{width:9px;height:9px;border-radius:999px;background:var(--bar-off);transition:background-color .3s}
+.wdots i.on{background:var(--accent)}
+.wdots i.today{outline:2px solid var(--accent);outline-offset:1px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button:active:not(:disabled){transform:none}
+  .check-draw path{stroke-dashoffset:0}
+}

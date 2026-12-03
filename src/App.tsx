@@ -18,6 +18,8 @@ import { readLock } from "./platform/lock";
 import { START_ACTION, useShortcut } from "./features/shortcuts";
 import { locale, setLang } from "./i18n";
 import { setDateLocale } from "./domain/dates";
+import { moColor } from "./theme/palette";
+import { useHaptics } from "./ui/haptics";
 
 export function App() {
   const { data, route } = useMojo();
@@ -29,6 +31,7 @@ export function App() {
   const [welcome, setWelcome] = useState<null | "fresh" | "resume">(() => (wantsWelcome && !START_ACTION ? "fresh" : null));
   const [locked, setLocked] = useState(() => !!readLock());
   useShortcut(data.settings.setupDone && !locked);
+  useHaptics(data.settings.haptics !== false);
   const hiddenAt = useRef<number | null>(null);
   // Re-check the clock when the app comes back to the foreground (dark mode after 21:00, "today" changes).
   const [, setTick] = useState(0);
@@ -45,7 +48,7 @@ export function App() {
     const id = window.setInterval(() => setTick((t) => t + 1), 60_000);
     return () => { document.removeEventListener("visibilitychange", onVis); window.clearInterval(id); };
   }, [wantsWelcome]);
-  applyTheme(isDark(data.settings.theme));
+  applyTheme(isDark(data.settings.theme), moColor(data.settings));
 
   const lock = locked ? readLock() : null;
   if (lock) return (<><LockScreen config={lock} onUnlock={() => setLocked(false)} /><SheetHost /></>);
