@@ -10,7 +10,10 @@ const clock = (h: number) => fromMinutes(Math.round((h + 20) * 60));
 import { buckets, valueOf } from "../../domain/series";
 import type { Bucket, ChartKind, Zoom } from "../../domain/series";
 import { isShortNight, usualSleep } from "../../domain/stats";
-import { signed } from "../../domain/rules";
+import { diffDays } from "../../domain/dates";
+import { buildHistory } from "../../domain/medications";
+import { bandsIn, changesByDate } from "../../domain/timeline";
+import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
 import { decimalSep, formatNumber } from "../../domain/excel";
 import { useMojo } from "../../state/store";
 import { Icon } from "../../ui/Icons";
@@ -21,7 +24,7 @@ const TITLES: Record<ChartKind, string> = {
 };
 const SLOT: Record<Zoom, number> = { week: 44, month: 16, year: 22 };
 const AXIS: Record<ChartKind, { min: number; max: number; ticks: number[]; fmt: (v: number) => string }> = {
-  mood: { min: -5, max: 5, ticks: [5, 0, -5], fmt: (v) => signed(v) },
+  mood: { min: -5, max: 5, ticks: [5, 0, -5], fmt: (v) => (v > 0 ? `↑${v}` : v < 0 ? `↓${-v}` : "0") },
   sleep: { min: 0, max: 12, ticks: [12, 8, 4, 0], fmt: (v) => `${v} h` },
   window: { min: 0, max: 16, ticks: [0, 4, 8, 12, 16], fmt: (v) => `${String((20 + v) % 24).padStart(2, "0")}:00` },
   water: { min: 0, max: 3, ticks: [3, 2, 1, 0], fmt: (v) => `${v} L` },
@@ -69,11 +72,18 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
   const bs = useMemo(() => buckets(data.days, end, zoom), [data.days, end, zoom]);
   const vals = useMemo(() => bs.map((b) => valueOf(kind, b, data.days, data.settings.glassMl)), [bs, kind, data.days, data.settings.glassMl]);
   const slot = SLOT[zoom];
-  const H = Math.max(170, vh - 250), padTop = 10, padBottom = 34;
+  // Mood: medication bars on top, on the same time axis.
+  const bands = useMemo(() => (kind === "mood" && bs.length ? bandsIn(buildHistory(data.prescriptions, data.helped), bs[0].start, end) : []), [kind, bs, data.prescriptions, data.helped, end]);
+  const medH = bands.length ? bands.length * MED_ROW + 8 : 0;
+  const H = Math.max(170, vh - 250) + medH, padTop = 10 + medH, padBottom = 34;
   const plotH = H - padTop - padBottom;
   const ax = AXIS[kind];
   const y = (v: number) => padTop + (1 - (v - ax.min) / (ax.max - ax.min)) * plotH;
   const W = bs.length * slot + 12;
+  const bwOf = Math.max(4, slot - (zoom === "week" ? 14 : 5));
+  const bIdx = (d: string) => (bs.length ? Math.max(0, Math.min(bs.length - 1, Math.floor(diffDays(bs[0].start, d) / (zoom === "year" ? 7 : 1)))) : 0);
+  const bLeft = (d: string) => bIdx(d) * slot + 6, bRight = (d: string) => bIdx(d) * slot + 6 + bwOf;
+  const changeDates = kind === "mood" && bs.length ? changesByDate(data.prescriptions).map((c) => c.date).filter((d) => d > bs[0].start && d <= end) : [];
 
   // Open at today (right end), and stay there when the zoom changes.
   useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollLeft = el.scrollWidth; setSel(null); }, [zoom, kind]);
@@ -85,7 +95,7 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
     const v = vals[i], avg = zoom === "year" ? "average " : "";
     if (v.v == null) return "Nothing logged";
     switch (kind) {
-      case "mood": return `Mood ${avg}${signed(+v.v.toFixed(1))}`;
+      case "mood": return `${avg ? "Average: " : ""}down ${(v.down ?? 0).toFixed(zoom === "year" ? 1 : 0)} · up ${(v.up ?? 0).toFixed(zoom === "year" ? 1 : 0)}`;
       case "sleep": return `${avg}${v.v.toFixed(1)} h of sleep`;
       case "window": return `${avg}bed ${clock(v.v)} → up ${clock(v.v2!)}`;
       case "water": return `${avg}${formatNumber(v.v, sep)} L of water`;
@@ -120,6 +130,7 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
           <svg width={W} height={H} role="img" aria-label={`${TITLES[kind]}, ${bs.length} ${zoom === "year" ? "weeks" : "days"} up to today`}>
             {ax.ticks.map((t) => <line key={t} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke="var(--divider)" />)}
             {kind === "mood" && <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--border)" strokeWidth={1.5} />}
+            {bands.length > 0 && <><MedRows bands={bands} left={bLeft} right={bRight} top={4} /><ChangeLines dates={changeDates} x={bLeft} top={0} bottom={H - padBottom} /></>}
             {bs.map((b, i) => {
               const x = i * slot + 6, bw = Math.max(4, slot - (zoom === "week" ? 14 : 5)), v = vals[i], on = sel === i;
               const day = new Date(b.start + "T00:00");
@@ -131,8 +142,13 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
                 const isToday = b.end === end;
                 const base = isToday ? "var(--accent)" : "var(--bar)";
                 if (kind === "mood") {
-                  const top = v.v >= 0 ? y(v.v) : y(0), h = Math.max(3, Math.abs(y(v.v) - y(0)));
-                  mark = <rect x={x} y={v.v === 0 ? y(0) - 1.5 : top} width={bw} height={v.v === 0 ? 3 : h} rx={3} fill={v.v > 0 ? "var(--high)" : v.v < 0 ? "var(--low)" : "var(--muted)"} />;
+                  const up = v.up ?? 0, down = v.down ?? 0;
+                  mark = !up && !down ? <rect x={x} y={y(0) - 1.5} width={bw} height={3} rx={2} fill="var(--muted)" /> : (
+                    <g>
+                      {up > 0 && <rect x={x} y={y(up)} width={bw} height={y(0) - y(up)} rx={3} fill="var(--high)" />}
+                      {down > 0 && <rect x={x} y={y(0)} width={bw} height={y(-down) - y(0)} rx={3} fill="var(--low)" />}
+                    </g>
+                  );
                 } else if (kind === "window") {
                   mark = <rect x={x} y={y(Math.min(16, v.v))} width={bw} height={Math.max(3, y(Math.min(16, v.v2!)) - y(Math.min(16, v.v)))} rx={4} fill={base} />;
                 } else if (kind === "pees") {

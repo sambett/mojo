@@ -2,6 +2,7 @@
  * The Excel "Daily" sheet layout (tracker v11, columns A..AF).
  * Keep this order in sync with the workbook: a pasted row must land in the right columns.
  */
+import { dayDownUp, isMixed, mixedTag } from "./mood";
 import { mealPillsStatus, sleepMinutes } from "./rules";
 import type { DayRecord, DecimalSep, Settings } from "./types";
 
@@ -40,6 +41,8 @@ export const waterLitres = (glasses: number, glassMl: number) => (glasses * glas
 export function rowCells(date: string, r: DayRecord, s: Settings, sep: "." | ","): string[] {
   const sm = sleepMinutes(r);
   let note = cleanText(r.note);
+  const du = dayDownUp(r);
+  if (isMixed(du)) note = note ? `${mixedTag(du!)} ${note}` : mixedTag(du!);
   if (r.recalled) note = note ? `[recalled] ${note}` : "[recalled]";
   const str = (v: number | undefined) => (v == null ? "" : String(v));
   return [

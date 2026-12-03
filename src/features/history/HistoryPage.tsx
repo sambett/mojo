@@ -1,5 +1,6 @@
 import { fmtDate, hm } from "../../domain/dates";
-import { signed, sleepMinutes } from "../../domain/rules";
+import { sleepMinutes } from "../../domain/rules";
+import { dayDownUp, isMixed } from "../../domain/mood";
 import { useMojo } from "../../state/store";
 import { PageHeader } from "../../ui/controls";
 
@@ -17,7 +18,8 @@ export function HistoryPage() {
           {dates.map((d) => {
             const r = data.days[d];
             const sm = sleepMinutes(r);
-            const bits = [sm != null && `${hm(sm)} sleep`, r.pees != null && `peed ${r.pees}`, !!r.naps?.length && `${r.naps.length} nap${r.naps.length > 1 ? "s" : ""}`, (r.amStatus === "Missed" || r.pmStatus === "Missed") && "missed dose"].filter(Boolean);
+            const du = dayDownUp(r);
+            const bits = [sm != null && `${hm(sm)} sleep`, r.pees != null && `peed ${r.pees}`, !!r.naps?.length && `${r.naps.length} nap${r.naps.length > 1 ? "s" : ""}`, (r.checks?.length ?? 0) > 1 && `${r.checks!.length} mood check-ins`, (r.amStatus === "Missed" || r.pmStatus === "Missed") && "missed dose"].filter(Boolean);
             return (
               <button key={d} className="hist" onClick={() => open(d)}>
                 <span style={{ fontWeight: 600 }}>
@@ -25,7 +27,7 @@ export function HistoryPage() {
                   {r.sent ? <span className="tag ok">sent</span> : <span className="tag">not sent</span>}
                   {r.recalled && <span className="tag">recalled</span>}
                 </span>
-                <span className="pill" style={{ gridRow: "1 / span 2", gridColumn: 2 }}>{r.mood == null ? "–" : signed(r.mood)}</span>
+                <span className="pill" style={{ gridRow: "1 / span 2", gridColumn: 2 }}>{du == null ? "–" : `↓${du.down} ↑${du.up}${isMixed(du) ? " mixed" : ""}`}</span>
                 <span className="small muted">{bits.join(" · ") || "Tap to edit"}</span>
               </button>
             );

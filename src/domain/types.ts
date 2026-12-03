@@ -9,13 +9,25 @@ export type DecimalSep = "." | "," | "";
 export type AvatarColor = "sage" | "sky" | "lilac" | "clay" | "sand";
 export type AvatarStyle = "headphones" | "antenna" | "beanie" | "shades" | "orbit";
 
+/**
+ * One mood check-in. Depression ("down") and elevation ("up") are rated separately, 0..5 each,
+ * so a mixed state (both up) can be logged. Several check-ins per day are allowed.
+ */
+export interface MoodCheck {
+  t: string; // "HH:MM"
+  down: number; // 0..5
+  up: number; // 0..5
+}
+
 /** One logged day. A night belongs to the day you wake up. All fields are optional. */
 export interface DayRecord {
   bed?: string; // "HH:MM"
   wake?: string;
   wakeups?: number;
   quality?: number; // 1..5
-  mood?: number; // -5..+5
+  /** −5..+5, the Excel "Mood" column. Worked out from `checks` when there are check-ins; typed directly in older days. */
+  mood?: number;
+  checks?: MoodCheck[];
   am?: string;
   amStatus?: DoseStatus;
   pm?: string;
@@ -54,6 +66,8 @@ export interface Settings {
   avatar: AvatarColor;
   avatarStyle: AvatarStyle;
   welcome: boolean; // show the welcome screen when opening Mojo
+  nextAppt: string; // next psychiatrist appointment "YYYY-MM-DD", or ""
+  backupEvery: number; // days between backup reminders
 }
 
 /** When a medication is taken, as on the prescription. */
@@ -85,6 +99,23 @@ export interface WeightEntry {
   note?: string;
 }
 
+/** What you note about one medication as a whole: side effects and why it was stopped. Key: medication name in lower case. */
+export interface MedNote {
+  sideEffects?: string;
+  whyStopped?: string;
+}
+
+export type ScaleId = "ASRM" | "PHQ-9" | "GAD-7";
+
+/** One filled-in questionnaire. */
+export interface ScaleResult {
+  id: string;
+  date: string; // "YYYY-MM-DD"
+  scale: ScaleId;
+  answers: number[];
+  total: number;
+}
+
 export interface MojoData {
   settings: Settings;
   days: Record<string, DayRecord>; // key: "YYYY-MM-DD"
@@ -92,7 +123,9 @@ export interface MojoData {
   lastBackup: string; // "YYYY-MM-DD" or ""
   prescriptions: Prescription[];
   helped: Record<string, Helped>; // key: medication name in lower case
+  medNotes: Record<string, MedNote>; // key: medication name in lower case
   weights: WeightEntry[];
+  scales: ScaleResult[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -109,6 +142,8 @@ export const DEFAULT_SETTINGS: Settings = {
   avatar: "sage",
   avatarStyle: "headphones",
   welcome: true,
+  nextAppt: "",
+  backupEvery: 7,
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [
@@ -121,5 +156,5 @@ export const MEAL_PILLS: [MealPillKey, string][] = [
 export const UNUSUAL_OPTIONS: Unusual[] = ["Travel", "Ill", "Late night out", "Ramadan", "Big routine change"];
 
 export function emptyData(): MojoData {
-  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "", prescriptions: [], helped: {}, weights: [] };
+  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "", prescriptions: [], helped: {}, medNotes: {}, weights: [], scales: [] };
 }

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { addDays, fmtDate, hm, today, weekdayLetter } from "../../domain/dates";
 import { formatNumber, decimalSep, waterLitres } from "../../domain/excel";
-import { activeMealPills, mealPillsStatus, moodWord, signed, sleepMinutes, usualTime } from "../../domain/rules";
+import { activeMealPills, mealPillsStatus, sleepMinutes, usualTime } from "../../domain/rules";
+import { dayDownUp, moodSummary } from "../../domain/mood";
+import { MoodCard } from "./MoodCard";
+import { DueCards } from "./DueCards";
 import type { DayRecord, DoseKey, Settings } from "../../domain/types";
 import { UNUSUAL_OPTIONS } from "../../domain/types";
 import { useMojo } from "../../state/store";
@@ -30,7 +33,7 @@ export function TodayPage() {
   const greeting = past ? "Logging a past day" : part === "evening" ? "This evening" : part === "day" ? "Good afternoon" : "Good morning";
   const logged = [
     r.bed && r.wake && "sleep", (r.am || r.amStatus) && "morning dose", r.glasses && "water", r.pees && "peeing",
-    r.coffee && "coffee", r.naps?.length && "naps", r.mood != null && "mood", (r.pm || r.pmStatus) && "evening dose",
+    r.coffee && "coffee", r.naps?.length && "naps", (r.checks?.length || r.mood != null) && "mood", (r.pm || r.pmStatus) && "evening dose",
   ].filter(Boolean) as string[];
   const water = r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : "0 L";
   const coffee = (r.coffee ?? 0) >= 6 ? "6+ cups" : `${r.coffee ?? 0} ${(r.coffee ?? 0) === 1 ? "cup" : "cups"}`;
@@ -38,9 +41,9 @@ export function TodayPage() {
   const summaries: Record<SecKey, string> = {
     morning: `${sm == null ? "Sleep not logged" : "Last night " + hm(sm)} · woke ${r.wakeups ?? 0}×${r.quality ? " · quality " + r.quality : ""} · ${r.am ? "dose " + r.am + " ✓" : r.amStatus ? "dose " + r.amStatus.toLowerCase() : "no morning dose yet"}`,
     day: `Water ${water} · peed ${r.pees ?? 0} · coffee ${coffee}${r.naps?.length ? ` · ${r.naps.length} nap${r.naps.length > 1 ? "s" : ""}` : ""}${r.walk ? " · walk " + (r.walk === "Y" ? "yes" : "no") : ""}`,
-    evening: r.mood != null || r.pm || r.pmStatus
-      ? `Mood ${r.mood == null ? "not set" : signed(r.mood)}${r.pm ? " · dose " + r.pm + " ✓" : ""}`
-      : "Later: mood, evening dose, screen time, unusual day, note",
+    evening: r.pm || r.pmStatus || r.screen || r.unusual
+      ? `Mood ${moodSummary(dayDownUp(r))}${r.pm ? " · dose " + r.pm + " ✓" : ""}`
+      : "Later: evening dose, screen time, unusual day, note",
   };
   const order: SecKey[] = part === "evening" ? ["evening", "day", "morning"] : ["morning", "day", "evening"];
   const bodies: Record<SecKey, JSX.Element> = {
@@ -78,6 +81,8 @@ export function TodayPage() {
           <span className="small muted">{r.recalled ? "Notes will start with [recalled] in Excel." : "Turn on if you are remembering this day rather than reading notes you took."}</span>
         </div>
       )}
+      <MoodCard r={r} />
+      {!past && <DueCards />}
       <WeekStrip />
       {order.map((k) => (
         <Section key={k} title={{ morning: "Morning", day: "Through the day", evening: "Evening" }[k]} summary={summaries[k]} open={open[k]} onToggle={() => toggle(k)}>
@@ -234,20 +239,6 @@ function EveningBody({ r, s }: { r: DayRecord; s: Settings }) {
   const screenOpts = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: i === 9 ? "10 hours or more" : `${i + 1} ${i === 0 ? "hour" : "hours"}` }));
   return (
     <>
-      <div className="field col" style={{ gap: 10 }}>
-        <div className="between">
-          <div className="col"><span style={{ fontWeight: 600 }}>Mood today</span><span className="small muted">−5 low · 0 stable · +5 high</span></div>
-          <div className="row">
-            <button className="round" onClick={() => a.set((x) => { x.mood = x.mood == null ? 0 : Math.max(-5, x.mood - 1); })} aria-label="Lower mood">−</button>
-            <span className="num" style={{ minWidth: 40, textAlign: "center", fontSize: 24, fontWeight: 600 }}>{r.mood == null ? "–" : signed(r.mood)}</span>
-            <button className="round plus" onClick={() => a.set((x) => { x.mood = x.mood == null ? 0 : Math.min(5, x.mood + 1); })} aria-label="Higher mood">+</button>
-          </div>
-        </div>
-        <div aria-hidden="true" style={{ position: "relative", height: 8, borderRadius: 4, background: "linear-gradient(90deg,var(--low),var(--border) 50%,var(--high))" }}>
-          {r.mood != null && <span style={{ position: "absolute", top: "50%", left: `${(r.mood + 5) * 10}%`, width: 18, height: 18, margin: "-9px 0 0 -9px", borderRadius: 999, background: "var(--card)", border: "3px solid var(--ink)" }} />}
-        </div>
-        <span className="s13 muted" style={{ fontWeight: 600 }}>{moodWord(r.mood)}</span>
-      </div>
       <DoseRow k="pm" label="Evening / night dose" r={r} s={s} />
       <div className="col" style={{ gap: 8 }}>
         <span className="lab">Screen time</span>

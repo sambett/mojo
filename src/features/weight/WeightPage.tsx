@@ -7,6 +7,9 @@ import { sendRowsToExcel } from "../../platform/excelShare";
 import { useMojo } from "../../state/store";
 import { PageHeader, SelectButton } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
+import { buildHistory } from "../../domain/medications";
+import { bandsIn, changesByDate } from "../../domain/timeline";
+import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -107,7 +110,12 @@ export function WeightPage() {
 }
 
 function WeightChart({ list, kgFmt }: { list: WeightEntry[]; kgFmt: (v: number) => string }) {
-  const W = 320, H = 170, padL = 34, padR = 10, padT = 18, padB = 22;
+  const { data } = useMojo();
+  const first = list[0].date, last = list[list.length - 1].date;
+  const bands = bandsIn(buildHistory(data.prescriptions, data.helped), first, last);
+  const changes = changesByDate(data.prescriptions).map((c) => c.date).filter((d) => d > first && d <= last);
+  const medH = bands.length ? bands.length * MED_ROW + 8 : 0;
+  const W = 320, H = 170 + medH, padL = 34, padR = 10, padT = 18 + medH, padB = 22;
   const t0 = parseDate(list[0].date).getTime();
   const t1 = Math.max(parseDate(list[list.length - 1].date).getTime(), t0 + 86400000);
   const lo = Math.floor(Math.min(...list.map((w) => w.kg)) - 2), hi = Math.ceil(Math.max(...list.map((w) => w.kg)) + 2);
@@ -115,8 +123,10 @@ function WeightChart({ list, kgFmt }: { list: WeightEntry[]; kgFmt: (v: number) 
   const y = (kg: number) => padT + (1 - (kg - lo) / (hi - lo)) * (H - padT - padB);
   const pts = list.map((w) => `${x(w.date).toFixed(1)},${y(w.kg).toFixed(1)}`).join(" ");
   const ticks = [lo, Math.round((lo + hi) / 2), hi];
+  const dayW = (W - padL - padR) / Math.max(1, (t1 - t0) / 86400000);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Weight from ${kgFmt(list[0].kg)} kg to ${kgFmt(list[list.length - 1].kg)} kg`}>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Weight from ${kgFmt(list[0].kg)} kg to ${kgFmt(list[list.length - 1].kg)} kg${bands.length ? ", with medications above" : ""}`}>
+      {bands.length > 0 && <><MedRows bands={bands} left={x} right={(d) => x(d) + dayW} top={2} /><ChangeLines dates={changes} x={x} top={0} bottom={H - padB} /></>}
       {ticks.map((t) => (<g key={t}><line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="var(--divider)" /><text x={0} y={y(t) + 4}>{t}</text></g>))}
       <polyline points={pts} fill="none" stroke="var(--accent)" strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
       {list.map((w, i) => (

@@ -103,12 +103,13 @@ function CalendarSheet({ s, close }: { s: Extract<SheetState, { type: "calendar"
   const d0 = parseDate(date);
   const [ym, setYm] = useState({ y: d0.getFullYear(), m: d0.getMonth() });
   const t = today();
+  const limit = s.future ? "9999-12-31" : t;
   const first = new Date(ym.y, ym.m, 1);
   const startDow = (first.getDay() + 6) % 7; // Monday first
   const daysIn = new Date(ym.y, ym.m + 1, 0).getDate();
-  const canNext = ymd(new Date(ym.y, ym.m + 1, 1)) <= t;
+  const canNext = ymd(new Date(ym.y, ym.m + 1, 1)) <= limit;
   const go = (delta: number) => { const n = new Date(ym.y, ym.m + delta, 1); setYm({ y: n.getFullYear(), m: n.getMonth() }); };
-  const pick = (ds: string) => { if (ds > t) return; setDate(ds); close(); };
+  const pick = (ds: string) => { if (ds > limit) return; setDate(ds); close(); };
   return (
     <>
       <h2>{s.title ?? "Pick a day"}</h2>
@@ -123,7 +124,7 @@ function CalendarSheet({ s, close }: { s: Extract<SheetState, { type: "calendar"
       </div>
       <div className="row" style={{ justifyContent: "center", gap: 8 }}>
         <button className="chip" onClick={() => go(-12)} aria-label="One year back">− 1 year</button>
-        <button className="chip" onClick={() => go(12)} disabled={ymd(new Date(ym.y + 1, ym.m, 1)) > t} aria-label="One year forward">+ 1 year</button>
+        <button className="chip" onClick={() => go(12)} disabled={ymd(new Date(ym.y + 1, ym.m, 1)) > limit} aria-label="One year forward">+ 1 year</button>
       </div>
       <div className="cal-grid cal-head" aria-hidden="true">{["M", "T", "W", "T", "F", "S", "S"].map((x, i) => <span key={i}>{x}</span>)}</div>
       <div className="cal-grid">
@@ -133,7 +134,7 @@ function CalendarSheet({ s, close }: { s: Extract<SheetState, { type: "calendar"
           const logged = showLogged && !!data.days[ds];
           const cls = "cal-day" + (ds === date ? " sel" : "") + (ds === t ? " today" : "");
           return (
-            <button key={ds} className={cls} disabled={ds > t} onClick={() => pick(ds)} aria-current={ds === date ? "date" : undefined}
+            <button key={ds} className={cls} disabled={ds > limit} onClick={() => pick(ds)} aria-current={ds === date ? "date" : undefined}
               aria-label={fmtDate(ds) + (logged ? ", logged" : "")}>
               <span>{i + 1}</span>{logged && <i />}
             </button>

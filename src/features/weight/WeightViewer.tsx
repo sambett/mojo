@@ -7,6 +7,10 @@ import { addDays, fmtDate, parseDate, today } from "../../domain/dates";
 import type { WeightEntry } from "../../domain/types";
 import { Icon } from "../../ui/Icons";
 import { goLandscape } from "../charts/ChartViewer";
+import { useMojo } from "../../state/store";
+import { buildHistory } from "../../domain/medications";
+import { bandsIn, changesByDate } from "../../domain/timeline";
+import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
 
 type Zoom = "month" | "quarter" | "year" | "all";
 /** How many days fit on the screen at each zoom. */
@@ -51,7 +55,12 @@ export function WeightViewer({ list, kgFmt, onClose }: { list: WeightEntry[]; kg
   const fitPpd = visibleW / spanDays;
   const pxDay = zoom === "all" ? fitPpd : zoom === "pinch" ? ppd : Math.max(fitPpd, visibleW / WINDOW_DAYS[zoom]);
   const W = Math.max(visibleW, Math.round(spanDays * pxDay));
-  const H = Math.max(170, vh - 260), padT = 16, padB = 34, plotH = H - padT - padB;
+  // Medication bars on top, on the same time axis as the weights.
+  const { data } = useMojo();
+  const bands = useMemo(() => bandsIn(buildHistory(data.prescriptions, data.helped), start, end), [data.prescriptions, data.helped, start, end]);
+  const changes = changesByDate(data.prescriptions).map((c) => c.date).filter((d) => d > start && d <= end);
+  const medH = bands.length ? bands.length * MED_ROW + 8 : 0;
+  const H = Math.max(170, vh - 260) + medH, padT = 16 + medH, padB = 34, plotH = H - padT - padB;
 
   const kgs = list.map((w) => w.kg);
   const lo = Math.floor(Math.min(...kgs) - 1), hi = Math.ceil(Math.max(...kgs) + 1);
@@ -127,6 +136,7 @@ export function WeightViewer({ list, kgFmt, onClose }: { list: WeightEntry[]; kg
         </div>
         <div ref={scroller} className="viewer-scroll pinchable" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
           <svg width={W} height={H} role="img" aria-label={`Weight from ${kgFmt(list[0].kg)} kg to ${kgFmt(list[list.length - 1].kg)} kg, ${list.length} readings`}>
+            {bands.length > 0 && <><MedRows bands={bands} left={x} right={(d) => x(addDays(d, 1))} top={4} /><ChangeLines dates={changes} x={x} top={0} bottom={H - padB} /></>}
             {ticks.map((t) => <line key={t} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke="var(--divider)" />)}
             {marks.map((m) => (
               <g key={m.d}>

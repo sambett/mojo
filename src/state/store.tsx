@@ -3,17 +3,18 @@ import type { ReactNode } from "react";
 import { addDays, nowHM, today, fmtDate } from "../domain/dates";
 import type { DayRecord, MojoData, Settings } from "../domain/types";
 import type { RestoreResult } from "../domain/backup";
-import { localRepository, requestPersistentStorage } from "../storage/localRepository";
+import { localRepository, normalize, requestPersistentStorage } from "../storage/localRepository";
+import { snapshot } from "../platform/snapshots";
 import type { Repository } from "../storage/repository";
 
-export type Route = "today" | "send" | "history" | "charts" | "meds" | "weight" | "settings";
-export const ROUTES: Route[] = ["today", "send", "history", "charts", "meds", "weight", "settings"];
+export type Route = "today" | "timeline" | "send" | "history" | "charts" | "meds" | "weight" | "scales" | "settings";
+export const ROUTES: Route[] = ["today", "timeline", "send", "history", "charts", "meds", "weight", "scales", "settings"];
 
 export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
 export type SheetState =
   | { type: "time"; title: string; value: string; onSave: (t: string) => void; onClear?: () => void }
   | { type: "list"; title: string; sub?: string; options: ListOption[]; value: string | number | undefined; onPick: (v: string | number) => void; confirmLabel?: string }
-  | { type: "calendar"; value?: string; onPick?: (d: string) => void; title?: string }
+  | { type: "calendar"; value?: string; onPick?: (d: string) => void; title?: string; future?: boolean }
   | { type: "note" }
   | { type: "msg"; title: string; text: string }
   | { type: "confirm"; title: string; text?: string; confirmLabel: string; danger?: boolean; onConfirm: () => void };
@@ -39,6 +40,8 @@ interface Store {
   markSent: (dates: string[]) => void;
   setLastBackup: (d: string) => void;
   mergeRestore: (res: RestoreResult) => void;
+  /** Put back a whole earlier copy (from the automatic daily snapshots). */
+  replaceAll: (d: unknown) => void;
   /** Change anything else (prescriptions, weights...) in one step. */
   updateData: (fn: (d: MojoData) => void) => void;
   /** Row that night-time taps (pee, wake-ups) go to: the sleeping row while in bed, else the viewed day. */
@@ -63,7 +66,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => { requestPersistentStorage(); }, []);
+  useEffect(() => { requestPersistentStorage(); void snapshot(dataRef.current, today(), true); }, []);
   useEffect(() => {
     const onHash = () => { setRoute(readRoute()); setDrawer(false); openSheet(null); window.scrollTo(0, 0); };
     window.addEventListener("hashchange", onHash);
@@ -76,6 +79,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
     dataRef.current = next;
     setData(next);
     setStorageOk(repo.save(next));
+    void snapshot(next, today());
   }, [repo]);
 
   const showToast = useCallback((t: Toast) => {
@@ -125,8 +129,10 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
       const c = dataRef.current;
       const byId = <T extends { id: string }>(a: T[], b: T[]) => { const m = new Map(a.map((x) => [x.id, x])); b.forEach((x) => m.set(x.id, x)); return Array.from(m.values()); };
       commit({ ...c, days: { ...c.days, ...res.days }, settings: res.settings ?? c.settings,
-        prescriptions: byId(c.prescriptions, res.prescriptions), weights: byId(c.weights, res.weights), helped: { ...c.helped, ...res.helped } });
+        prescriptions: byId(c.prescriptions, res.prescriptions), weights: byId(c.weights, res.weights), helped: { ...c.helped, ...res.helped },
+        medNotes: { ...c.medNotes, ...res.medNotes }, scales: byId(c.scales, res.scales) });
     },
+    replaceAll: (d) => commit(normalize(d)),
     updateData: (fn) => { const next = structuredClone(dataRef.current); fn(next); commit(next); },
     activeRow: () => data.sleepingRow ?? date,
     whenLabel,

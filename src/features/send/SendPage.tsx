@@ -2,6 +2,7 @@ import { fmtDate, hm } from "../../domain/dates";
 import { EXCEL_COLUMNS, decimalSep, formatNumber, rowCells, toTSV, waterLitres } from "../../domain/excel";
 import { csvCell } from "../../domain/backup";
 import { mealPillsStatus, moodWord, signed, sleepMinutes } from "../../domain/rules";
+import { dayDownUp, moodSummary } from "../../domain/mood";
 import { copyText, downloadText, isAbort, shareFile, shareText } from "../../platform/files";
 import { useMojo } from "../../state/store";
 import { napLabel } from "../today/useActions";
@@ -17,7 +18,7 @@ export function SendPage() {
   const unsent = Object.keys(data.days).filter((d) => !data.days[d].sent).sort();
   const dash = "–";
   const items: [string, string][] = [
-    ["Mood", r.mood == null ? dash : `${signed(r.mood)} · ${moodWord(r.mood)}`],
+    ["Mood", r.mood == null ? dash : `${signed(r.mood)} in Excel · ${r.checks?.length ? moodSummary(dayDownUp(r)) : moodWord(r.mood)}`],
     ["Bedtime", r.bed ?? dash], ["Woke up", r.wake ?? dash], ["Sleep", sm == null ? dash : hm(sm) + " min"],
     ["Night wake-ups", r.wakeups == null ? dash : String(r.wakeups)], ["Sleep quality", r.quality ? `${r.quality} of 5` : dash],
     ["Morning meds", r.amStatus ? r.amStatus + (r.am ? " · " + r.am : "") : dash],

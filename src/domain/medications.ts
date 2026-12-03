@@ -4,7 +4,7 @@
  * changed dose or schedule, and stopped. A medication stops when a later prescription no
  * longer lists it, or when a "stopped all medication" entry starts a gap.
  */
-import type { Helped, Prescription, RxItem, RxTime } from "./types";
+import type { Helped, MedNote, Prescription, RxItem, RxTime } from "./types";
 
 export const medKey = (name: string) => name.trim().toLowerCase();
 const CLOCK: RxTime[] = ["Morning", "Noon", "Evening", "Night"];
@@ -109,16 +109,19 @@ const EXCEL_WHEN: Record<string, string> = {
  * Medication, Dose, When taken, Food, Started, Stopped, Why stopped, Did it help?, Main side effect, Notes.
  * One row per period with the same dose and schedule, as the sheet asks.
  */
-export function prescriptionRows(history: MedHistory[]): string[][] {
+export function prescriptionRows(history: MedHistory[], notes: Record<string, MedNote> = {}): string[][] {
   const rows: string[][] = [];
+  const cell = (t?: string) => (t ?? "").replace(/[\t\r\n]+/g, " ").trim();
   for (const h of history) {
-    for (const s of h.segments) {
+    const n = notes[h.key] ?? {};
+    h.segments.forEach((s, j) => {
+      const last = j === h.segments.length - 1;
       const clock = s.times.filter((t) => CLOCK.includes(t));
       const when = EXCEL_WHEN[clock.join(" + ")] ?? clock.join(" + ");
       const food = s.times.includes("Before meals") ? "Before meals" : s.times.includes("After meals") ? "After meals" : "";
       const help = h.helped && h.helped !== "Too early" ? h.helped : "";
-      rows.push([h.name, `${s.dailyMg} mg a day (${s.schedule})`, when, food, s.from, s.to ?? "", "", help, "", s.doctors.length ? `Doctor: ${s.doctors.join(", ")}` : ""]);
-    }
+      rows.push([h.name, `${s.dailyMg} mg a day (${s.schedule})`, when, food, s.from, s.to ?? "", last && s.to ? cell(n.whyStopped) : "", help, cell(n.sideEffects), s.doctors.length ? `Doctor: ${s.doctors.join(", ")}` : ""]);
+    });
   }
   return rows;
 }

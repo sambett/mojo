@@ -4,7 +4,8 @@
  * Uses ";" when the phone writes decimals with a comma, so Excel opens it in the right columns.
  */
 import { EXCEL_COLUMNS, rowCells } from "./excel";
-import type { DayRecord, Helped, MojoData, Prescription, Settings, WeightEntry } from "./types";
+import { MIXED_TAG_RE } from "./mood";
+import type { DayRecord, Helped, MedNote, MojoData, Prescription, ScaleResult, Settings, WeightEntry } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
 
 const RESTORE_COL = "Mojo data (used by Restore)";
@@ -12,6 +13,8 @@ const SETTINGS_ROW = "#settings";
 const RX_ROW = "#prescription";
 const HELPED_ROW = "#helped";
 const WEIGHT_ROW = "#weight";
+const MEDNOTES_ROW = "#mednotes";
+const SCALE_ROW = "#scale";
 
 export function csvCell(v: unknown): string {
   const s = String(v ?? "");
@@ -30,7 +33,9 @@ export function backupCSV(data: MojoData, sep: "." | ","): string {
   const extra = (tag: string, label: string, obj: unknown) => line([tag, label, ...new Array(EXCEL_COLUMNS.length - 2).fill(""), JSON.stringify(obj)]);
   for (const p of data.prescriptions) lines.push(extra(RX_ROW, `${p.date} ${p.stopAll ? "stopped all medication" : p.items.map((i) => `${i.med} ${i.dose} mg`).join(", ")}`, p));
   if (Object.keys(data.helped).length) lines.push(extra(HELPED_ROW, "did it help", data.helped));
+  if (Object.keys(data.medNotes).length) lines.push(extra(MEDNOTES_ROW, "side effects and why stopped", data.medNotes));
   for (const w of data.weights) lines.push(extra(WEIGHT_ROW, `${w.date} ${w.kg} kg`, w));
+  for (const sc of data.scales) lines.push(extra(SCALE_ROW, `${sc.date} ${sc.scale} ${sc.total}`, sc));
   lines.push(line([SETTINGS_ROW, ...new Array(EXCEL_COLUMNS.length - 1).fill(""), JSON.stringify(data.settings)]));
   return "﻿" + lines.join("\r\n");
 }
@@ -61,7 +66,9 @@ export interface RestoreResult {
   settings: Settings | null;
   prescriptions: Prescription[];
   helped: Record<string, Helped>;
+  medNotes: Record<string, MedNote>;
   weights: WeightEntry[];
+  scales: ScaleResult[];
   count: number;
 }
 
@@ -75,6 +82,8 @@ export function readBackup(text: string): RestoreResult {
   const prescriptions: Prescription[] = [];
   const weights: WeightEntry[] = [];
   let helped: Record<string, Helped> = {};
+  let medNotes: Record<string, MedNote> = {};
+  const scales: ScaleResult[] = [];
   rows.forEach((c, i) => {
     if (i === 0) return;
     const last = c[c.length - 1];
@@ -82,6 +91,8 @@ export function readBackup(text: string): RestoreResult {
     if (c[0] === RX_ROW) { const p = json(); if (p?.id && p?.date) prescriptions.push(p); return; }
     if (c[0] === WEIGHT_ROW) { const w = json(); if (w?.id && w?.date && typeof w.kg === "number") weights.push(w); return; }
     if (c[0] === HELPED_ROW) { helped = json() ?? {}; return; }
+    if (c[0] === MEDNOTES_ROW) { medNotes = json() ?? {}; return; }
+    if (c[0] === SCALE_ROW) { const sc = json(); if (sc?.id && sc?.date && sc?.scale && Array.isArray(sc.answers)) scales.push(sc); return; }
     if (c[0] === SETTINGS_ROW) {
       try {
         const st = JSON.parse(last);
@@ -96,7 +107,7 @@ export function readBackup(text: string): RestoreResult {
     r.sent = r.sent !== false;
     days[c[0]] = r;
   });
-  return { days, settings, prescriptions, helped, weights, count: Object.keys(days).length + prescriptions.length + weights.length };
+  return { days, settings, prescriptions, helped, medNotes, weights, scales, count: Object.keys(days).length + prescriptions.length + weights.length + scales.length };
 }
 
 function fromColumns(c: string[]): DayRecord {
@@ -114,7 +125,7 @@ function fromColumns(c: string[]): DayRecord {
   if (c[17]) r.meal2 = c[17];
   if (c[18]) {
     if (/^\[recalled\]/.test(c[18])) r.recalled = true;
-    const note = c[18].replace(/^\[recalled\]\s*/, "").trim();
+    const note = c[18].replace(/^\[recalled\]\s*/, "").replace(MIXED_TAG_RE, "").trim();
     if (note) r.note = note;
   }
   r.quality = n(c[19]);

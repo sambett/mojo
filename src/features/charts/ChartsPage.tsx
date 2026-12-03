@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { fmtDate, today, toMinutes, weekdayLetter } from "../../domain/dates";
+import { diffDays, fmtDate, today, toMinutes, weekdayLetter } from "../../domain/dates";
+import { dayDownUp, isMixed } from "../../domain/mood";
+import { buildHistory } from "../../domain/medications";
+import { bandsIn, changesByDate } from "../../domain/timeline";
+import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
 import { decimalSep, formatNumber, waterLitres } from "../../domain/excel";
-import { signed, sleepMinutes } from "../../domain/rules";
+import { sleepMinutes } from "../../domain/rules";
 import { isShortNight, lastDates, mean, usualSleep } from "../../domain/stats";
 import type { DayRecord } from "../../domain/types";
 import { useMojo } from "../../state/store";
@@ -49,25 +53,49 @@ type Days = Record<string, DayRecord>;
 const barW = (n: number) => { const gap = n > 14 ? 2 : 4; return { gap, bw: (W - gap * (n - 1)) / n }; };
 
 function MoodChart({ dates, days, onOpen }: { dates: string[]; days: Days; onOpen: () => void }) {
+  const { data } = useMojo();
   const { gap, bw } = barW(dates.length);
-  const vals = dates.map((d) => days[d]?.mood).filter((m): m is number => m != null);
-  const avg = mean(vals);
+  const du = dates.map((d) => dayDownUp(days[d]));
+  const got = du.filter((x): x is NonNullable<typeof x> => x != null);
+  const avgDown = mean(got.map((x) => x.down)), avgUp = mean(got.map((x) => x.up));
+  const mixed = du.filter(isMixed).length;
+  const bands = bandsIn(buildHistory(data.prescriptions, data.helped), dates[0], dates[dates.length - 1]);
+  const idx = (d: string) => Math.max(0, Math.min(dates.length - 1, diffDays(dates[0], d)));
+  const left = (d: string) => idx(d) * (bw + gap), right = (d: string) => idx(d) * (bw + gap) + bw;
+  const changes = changesByDate(data.prescriptions).map((c) => c.date).filter((d) => d > dates[0] && d <= dates[dates.length - 1]);
+  const medH = bands.length ? bands.length * MED_ROW + 6 : 0;
+  const mid = medH + 62, unit = 11;
   return (
     <section className="card pad col" style={{ gap: 10 }}>
-      <div className="between"><h2>Mood</h2><span className="s13 muted">{avg == null ? "not logged yet" : "avg " + signed(+avg.toFixed(1))}</span></div>
-      <svg viewBox={`0 0 ${W} 120`} width="100%" role="img" aria-label="Daily mood from minus 5 to plus 5">
-        <line x1="0" x2={W} y1="60" y2="60" stroke="var(--border)" />
+      <div className="between"><h2>Mood</h2><span className="s13 muted">{got.length ? `avg ↓${avgDown!.toFixed(1)} ↑${avgUp!.toFixed(1)}${mixed ? ` · ${mixed} mixed` : ""}` : "not logged yet"}</span></div>
+      <svg viewBox={`0 0 ${W} ${medH + 124}`} width="100%" role="img" aria-label="Medications, then daily mood: up above the line, down below">
+        <MedRows bands={bands} left={left} right={right} top={0} />
+        <ChangeLines dates={changes} x={left} top={0} bottom={medH + 124} />
+        <line x1="0" x2={W} y1={mid} y2={mid} stroke="var(--border)" />
         {dates.map((d, i) => {
-          const m = days[d]?.mood;
-          if (m == null) return null;
-          const x = i * (bw + gap), h = Math.abs(m) * 11;
-          return m === 0
-            ? <rect key={d} x={x} y={58} width={bw} height={4} rx={2} fill="var(--muted)" />
-            : <rect key={d} x={x} y={m > 0 ? 60 - h : 60} width={bw} height={h} rx={2} fill={m > 0 ? "var(--high)" : "var(--low)"} />;
+          const x = du[i];
+          if (!x) return null;
+          const xx = i * (bw + gap);
+          if (!x.down && !x.up) return <rect key={d} x={xx} y={mid - 2} width={bw} height={4} rx={2} fill="var(--muted)" />;
+          return (
+            <g key={d}>
+              {x.up > 0 && <rect x={xx} y={mid - x.up * unit} width={bw} height={x.up * unit} rx={2} fill="var(--high)" />}
+              {x.down > 0 && <rect x={xx} y={mid} width={bw} height={x.down * unit} rx={2} fill="var(--low)" />}
+              {isMixed(x) && <circle cx={xx + bw / 2} cy={mid} r={Math.min(4, bw / 2)} fill="var(--warn)" stroke="var(--card)" />}
+            </g>
+          );
         })}
       </svg>
-      <div className="between small muted"><span>+5 high</span><span>0 stable</span><span>−5 low</span></div>
-      <OpenFull onOpen={onOpen} />
+      <div className="legend">
+        <span><i className="sw" style={{ background: "var(--high)" }} />Up</span>
+        <span><i className="sw" style={{ background: "var(--low)" }} />Down</span>
+        <span><i className="sw" style={{ borderRadius: 999, background: "var(--warn)" }} />Mixed</span>
+        {bands.length > 0 && <span><i style={{ width: 14, borderTop: "2px dashed var(--accent)" }} />Medication change</span>}
+      </div>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <a className="link" href="#timeline" style={{ fontWeight: 600 }}>Timeline with weight</a>
+        <OpenFull onOpen={onOpen} />
+      </div>
     </section>
   );
 }

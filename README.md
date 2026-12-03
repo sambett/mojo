@@ -21,12 +21,22 @@ Mojo has no backend and no account. Everything you log stays on your phone, insi
 | Waking up | **I'm up** on the banner. |
 | During the day | Quick bar: **Water +**, **Pee +**, **Coffee +**, **Note**. Each tap shows **Undo** for 4 seconds. Naps: Through the day › **Naps +**, then pick how long. |
 | Doses | **Taken now** marks the time; Mojo marks it **Late** if it is more than your limit after the usual time. **Skip** marks it Missed or None due. |
-| Evening | Mood (−5 to +5), evening dose, screen time, unusual day, note. |
+| Any time you notice your mood | **Mood now** on Today: one tap on **Down 0–5** or **Up 0–5**. Taps within 2 hours edit the same check-in; later taps start a new one, so a day can hold several. |
+| Evening | Evening dose, screen time, unusual day, note. |
+| Weekly | **Weekly check**: ASRM (mania), PHQ-9 (depression), GAD-7 (anxiety). Today shows a reminder when one is due, and all three in the 3 days before your next appointment. |
 | Night | **Send today's row** › WhatsApp › your own chat. On the laptop, paste it into column A of the next empty row of the **Daily** sheet, then fill in the yes/no warning signs. |
-| Weekly | Settings › **Save backup (CSV)** › Google Drive. |
+| When reminded | **Back up** on Today › Google Drive (weekly by default, and before each appointment). |
 | Any time | **Medications**: add each prescription as written (date, doctor, medication, mg each time, when). **Weight**: add readings with their date. |
 
 A night belongs to the day you wake up, the same way as in the Excel tracker. Past days can be filled in with the calendar. Days filled in 2 or more days later are tagged `[recalled]` in Notes.
+
+## Mood: down and up, separately
+
+Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (severe), because one −5..+5 number can't show a mixed state. The Excel **Mood** column (B, −5..+5) is still filled in: the stronger side of the day, signed (down 3 / up 1 → −3). When both are 2 or more, the day is a mixed day and Notes starts with `[mixed: down 3, up 2]`. Older days typed as −5..+5 keep working.
+
+## Timeline (the main view for appointments)
+
+Every prescription change on one time axis with mood, weight and questionnaires. Tap a dashed line, or a change in the list, to see what changed, the average mood in the 4 weeks before and after, weight before and after, and the side effects you noted. The same medication bars sit above the Mood chart (Charts) and the weight chart, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
 
 ## Excel compatibility
 
@@ -61,7 +71,9 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 
 ## Backup and restore
 
-- **Save backup (CSV):** one complete file with every day logged so far, one row per day, in the Excel column order. It opens in Excel. The newest file contains everything, so keep the latest one (on Google Drive).
+- **Save backup (CSV):** one complete file with every day logged so far, one row per day, in the Excel column order. It opens in Excel. The newest file contains everything, so keep the latest one (on Google Drive). The header and the 32 columns are the same as before; mood check-ins live in the last column, and prescriptions, weights, side effects (`#mednotes`) and questionnaires (`#scale`) are extra rows at the bottom. Older backups still restore.
+- **Reminders:** Today shows **Back up to Google Drive** when the last backup is older than your interval (Settings: 3, 7 or 14 days) and before your appointment.
+- **Automatic copies:** Mojo saves a copy of everything on the phone each day and keeps 14 days (Settings › Automatic copies, tap one to go back). This undoes a wrong edit; it does not replace the Drive backup if the phone is lost.
 - **Restore from CSV:** brings every day back into Mojo; Charts fill in again. Days in the file replace the same days in the app.
 
 ## Project structure
@@ -73,7 +85,7 @@ src/
   state/         app state (React context): data, selected day, sheets, toast/undo
   platform/      share / download / copy through the phone's own menus
   ui/            reusable pieces: controls, bottom sheets (time picker, calendar, lists), drawer, quick bar
-  features/      one folder per screen: today, send, history, charts, medications, weight, settings
+  features/      one folder per screen: today, timeline, scales, send, history, charts, medications, weight, settings
   theme/         colours (light + evening dark mode)
 public/          manifest, service worker (offline), icons
 tests/           Vitest: Excel row order, CSV round trip, night and dose rules, medication timeline
@@ -99,5 +111,7 @@ Every push to `main` runs the tests, builds the app and deploys it to GitHub Pag
 - Database (Supabase) behind the same `Repository` interface, for phone and laptop sync
 - Optional French screens (data stays in English)
 - Analysis and personal models built on the logged data
+
+Every feature is free, with no account.
 
 Mojo is a personal tool to support conversations with a psychiatrist. It does not give medical advice.

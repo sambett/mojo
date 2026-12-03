@@ -8,6 +8,8 @@ const Svg = ({ size = 20, w = 1.6, children, className }: { size?: number; w?: n
 );
 
 export const Icon = {
+  timeline: () => <Svg><path d="M3 6h9M7 11h11M5 16h8" /><path d="M3 20h18" /></Svg>,
+  clipboard: () => <Svg><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12l2 2 4-4" /></Svg>,
   menu: () => <Svg><path d="M4 7h16M4 12h16M4 17h10" /></Svg>,
   left: () => <Svg size={18} w={1.8}><path d="M15 6l-6 6 6 6" /></Svg>,
   right: () => <Svg size={18} w={1.8}><path d="M9 6l6 6-6 6" /></Svg>,

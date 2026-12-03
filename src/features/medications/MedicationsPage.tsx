@@ -29,8 +29,13 @@ export function MedicationsPage() {
     <>
       <PageHeader title="Medications" />
       <p className="s13 muted">Add each prescription as it was written. Mojo works out when each medication started, changed and stopped.</p>
+      <a className="banner" href="#timeline" style={{ textDecoration: "none", color: "inherit" }}>
+        <strong className="s13">See every change with your mood and weight →</strong>
+        <span className="small muted">The Timeline puts prescriptions, mood, weight and questionnaires on one time axis, with before/after for each change.</span>
+      </a>
       <NowCard now={now} />
       {history.length > 0 && <HistoryChart history={history} />}
+      {history.length > 0 && <MedNotesCard history={history} />}
       <button className="btn primary block" style={{ minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }} onClick={() => setEditing(newRx())}>
         <Icon.plus /> Add prescription
       </button>
@@ -139,14 +144,39 @@ function HistoryChart({ history }: { history: MedHistory[] }) {
   );
 }
 
+/** Side effects and why each medication was stopped: what the psychiatrist most needs when choosing the next one. */
+function MedNotesCard({ history }: { history: MedHistory[] }) {
+  const { data, updateData } = useMojo();
+  const save = (key: string, field: "sideEffects" | "whyStopped", v: string) => updateData((d) => {
+    const n = { ...(d.medNotes[key] ?? {}) };
+    if (v.trim()) n[field] = v.trim(); else delete n[field];
+    if (Object.keys(n).length) d.medNotes[key] = n; else delete d.medNotes[key];
+  });
+  return (
+    <section className="card pad col" style={{ gap: 10 }}>
+      <div className="col"><h2>Side effects and why stopped</h2><span className="small muted">e.g. "weight gain, +6 kg in 4 months", "tremor", "stopped: rash". Saved when you leave the field.</span></div>
+      {[...history].reverse().map((h) => {
+        const n = data.medNotes[h.key] ?? {};
+        return (
+          <div key={h.key + (n.sideEffects ?? "") + (n.whyStopped ?? "")} className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
+            <strong>{h.name}{h.current ? "" : " (stopped)"}</strong>
+            <input type="text" defaultValue={n.sideEffects ?? ""} placeholder="Side effects" aria-label={`${h.name} side effects`} onBlur={(e) => e.target.value.trim() !== (n.sideEffects ?? "") && save(h.key, "sideEffects", e.target.value)} />
+            {!h.current && <input type="text" defaultValue={n.whyStopped ?? ""} placeholder="Why it was stopped" aria-label={`Why ${h.name} was stopped`} onBlur={(e) => e.target.value.trim() !== (n.whyStopped ?? "") && save(h.key, "whyStopped", e.target.value)} />}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function SendCard({ history }: { history: MedHistory[] }) {
-  const { openSheet } = useMojo();
+  const { openSheet, data } = useMojo();
   const msg = (title: string, text: string) => openSheet({ type: "msg", title, text });
   return (
     <section className="card pad col" style={{ gap: 10 }}>
       <h2>To Excel</h2>
-      <p className="s13 muted">Sends one row per period (same dose and schedule) for the Prescriptions sheet: medication, dose, when, food, start, stop, did it help, doctor.</p>
-      <button className="btn" onClick={() => sendRowsToExcel(prescriptionRows(history), msg, "Prescriptions")}>Send prescriptions to myself</button>
+      <p className="s13 muted">Sends one row per period (same dose and schedule) for the Prescriptions sheet: medication, dose, when, food, start, stop, why stopped, did it help, side effects, doctor.</p>
+      <button className="btn" onClick={() => sendRowsToExcel(prescriptionRows(history, data.medNotes), msg, "Prescriptions")}>Send prescriptions to myself</button>
     </section>
   );
 }

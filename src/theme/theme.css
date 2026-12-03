@@ -154,3 +154,16 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 .danger-link{color:var(--warn);display:inline-flex;align-items:center;gap:6px;align-self:center}
 .chart-tap{border:0;background:none;padding:0;width:100%;display:block;color:inherit;text-align:left}
 .hist[aria-pressed="true"]{border-color:var(--accent);background:var(--tint)}
+
+/* Mood check-in: two 0..5 rows, down (blue-grey) and up (warm). */
+.mood6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mood6 .q{min-height:44px;font-size:15px}
+.mood6.down .q[aria-pressed="true"]{border-color:var(--low);background:var(--low);color:#fff}
+.mood6.up .q[aria-pressed="true"]{border-color:var(--high);background:var(--high);color:#fff}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks .chip{min-height:36px;min-width:0;padding:0 10px;font-size:13px}
+
+/* Questionnaires */
+.qopt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-size:14px;line-height:1.35}
+.qopt[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--tint-ink);font-weight:600}
+.qopt b{min-width:18px}

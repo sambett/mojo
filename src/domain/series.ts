@@ -4,6 +4,7 @@
  * and one value per bucket for each kind of chart. Pure functions, tested.
  */
 import { addDays, parseDate, toMinutes, ymd } from "./dates";
+import { dayDownUp } from "./mood";
 import { sleepMinutes } from "./rules";
 import { mean } from "./stats";
 import type { DayRecord, DoseStatus } from "./types";
@@ -50,12 +51,17 @@ export interface BucketValue {
   v: number | null; // main value
   v2?: number | null; // second value (night pees, wake time, on-time share)
   statuses?: { am?: DoseStatus; pm?: DoseStatus }; // daily doses
+  down?: number | null; // mood: average "down" rating (0..5)
+  up?: number | null; // mood: average "up" rating (0..5)
 }
 
 export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayRecord>, glassMl: number): BucketValue {
   const rs = b.days.map((d) => days[d]).filter(Boolean) as DayRecord[];
   switch (kind) {
-    case "mood": return { v: mean(nums(rs.map((r) => r.mood))) };
+    case "mood": {
+      const du = rs.map(dayDownUp).filter((x): x is NonNullable<typeof x> => x != null);
+      return { v: mean(nums(rs.map((r) => r.mood))), down: mean(du.map((x) => x.down)), up: mean(du.map((x) => x.up)) };
+    }
     case "sleep": return { v: mean(nums(rs.map((r) => sleepMinutes(r))).map((m) => m / 60)) };
     case "water": return { v: mean(nums(rs.map((r) => (r.glasses ? waterLitres(r.glasses, glassMl) : null)))) };
     case "pees": {
