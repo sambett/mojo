@@ -9,15 +9,15 @@ import { useMojo } from "../../state/store";
 export type BackupWhere = "drive" | "phone" | "both";
 
 /** A backup is due when it's older than the chosen interval, or an appointment is close and the last backup is older than 3 days. */
-export function backupDue(data: MojoData, t = today()): { due: boolean; why: string } {
-  if (!Object.keys(data.days).length && !data.prescriptions.length && !data.weights.length) return { due: false, why: "" };
+export function backupDue(data: MojoData, t = today()): { due: boolean; why: string; age: number } {
+  if (!Object.keys(data.days).length && !data.prescriptions.length && !data.weights.length) return { due: false, why: "", age: 0 };
   const appt = data.settings.nextAppt;
   const apptSoon = !!appt && appt >= t && diffDays(t, appt) <= 2;
-  if (!data.lastBackup) return { due: true, why: "You haven't saved a backup off this phone yet." };
+  if (!data.lastBackup) return { due: true, why: "You haven't saved a backup off this phone yet.", age: 0 };
   const age = diffDays(data.lastBackup, t);
-  if (apptSoon && data.lastBackup < addDays(t, -3)) return { due: true, why: "Your appointment is close: save a fresh copy to bring along." };
-  if (age >= (data.settings.backupEvery || 7)) return { due: true, why: `Last backup ${age} days ago.` };
-  return { due: false, why: "" };
+  if (apptSoon && data.lastBackup < addDays(t, -3)) return { due: true, why: "Your appointment is close: save a fresh copy to bring along.", age };
+  if (age >= (data.settings.backupEvery || 7)) return { due: true, why: "Last backup {n} days ago.", age };
+  return { due: false, why: "", age };
 }
 
 export function useBackup() {

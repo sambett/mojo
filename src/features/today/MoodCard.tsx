@@ -7,6 +7,7 @@ import { nowHM, today } from "../../domain/dates";
 import { checkToEdit, dayDownUp, isMixed, MOOD_LEVELS, syncMood } from "../../domain/mood";
 import type { DayRecord, MoodCheck } from "../../domain/types";
 import { useMojo } from "../../state/store";
+import { t } from "../../i18n";
 
 type Side = "down" | "up";
 
@@ -37,26 +38,26 @@ export function MoodCard({ r }: { r: DayRecord }) {
       else list.push({ t: isToday ? now : "12:00", down: 0, up: 0, [side]: v });
       x.checks = list;
       syncMood(x);
-    }, `Mood ${side} ${v} · ${isToday ? now : "saved"}`);
+    }, `${t("Mood")} ${t(side)} ${v} · ${isToday ? now : t("saved")}`);
   };
 
   const removeCheck = (i: number) => openSheet({
-    type: "confirm", title: `Remove the ${checks[i].t} check-in?`, text: `Down ${checks[i].down} · up ${checks[i].up}`, confirmLabel: "Remove", danger: true,
-    onConfirm: () => mutateDay(date, (x) => { x.checks = (x.checks ?? []).filter((_, j) => j !== i); syncMood(x); }, "Check-in removed"),
+    type: "confirm", title: `Remove the ${checks[i].t} check-in?`, text: `Down ${checks[i].down} · up ${checks[i].up}`, confirmLabel: t("Remove"), danger: true,
+    onConfirm: () => mutateDay(date, (x) => { x.checks = (x.checks ?? []).filter((_, j) => j !== i); syncMood(x); }, t("Check-in removed")),
   });
 
   const editTime = (i: number) => openSheet({
-    type: "time", title: "Check-in time", value: checks[i].t,
+    type: "time", title: t("Check-in time"), value: checks[i].t,
     onSave: (t) => mutateDay(date, (x) => { if (x.checks?.[i]) x.checks[i] = { ...x.checks[i], t }; syncMood(x); }),
   });
 
   const row = (side: Side) => (
     <div className="col" style={{ gap: 6 }}>
       <div className="between">
-        <span style={{ fontWeight: 600 }}>{side === "down" ? "Down" : "Up"}</span>
-        <span className="small muted">{side === "down" ? "low, flat, hopeless" : "high, wired, racing, irritable"}</span>
+        <span style={{ fontWeight: 600 }}>{t(side === "down" ? "Down" : "Up")}</span>
+        <span className="small muted">{t(side === "down" ? "low, flat, hopeless" : "high, wired, racing, irritable")}</span>
       </div>
-      <div className={`mood6 ${side}`} role="group" aria-label={side === "down" ? "How down, 0 to 5" : "How up, 0 to 5"}>
+      <div className={`mood6 ${side}`} role="group" aria-label={t(side === "down" ? "How down, 0 to 5" : "How up, 0 to 5")}>
         {[0, 1, 2, 3, 4, 5].map((v) => (
           <button key={v} className="q" aria-pressed={shown?.[side] === v} aria-label={`${side} ${v}, ${MOOD_LEVELS[v]}`} onClick={() => tap(side, v)}>{v}</button>
         ))}
@@ -65,18 +66,18 @@ export function MoodCard({ r }: { r: DayRecord }) {
   );
 
   return (
-    <section className="card pad col" style={{ gap: 12 }} aria-label="Mood check-in">
+    <section id="mood-card" className="card pad col" style={{ gap: 12, scrollMarginTop: 12 }} aria-label={t("Mood check-in")}>
       <div className="between">
-        <h2>Mood {isToday ? "now" : "that day"}</h2>
-        <span className="small muted">{current ? `editing ${current.t}` : isToday ? "one tap = one check-in" : ""}</span>
+        <h2>{t(isToday ? "Mood now" : "Mood that day")}</h2>
+        <span className="small muted">{current ? t("editing {time}", { time: current.t }) : isToday ? t("one tap = one check-in") : ""}</span>
       </div>
       {row("down")}
       {row("up")}
-      <div className="between small muted"><span>0 none</span><span>2 mild</span><span>3 moderate</span><span>5 severe</span></div>
-      {isMixed(du) && <span className="s13" style={{ color: "var(--warn)", fontWeight: 600 }}>Down and up together today: a mixed day. Worth mentioning to your psychiatrist.</span>}
+      <div className="between small muted"><span>{t("0 none")}</span><span>{t("2 mild")}</span><span>{t("3 moderate")}</span><span>{t("5 severe")}</span></div>
+      {isMixed(du) && <span className="s13" style={{ color: "var(--warn)", fontWeight: 600 }}>{t("Down and up together today: a mixed day. Worth mentioning to your psychiatrist.")}</span>}
       {checks.length > 0 && (
         <div className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
-          <span className="small muted">Check-ins {isToday ? "today" : "this day"} · tap the time to change it, × to remove</span>
+          <span className="small muted">{t(isToday ? "Check-ins today · tap the time to change it, × to remove" : "Check-ins this day · tap the time to change it, × to remove")}</span>
           <div className="checks">
             {checks.map((c, i) => (
               <span key={i} className="row" style={{ gap: 2 }}>
@@ -85,8 +86,8 @@ export function MoodCard({ r }: { r: DayRecord }) {
               </span>
             ))}
           </div>
-          {isToday && current && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setForceNew(true)}>+ New check-in now</button>}
-          {forceNew && <span className="small muted">Your next tap starts a new check-in.</span>}
+          {isToday && current && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setForceNew(true)}>{t("+ New check-in now")}</button>}
+          {forceNew && <span className="small muted">{t("Your next tap starts a new check-in.")}</span>}
         </div>
       )}
     </section>

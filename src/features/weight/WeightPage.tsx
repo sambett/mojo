@@ -10,6 +10,7 @@ import { Icon } from "../../ui/Icons";
 import { buildHistory } from "../../domain/medications";
 import { bandsIn, changesByDate } from "../../domain/timeline";
 import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
+import { t } from "../../i18n";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -28,7 +29,7 @@ export function WeightPage() {
   const reset = () => { setEditing(null); setKg(""); setNote(""); setDate(today()); };
   const save = () => {
     const v = Number(kg.replace(",", "."));
-    if (!v || v < 20 || v > 400) return openSheet({ type: "msg", title: "Check the weight", text: "Type the weight in kg, for example 82.5." });
+    if (!v || v < 20 || v > 400) return openSheet({ type: "msg", title: t("Check the weight"), text: t("Type the weight in kg, for example 82.5.") });
     const entry = { date, kg: v, note: note.trim() || undefined };
     if (editing) updateData((d) => { d.weights = d.weights.map((x) => (x.id === editing.id ? { ...x, ...entry } : x)); });
     else updateData((d) => { d.weights.push({ id: uid(), ...entry }); });
@@ -39,8 +40,8 @@ export function WeightPage() {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const remove = (w: WeightEntry) => openSheet({
-    type: "confirm", danger: true, confirmLabel: "Delete",
-    title: "Delete this weight?",
+    type: "confirm", danger: true, confirmLabel: t("Delete"),
+    title: t("Delete this weight?"),
     text: `${kgFmt(w.kg)} kg on ${fmtDate(w.date, { day: "numeric", month: "short", year: "numeric" })} will be removed. This can't be undone.`,
     onConfirm: () => { updateData((d) => { d.weights = d.weights.filter((x) => x.id !== w.id); }); reset(); },
   });
@@ -52,44 +53,44 @@ export function WeightPage() {
 
   return (
     <>
-      <PageHeader title="Weight" />
+      <PageHeader title={t("Weight")} />
       <section ref={formRef} className={editing ? "card pad col editing" : "card pad col"} style={{ gap: 12, scrollMarginTop: 80 }}>
-        <h2>{editing ? "Edit weight" : "Add a weight"}</h2>
+        <h2>{t(editing ? "Edit weight" : "Add a weight")}</h2>
         <div className="grid2">
           <div className="col" style={{ gap: 6 }}>
-            <span className="lab">Date</span>
+            <span className="lab">{t("Date")}</span>
             <SelectButton label={`Weight date, now ${date}`} placeholder="" icon={<Icon.cal />} value={fmtDate(date, { day: "numeric", month: "short", year: "numeric" })}
-              onClick={() => openSheet({ type: "calendar", title: "Date of the weight", value: date, onPick: setDate })} />
+              onClick={() => openSheet({ type: "calendar", title: t("Date of the weight"), value: date, onPick: setDate })} />
           </div>
           <div className="col" style={{ gap: 6 }}>
-            <label className="lab" htmlFor="kg">Weight (kg)</label>
-            <input id="kg" type="text" inputMode="decimal" value={kg} placeholder="e.g. 82.5" onChange={(e) => setKg(e.target.value)} />
+            <label className="lab" htmlFor="kg">{t("Weight (kg)")}</label>
+            <input id="kg" type="text" inputMode="decimal" value={kg} placeholder={t("e.g. 82.5")} onChange={(e) => setKg(e.target.value)} />
           </div>
         </div>
-        <input type="text" value={note} placeholder="Note (optional), e.g. doctor's scale" aria-label="Note" onChange={(e) => setNote(e.target.value)} />
+        <input type="text" value={note} placeholder={t("Note (optional), e.g. doctor's scale")} aria-label={t("Note")} onChange={(e) => setNote(e.target.value)} />
         {editing ? (
           <>
             <div className="grid2">
-              <button className="btn" onClick={reset}>Cancel</button>
-              <button className="btn primary" onClick={save}>Save changes</button>
+              <button className="btn" onClick={reset}>{t("Cancel")}</button>
+              <button className="btn primary" onClick={save}>{t("Save changes")}</button>
             </div>
-            <button className="linkbtn danger-link" onClick={() => remove(editing)}><Icon.trash /> Delete this weight</button>
+            <button className="linkbtn danger-link" onClick={() => remove(editing)}><Icon.trash />{" "}{t("Delete this weight")}</button>
           </>
-        ) : <button className="btn primary" onClick={save}>Add</button>}
+        ) : <button className="btn primary" onClick={save}>{t("Add")}</button>}
       </section>
 
-      {list.length === 0 ? <div className="empty">No weights yet. Add your old readings with their dates, the chart sorts them.</div> : (
+      {list.length === 0 ? <div className="empty">{t("No weights yet. Add your old readings with their dates, the chart sorts them.")}</div> : (
         <>
           <section className="card pad col" style={{ gap: 12 }}>
             <div className="grid2">
-              <div className="col"><span className="small muted">Latest</span><span className="num" style={{ fontSize: 24, fontWeight: 600 }}>{kgFmt(latest.kg)} kg</span><span className="small muted">{fmtDate(latest.date, { day: "numeric", month: "short", year: "numeric" })}</span></div>
+              <div className="col"><span className="small muted">{t("Latest")}</span><span className="num" style={{ fontSize: 24, fontWeight: 600 }}>{kgFmt(latest.kg)} kg</span><span className="small muted">{fmtDate(latest.date, { day: "numeric", month: "short", year: "numeric" })}</span></div>
               <div className="col" style={{ gap: 4 }}>
-                <span className="small muted">Since previous: <strong style={{ color: "var(--ink)" }}>{diff(latest, prev)}</strong></span>
-                <span className="small muted">Since first ({first.date.slice(0, 4)}): <strong style={{ color: "var(--ink)" }}>{diff(latest, first)}</strong></span>
+                <span className="small muted">{t("Since previous:")}{" "}<strong style={{ color: "var(--ink)" }}>{diff(latest, prev)}</strong></span>
+                <span className="small muted">{t("Since first ({year}):", { year: first.date.slice(0, 4) })} <strong style={{ color: "var(--ink)" }}>{diff(latest, first)}</strong></span>
               </div>
             </div>
-            <button className="chart-tap" onClick={() => setFull(true)} aria-label="Open the weight chart full screen"><WeightChart list={list} kgFmt={kgFmt} /></button>
-            <button className="linkbtn" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6, padding: 0 }} onClick={() => setFull(true)}><Icon.expand /> Open full screen</button>
+            <button className="chart-tap" onClick={() => setFull(true)} aria-label={t("Open the weight chart full screen")}><WeightChart list={list} kgFmt={kgFmt} /></button>
+            <button className="linkbtn" style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6, padding: 0 }} onClick={() => setFull(true)}><Icon.expand />{" "}{t("Open full screen")}</button>
           </section>
           <div className="list">
             {[...list].reverse().map((w) => (

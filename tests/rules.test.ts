@@ -53,3 +53,23 @@ describe("short nights (2 h+ under your usual)", () => {
     expect(isShortNight(4, usualSleep({ [end]: { bed: "23:00", wake: "07:00" } }, end))).toBe(false);
   });
 });
+
+import { gapDays, pickDose } from "../src/domain/rules";
+import { DEFAULT_SETTINGS as DS } from "../src/domain/types";
+
+describe("shortcut and gap helpers", () => {
+  const s = { ...DS, amTime: "08:00", pmTime: "21:30", noonTime: "13:00" };
+  it("picks the open dose closest to now", () => {
+    expect(pickDose({}, s, "09:10")).toBe("am");
+    expect(pickDose({}, s, "20:00")).toBe("pm");
+    expect(pickDose({ amStatus: "Taken", am: "08:00" }, s, "09:10")).toBe("pm");
+    expect(pickDose({ noonOn: true, amStatus: "Taken" }, s, "12:30")).toBe("noon");
+    expect(pickDose({ amStatus: "Taken", pmStatus: "Missed" }, s, "12:30")).toBeNull();
+  });
+  it("finds unlogged days after the first logged one", () => {
+    const days = { "2026-11-25": {}, "2026-11-30": {}, "2026-12-02": {} };
+    expect(gapDays(days, "2026-12-03", 7)).toEqual(["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]);
+    expect(gapDays(days, "2026-12-03", 2)).toEqual(["2026-12-01"]);
+    expect(gapDays({}, "2026-12-03", 7)).toEqual([]);
+  });
+});

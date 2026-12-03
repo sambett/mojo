@@ -2,6 +2,7 @@
 import { hm } from "./dates";
 import { sleepMinutes, signed } from "./rules";
 import type { DayRecord } from "./types";
+import { t } from "../i18n";
 
 export type Period = "morning" | "afternoon" | "evening" | "night";
 
@@ -17,8 +18,8 @@ export function periodOf(now: Date): Period {
 export function greeting(now: Date, name: string): string {
   const n = name.trim();
   const p = periodOf(now);
-  if (p === "night") return n ? `Hey ${n}` : "Hey there";
-  const g = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" }[p];
+  if (p === "night") return n ? t("Hey {name}", { name: n }) : t("Hey there");
+  const g = t({ morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" }[p]);
   return n ? `${g}, ${n}` : g;
 }
 
@@ -32,14 +33,14 @@ export function welcomeOnResume(awayMs: number, minAwayMs = 60_000): boolean {
 
 /** One calm, factual line about today. Never a to-do list. */
 export function todayLine(r: DayRecord | undefined, sleeping: boolean, now: Date, glassMl: number): string {
-  if (sleeping) return "Sleep mode is on. Tap Woke up on Today when you get up.";
+  if (sleeping) return t("Sleep mode is on. Tap Woke up on Today when you get up.");
   const parts: string[] = [];
   const sm = sleepMinutes(r);
-  if (sm != null) parts.push(`${hm(sm)} of sleep`.replace(/ /g, "\u00a0"));
-  if (r?.mood != null) parts.push(`mood\u00a0${signed(r.mood)}`);
-  if (r?.glasses) parts.push(`${((r.glasses * glassMl) / 1000).toFixed(1).replace(/\.0$/, "")}\u00a0L of\u00a0water`);
-  if (parts.length) return `So far today: ${parts.join(" · ")}.`;
-  if (periodOf(now) === "night") return "It's late. Mojo is here if you need to log something.";
-  if (periodOf(now) === "morning") return "A new day. Log last night when you're ready.";
-  return "Nothing logged yet today.";
+  if (sm != null) parts.push(t("{h} of sleep", { h: hm(sm) }).replace(/ /g, "\u00a0"));
+  if (r?.mood != null) parts.push(`${t("mood")}\u00a0${signed(r.mood)}`);
+  if (r?.glasses) parts.push(t("{l} L of water", { l: ((r.glasses * glassMl) / 1000).toFixed(1).replace(/\.0$/, "") }).replace(/ /g, "\u00a0"));
+  if (parts.length) return t("So far today: {list}.", { list: parts.join(" · ") });
+  if (periodOf(now) === "night") return t("It's late. Mojo is here if you need to log something.");
+  if (periodOf(now) === "morning") return t("A new day. Log last night when you're ready.");
+  return t("Nothing logged yet today.");
 }

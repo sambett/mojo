@@ -57,3 +57,27 @@ export function moodWord(m: number | undefined): string {
 }
 
 export const signed = (n: number) => (n > 0 ? "+" : "") + n;
+
+/**
+ * "Took my dose" shortcut: the dose not logged yet today whose usual time is closest to now.
+ * Noon only counts on days it's switched on. Null when every dose is already logged.
+ */
+export function pickDose(r: DayRecord | undefined, s: Settings, now: string): DoseKey | null {
+  const keys: DoseKey[] = ["am", "pm", ...(r?.noonOn ? (["noon"] as DoseKey[]) : [])];
+  const open = keys.filter((k) => !r?.[k] && !r?.[`${k}Status` as "amStatus"]);
+  if (!open.length) return null;
+  const dist = (k: DoseKey) => { const d = Math.abs(toMinutes(now) - toMinutes(usualTime(s, k))); return Math.min(d, 1440 - d); };
+  return open.sort((a, b) => dist(a) - dist(b))[0];
+}
+
+/** Days with nothing logged in the last `window` days before today, from your first logged day on. Oldest first. */
+export function gapDays(days: Record<string, DayRecord>, todayStr: string, window: number): string[] {
+  const first = Object.keys(days).sort()[0];
+  if (!first || window <= 0) return [];
+  const out: string[] = [];
+  for (let i = window; i >= 1; i--) {
+    const d = addDays(todayStr, -i);
+    if (d > first && !days[d]) out.push(d);
+  }
+  return out;
+}

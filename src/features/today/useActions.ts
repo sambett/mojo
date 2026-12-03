@@ -3,6 +3,7 @@ import { nowHM, today } from "../../domain/dates";
 import { doseStatus, nightRowFor, usualTime } from "../../domain/rules";
 import type { DayRecord, DoseKey, DoseStatus } from "../../domain/types";
 import { useMojo } from "../../state/store";
+import { t } from "../../i18n";
 
 type CounterField = "glasses" | "pees" | "coffee" | "wakeups";
 const LIMITS: Record<CounterField, [number, number, string, string]> = {
@@ -34,15 +35,15 @@ export function useActions() {
         if (delta > 0 && night) r.nightPees = (r.nightPees ?? 0) + 1;
         if (delta < 0) r.nightPees = Math.min(r.nightPees ?? 0, v);
       }
-    }, `${delta > 0 ? up : down} · ${whenLabel(d)}${night && delta > 0 && field === "pees" ? " · night" : ""}`);
+    }, `${t(delta > 0 ? up : down)} · ${whenLabel(d)}${night && delta > 0 && field === "pees" ? " · " + t("night") : ""}`);
   }
 
-  function setDose(d: string, key: DoseKey, t: string | null, status?: DoseStatus) {
-    const st = status ?? doseStatus(usualTime(s, key), t!, s.lateMin);
+  function setDose(d: string, key: DoseKey, tm: string | null, status?: DoseStatus) {
+    const st = status ?? doseStatus(usualTime(s, key), tm!, s.lateMin);
     mutateDay(d, (r) => {
-      if (t) r[key] = t; else delete r[key];
+      if (tm) r[key] = tm; else delete r[key];
       r[statusKey(key)] = st;
-    }, `${DOSE_NAME[key]} dose ${st.toLowerCase()}${t ? " · " + t : ""}`);
+    }, `${t(`${DOSE_NAME[key]} dose`)} ${t(st).toLowerCase()}${tm ? " · " + tm : ""}`);
   }
 
   function editTime(field: "bed" | "wake" | "meal1" | "meal2" | DoseKey, title: string) {
@@ -62,18 +63,18 @@ export function useActions() {
 
   /** "Went to bed" now: at 18:00 or later it goes to tomorrow's row, and Mojo enters sleeping mode. */
   function bedNow() {
-    const t = nowHM();
-    const row = date === today() ? nightRowFor(t, today()) : date;
+    const tm = nowHM();
+    const row = date === today() ? nightRowFor(tm, today()) : date;
     if (date === today()) m.setSleepingRow(row);
-    mutateDay(row, (r) => { r.bed = t; }, `Good night · bedtime ${t}`);
+    mutateDay(row, (r) => { r.bed = tm; }, t("Good night · bedtime {time}", { time: tm }));
   }
 
   function wakeNow() {
     const row = data.sleepingRow ?? date;
-    const t = nowHM();
+    const tm = nowHM();
     m.setSleepingRow(null);
     m.setDate(row > today() ? today() : row);
-    mutateDay(row, (r) => { r.wake = t; }, `Good morning · woke up ${t}`);
+    mutateDay(row, (r) => { r.wake = tm; }, t("Good morning · woke up {time}", { time: tm }));
   }
 
   function takeDose(key: DoseKey) {
@@ -111,8 +112,8 @@ export function useActions() {
 
   function mealNow(k: "meal1" | "meal2") {
     if (date < today()) return editTime(k, k === "meal1" ? "First meal at" : "Second meal at");
-    const t = nowHM();
-    mutateDay(date, (r) => { r[k] = t; }, `${k === "meal1" ? "First" : "Second"} meal · ${t}`);
+    const tm = nowHM();
+    mutateDay(date, (r) => { r[k] = tm; }, `${t(k === "meal1" ? "First meal" : "Second meal")} · ${tm}`);
   }
 
   /** Nap: pick how long it was; each nap is kept so "−" removes the last one. */
@@ -120,13 +121,13 @@ export function useActions() {
     openSheet({
       type: "list", title: "How long was the nap?", value: undefined,
       options: [[15, "Short (about 15 min)"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 h 30"], [120, "2 hours or more"]].map(([v, l]) => ({ value: v, label: String(l) })),
-      onPick: (v) => mutateDay(date, (r) => { r.naps = [...(r.naps ?? []), Number(v)]; }, `Nap logged · ${napLabel(Number(v))} · ${whenLabel(date)}`),
+      onPick: (v) => mutateDay(date, (r) => { r.naps = [...(r.naps ?? []), Number(v)]; }, `${t("Nap logged")} · ${napLabel(Number(v))} · ${whenLabel(date)}`),
     });
   }
   function removeNap() {
     const naps = data.days[date]?.naps ?? [];
     if (!naps.length) return;
-    mutateDay(date, (r) => { r.naps = (r.naps ?? []).slice(0, -1); if (!r.naps.length) delete r.naps; }, "Nap removed");
+    mutateDay(date, (r) => { r.naps = (r.naps ?? []).slice(0, -1); if (!r.naps.length) delete r.naps; }, t("Nap removed"));
   }
 
   const set = (fn: (r: DayRecord) => void) => mutateDay(date, fn);

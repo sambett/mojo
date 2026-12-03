@@ -40,6 +40,8 @@ interface Store {
   markSent: (dates: string[]) => void;
   setLastBackup: (d: string) => void;
   mergeRestore: (res: RestoreResult) => void;
+  /** Mark days to be tagged [recalled] when first filled in (from the gap check). */
+  recallOnFill: (dates: string[]) => void;
   /** Put back a whole earlier copy (from the automatic daily snapshots). */
   replaceAll: (d: unknown) => void;
   /** Change anything else (prescriptions, weights...) in one step. */
@@ -65,6 +67,8 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
   const [sheet, openSheet] = useState<SheetState | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
+  // Days opened from the "you haven't logged" check: tagged [recalled] on their first entry, even yesterday.
+  const recallRef = useRef<Set<string>>(new Set());
 
   useEffect(() => { requestPersistentStorage(); void snapshot(dataRef.current, today(), true); }, []);
   useEffect(() => {
@@ -96,7 +100,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
     const before = prev.days[d] ? structuredClone(prev.days[d]) : null;
     const r: DayRecord = structuredClone(prev.days[d] ?? {});
     fn(r);
-    if (!before && d < addDays(today(), -1) && r.recalled === undefined) r.recalled = true;
+    if (!before && (d < addDays(today(), -1) || recallRef.current.has(d)) && r.recalled === undefined) r.recalled = true;
     r.sent = false;
     r.updated = Date.now();
     commit({ ...prev, days: { ...prev.days, [d]: r } });
@@ -132,6 +136,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
         prescriptions: byId(c.prescriptions, res.prescriptions), weights: byId(c.weights, res.weights), helped: { ...c.helped, ...res.helped },
         medNotes: { ...c.medNotes, ...res.medNotes }, scales: byId(c.scales, res.scales) });
     },
+    recallOnFill: (dates) => { dates.forEach((d) => recallRef.current.add(d)); },
     replaceAll: (d) => commit(normalize(d)),
     updateData: (fn) => { const next = structuredClone(dataRef.current); fn(next); commit(next); },
     activeRow: () => data.sleepingRow ?? date,

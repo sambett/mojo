@@ -4,6 +4,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fmtDate, fromMinutes, today } from "../../domain/dates";
+import { t } from "../../i18n";
 
 /** Hours after 20:00 back to a clock time. */
 const clock = (h: number) => fromMinutes(Math.round((h + 20) * 60));
@@ -89,20 +90,20 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
   useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollLeft = el.scrollWidth; setSel(null); }, [zoom, kind]);
 
   const label = (b: Bucket) => (zoom === "year"
-    ? `Week of ${fmtDate(b.start, { day: "numeric", month: "short", year: "numeric" })}`
+    ? t("Week of {date}", { date: fmtDate(b.start, { day: "numeric", month: "short", year: "numeric" }) })
     : fmtDate(b.start, { weekday: "short", day: "numeric", month: "short", year: "numeric" }));
   const info = (i: number): string => {
-    const v = vals[i], avg = zoom === "year" ? "average " : "";
-    if (v.v == null) return "Nothing logged";
+    const v = vals[i], avg = zoom === "year" ? t("average") + " " : "";
+    if (v.v == null) return t("Nothing logged");
     switch (kind) {
-      case "mood": return `${avg ? "Average: " : ""}down ${(v.down ?? 0).toFixed(zoom === "year" ? 1 : 0)} · up ${(v.up ?? 0).toFixed(zoom === "year" ? 1 : 0)}`;
-      case "sleep": return `${avg}${v.v.toFixed(1)} h of sleep`;
-      case "window": return `${avg}bed ${clock(v.v)} → up ${clock(v.v2!)}`;
-      case "water": return `${avg}${formatNumber(v.v, sep)} L of water`;
-      case "pees": return `${avg}peed ${v.v.toFixed(zoom === "year" ? 1 : 0)} times, ${v.v2!.toFixed(zoom === "year" ? 1 : 0)} at night`;
-      case "doses": return v.statuses ? `Morning: ${v.statuses.am ?? "–"} · Evening: ${v.statuses.pm ?? "–"}` : `${Math.round(v.v * 100)}% of doses on time`;
-      case "coffee": return `${avg}${v.v.toFixed(zoom === "year" ? 1 : 0)} cups of coffee`;
-      case "screen": return `${avg}${v.v.toFixed(1)} h of screen time`;
+      case "mood": return `${avg}${t("down")} ${(v.down ?? 0).toFixed(zoom === "year" ? 1 : 0)} · ${t("up")} ${(v.up ?? 0).toFixed(zoom === "year" ? 1 : 0)}`;
+      case "sleep": return avg + t("{n} h of sleep", { n: v.v.toFixed(1) });
+      case "window": return avg + t("bed {a} → up {b}", { a: clock(v.v), b: clock(v.v2!) });
+      case "water": return avg + t("{l} L of water", { l: formatNumber(v.v, sep) });
+      case "pees": return avg + t("peed {n} times, {m} at night", { n: v.v.toFixed(zoom === "year" ? 1 : 0), m: v.v2!.toFixed(zoom === "year" ? 1 : 0) });
+      case "doses": return v.statuses ? `${t("Morning")}: ${v.statuses.am ? t(v.statuses.am) : "–"} · ${t("Evening")}: ${v.statuses.pm ? t(v.statuses.pm) : "–"}` : t("{p}% of doses on time", { p: Math.round(v.v * 100) });
+      case "coffee": return avg + t("{n} cups of coffee", { n: v.v.toFixed(zoom === "year" ? 1 : 0) });
+      case "screen": return avg + t("{n} h of screen time", { n: v.v.toFixed(1) });
     }
   };
 
@@ -111,15 +112,15 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
   return (
     <div className="viewer" role="dialog" aria-label={`${TITLES[kind]}, full screen`}>
       <header className="between" style={{ gap: 8 }}>
-        <button className="iconbtn" onClick={() => history.back()} aria-label="Close full screen chart"><Icon.x /></button>
-        <h2 style={{ flex: 1, minWidth: 0 }}>{TITLES[kind]}</h2>
-        <button className="iconbtn" onClick={toggleLandscape} aria-pressed={landscape} aria-label="Turn the chart sideways"><Icon.rotate /></button>
+        <button className="iconbtn" onClick={() => history.back()} aria-label={t("Close full screen chart")}><Icon.x /></button>
+        <h2 style={{ flex: 1, minWidth: 0 }}>{t(TITLES[kind])}</h2>
+        <button className="iconbtn" onClick={toggleLandscape} aria-pressed={landscape} aria-label={t("Turn the chart sideways")}><Icon.rotate /></button>
       </header>
-      <div className="seg" role="group" aria-label="Zoom">
-        {(["week", "month", "year"] as Zoom[]).map((z) => <button key={z} aria-pressed={z === zoom} onClick={() => { setSel(null); setZoom(z); }}>{z === "week" ? "Week" : z === "month" ? "Month" : "Year (weekly)"}</button>)}
+      <div className="seg" role="group" aria-label={t("Zoom")}>
+        {(["week", "month", "year"] as Zoom[]).map((z) => <button key={z} aria-pressed={z === zoom} onClick={() => { setSel(null); setZoom(z); }}>{t(z === "week" ? "Week" : z === "month" ? "Month" : "Year (weekly)")}</button>)}
       </div>
       <p className="s13" style={{ minHeight: 40 }}>
-        {sel == null || !bs[sel] ? <span className="muted">Swipe right to go back in time. Tap a bar to see its values.</span>
+        {sel == null || !bs[sel] ? <span className="muted">{t("Swipe right to go back in time. Tap a bar to see its values.")}</span>
           : <><strong>{label(bs[sel])}</strong><br /><span className="muted">{info(sel)}</span></>}
       </p>
       <div style={{ position: "relative" }}>
@@ -174,11 +175,11 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
                 </g>
               );
             })}
-            {kind === "doses" && zoom !== "year" && <><text x={2} y={y(0.75) - 10} style={{ fontSize: 10 }}>Morning</text><text x={2} y={y(0.25) - 10} style={{ fontSize: 10 }}>Evening</text></>}
+            {kind === "doses" && zoom !== "year" && <><text x={2} y={y(0.75) - 10} style={{ fontSize: 10 }}>{t("Morning")}</text><text x={2} y={y(0.25) - 10} style={{ fontSize: 10 }}>{t("Evening")}</text></>}
           </svg>
         </div>
       </div>
-      <p className="small muted">{zoom === "year" ? "Each bar is a week's average." : "Each bar is one day."} {kind === "sleep" && zoom !== "year" ? "Terracotta = 2 h+ under your usual." : ""}</p>
+      <p className="small muted">{t(zoom === "year" ? "Each bar is a week's average." : "Each bar is one day.")} {kind === "sleep" && zoom !== "year" ? t("Terracotta = 2 h+ under your usual.") : ""}</p>
     </div>
   );
 }

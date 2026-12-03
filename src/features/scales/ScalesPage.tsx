@@ -6,6 +6,7 @@ import type { ScaleId, ScaleResult } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { PageHeader, SelectButton } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
+import { lang, t } from "../../i18n";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -21,25 +22,25 @@ export function ScalesPage() {
   });
   if (filling) return <ScaleForm id={filling.id} edit={filling.edit} onDone={() => setFilling(null)} />;
 
-  const t = today();
-  const due = dueScales(data.scales, data.settings, t);
+  const t0 = today();
+  const due = dueScales(data.scales, data.settings, t0);
   const appt = data.settings.nextAppt;
   const remove = (r: ScaleResult) => openSheet({
-    type: "confirm", title: `Delete this ${r.scale}?`, text: `Score ${r.total} on ${fmtDate(r.date, { day: "numeric", month: "short", year: "numeric" })}.`, confirmLabel: "Delete", danger: true,
+    type: "confirm", title: `Delete this ${r.scale}?`, text: `Score ${r.total} on ${fmtDate(r.date, { day: "numeric", month: "short", year: "numeric" })}.`, confirmLabel: t("Delete"), danger: true,
     onConfirm: () => updateData((d) => { d.scales = d.scales.filter((x) => x.id !== r.id); }),
   });
 
   return (
     <>
-      <PageHeader title="Weekly check" />
-      <p className="s13 muted">Short validated questionnaires, once a week and before each appointment. Your daily log stays a single tap.</p>
+      <PageHeader title={t("Weekly check")} />
+      <p className="s13 muted">{t("Short validated questionnaires, once a week and before each appointment. Your daily log stays a single tap.")}</p>
       <section className="card pad col" style={{ gap: 8 }}>
-        <span className="lab">Next psychiatrist appointment</span>
-        <SelectButton label={`Next appointment, now ${appt || "not set"}`} placeholder="Set a date" icon={<Icon.cal />}
-          value={appt ? `${fmtDate(appt, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}${appt >= t ? ` · in ${diffDays(t, appt)} days` : " · passed"}` : undefined}
-          onClick={() => openSheet({ type: "calendar", title: "Next appointment", value: appt || t, future: true, onPick: (d) => updateSettings({ nextAppt: d }) })} />
-        <span className="small muted">Mojo asks for all three questionnaires in the 3 days before it, and reminds you to back up.</span>
-        {appt && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => updateSettings({ nextAppt: "" })}>Clear date</button>}
+        <span className="lab">{t("Next psychiatrist appointment")}</span>
+        <SelectButton label={`Next appointment, now ${appt || "not set"}`} placeholder={t("Set a date")} icon={<Icon.cal />}
+          value={appt ? `${fmtDate(appt, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}${appt >= t0 ? ` · in ${diffDays(t0, appt)} days` : " · passed"}` : undefined}
+          onClick={() => openSheet({ type: "calendar", title: t("Next appointment"), value: appt || t0, future: true, onPick: (d) => updateSettings({ nextAppt: d }) })} />
+        <span className="small muted">{t("Mojo asks for all three questionnaires in the 3 days before it, and reminds you to back up.")}</span>
+        {appt && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => updateSettings({ nextAppt: "" })}>{t("Clear date")}</button>}
       </section>
       {SCALE_IDS.map((id) => {
         const def = SCALES[id];
@@ -49,20 +50,20 @@ export function ScalesPage() {
         return (
           <section key={id} className="card pad col" style={{ gap: 10 }}>
             <div className="between">
-              <div className="col"><h2>{def.name}</h2><span className="small muted">{def.about}</span></div>
-              {isDue && <span className="tag">due</span>}
+              <div className="col"><h2>{def.name}</h2><span className="small muted">{t(def.about)}</span></div>
+              {isDue && <span className="tag">{t("due")}</span>}
             </div>
             {l ? (
               <div className="between">
                 <div className="col">
                   <span className="num" style={{ fontSize: 24, fontWeight: 600 }}>{l.total}<span className="s13 muted"> / {def.max}</span></span>
-                  <span className="small muted">{band(id, l.total)} · {fmtDate(l.date, { day: "numeric", month: "short" })}</span>
+                  <span className="small muted">{t(band(id, l.total))} · {fmtDate(l.date, { day: "numeric", month: "short" })}</span>
                 </div>
-                <span className="small muted">{isDue ? "Fill in again now" : `Next: ${fmtDate(nextDue(data.scales, id)!, { day: "numeric", month: "short" })}`}</span>
+                <span className="small muted">{isDue ? t("Fill in again now") : `${t("Next:")} ${fmtDate(nextDue(data.scales, id)!, { day: "numeric", month: "short" })}`}</span>
               </div>
-            ) : <span className="s13 muted">Not filled in yet.</span>}
+            ) : <span className="s13 muted">{t("Not filled in yet.")}</span>}
             {list.length > 1 && <Trend list={list} max={def.max} flagAt={def.flagAt} />}
-            <button className={isDue ? "btn primary" : "btn"} onClick={() => setFilling({ id })}>Fill in {id}</button>
+            <button className={isDue ? "btn primary" : "btn"} onClick={() => setFilling({ id })}>{t("Fill in {name}", { name: id })}</button>
             {list.length > 0 && (
               <div className="checks">
                 {[...list].reverse().slice(0, 8).map((r) => (
@@ -76,7 +77,7 @@ export function ScalesPage() {
           </section>
         );
       })}
-      <p className="small muted">Questionnaires help you and your psychiatrist see change over time. They don't make a diagnosis.</p>
+      <p className="small muted">{t("Questionnaires help you and your psychiatrist see change over time. They don't make a diagnosis.")}</p>
     </>
   );
 }
@@ -87,7 +88,7 @@ function Trend({ list, max, flagAt }: { list: ScaleResult[]; max: number; flagAt
   const x = (d: string) => pad + ((parseDate(d).getTime() - t0) / (t1 - t0)) * (W - 2 * pad);
   const y = (v: number) => pad + (1 - v / max) * (H - 2 * pad);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Scores over time">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={t("Scores over time")}>
       <line x1={0} x2={W} y1={y(flagAt)} y2={y(flagAt)} stroke="var(--warn)" strokeDasharray="4 4" opacity={0.6} />
       <polyline points={list.map((r) => `${x(r.date)},${y(r.total)}`).join(" ")} fill="none" stroke="var(--accent)" strokeWidth={2} />
       {list.map((r) => <circle key={r.id} cx={x(r.date)} cy={y(r.total)} r={3.5} fill={r.total >= flagAt ? "var(--warn)" : "var(--accent)"} />)}
@@ -103,26 +104,26 @@ function ScaleForm({ id, edit, onDone }: { id: ScaleId; edit?: ScaleResult; onDo
   const done = answers.every((a) => a !== undefined);
   const score = total(answers.map((a) => a ?? 0));
   const save = () => {
-    if (!done) return openSheet({ type: "msg", title: "A few questions left", text: "Answer every question to get a score." });
+    if (!done) return openSheet({ type: "msg", title: t("A few questions left"), text: t("Answer every question to get a score.") });
     const res: ScaleResult = { id: edit?.id ?? uid(), date, scale: id, answers: answers as number[], total: score };
     updateData((d) => { d.scales = [...d.scales.filter((x) => x.id !== res.id), res]; });
     onDone();
     const urgent = urgentAnswer(res);
     openSheet({
-      type: "msg", title: `${id}: ${score} · ${band(id, score)}`,
+      type: "msg", title: `${id}: ${score} · ${t(band(id, score))}`,
       text: urgent
-        ? "You said you've had thoughts of being better off dead or of hurting yourself. Please tell your psychiatrist soon, or someone you trust today. If you feel in danger, call 112 (emergency, Europe) or the free Telefonseelsorge line 0800 111 0 111 (Germany, day and night)."
-        : score >= def.flagAt ? "This score is worth mentioning to your psychiatrist. It's saved with today's date." : "Saved with today's date. It's in your backup too.",
+        ? t("You said you've had thoughts of being better off dead or of hurting yourself. Please tell your psychiatrist soon, or someone you trust today. If you feel in danger, call 112 (emergency, Europe) or the free Telefonseelsorge line 0800 111 0 111 (Germany, day and night).")
+        : t(score >= def.flagAt ? "This score is worth mentioning to your psychiatrist. It's saved with today's date." : "Saved with today's date. It's in your backup too."),
     });
   };
   return (
     <>
       <header className="between">
-        <button className="iconbtn" onClick={onDone} aria-label="Back"><Icon.left /></button>
+        <button className="iconbtn" onClick={onDone} aria-label={t("Back")}><Icon.left /></button>
         <span className="small muted">{answers.filter((a) => a !== undefined).length} of {def.questions.length}</span>
       </header>
       <h1>{def.name}</h1>
-      <p className="s13 muted">Think about {def.period}{id === "ASRM" ? ", compared with how you usually are" : ""}. {id === "ASRM" ? "Pick the sentence that fits best." : "How often have you been bothered by this?"}</p>
+      <p className="s13 muted">{t(id === "ASRM" ? "Think about the past week, compared with how you usually are. Pick the sentence that fits best." : "Think about the past 2 weeks. How often have you been bothered by this?")}{lang() !== "en" ? " " + t("The questions stay in English, in their validated wording.") : ""}</p>
       {def.questions.map((q, i) => (
         <section key={i} className="card pad col" style={{ gap: 8 }}>
           <strong>{i + 1}. {q.text}</strong>
@@ -134,12 +135,12 @@ function ScaleForm({ id, edit, onDone }: { id: ScaleId; edit?: ScaleResult; onDo
         </section>
       ))}
       <section className="card pad between">
-        <span>Score <strong className="num">{done ? score : "–"}</strong> / {def.max}</span>
-        <span className="small muted">{done ? band(id, score) : "answer all to see"}</span>
+        <span>{t("Score")}{" "}<strong className="num">{done ? score : "–"}</strong> / {def.max}</span>
+        <span className="small muted">{done ? t(band(id, score)) : t("answer all to see")}</span>
       </section>
       <div className="grid2">
-        <button className="btn" onClick={onDone}>Cancel</button>
-        <button className="btn primary" onClick={save}>Save</button>
+        <button className="btn" onClick={onDone}>{t("Cancel")}</button>
+        <button className="btn primary" onClick={save}>{t("Save")}</button>
       </div>
     </>
   );

@@ -68,7 +68,12 @@ export interface Settings {
   welcome: boolean; // show the welcome screen when opening Mojo
   nextAppt: string; // next psychiatrist appointment "YYYY-MM-DD", or ""
   backupEvery: number; // days between backup reminders
+  gapDays: number; // how many days back the "you haven't logged" check looks (0 = off)
+  gapDismissed: string; // "YYYY-MM-DD" the gap check was dismissed on
+  lang: Lang; // screens only: data is always saved in English
 }
+
+export type Lang = "en" | "fr" | "tn";
 
 /** When a medication is taken, as on the prescription. */
 export type RxTime = "Morning" | "Noon" | "Evening" | "Night" | "Before meals" | "After meals";
@@ -144,6 +149,9 @@ export const DEFAULT_SETTINGS: Settings = {
   welcome: true,
   nextAppt: "",
   backupEvery: 7,
+  gapDays: 7,
+  gapDismissed: "",
+  lang: "en",
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [

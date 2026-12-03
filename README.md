@@ -38,6 +38,13 @@ Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (se
 
 The medication bars sit above the Mood chart (Charts) and the weight charts, with a dashed line at each prescription change, so a dose change lines up with what followed. Medications › **Side effects and why stopped** fills columns G and I of the Excel Prescriptions sheet.
 
+## Shortcuts, missed days, lock and languages
+
+- **Home-screen shortcuts:** long-press the Mojo icon for **Mood now**, **Water +** and **Took my dose**. "Took my dose" marks the dose not logged yet whose usual time is closest to now. If the shortcuts don't show, remove Mojo from the home screen and install it again (Android reads them at install).
+- **Missed days:** Today asks "You haven't logged Tue and Wed. Fill them in now?" (Settings › How days are counted: 3, 7 or 14 days, or off). Days filled in from there are tagged `[recalled]`, and "Next missing day" walks you through the rest.
+- **App lock:** Settings › App lock: a 4 to 6 digit PIN, optional fingerprint, and how soon it locks again (every time, 1, 5 or 15 min). The PIN is stored only on the phone, never in the CSV. Forgot the PIN: erase Mojo on the lock screen, then restore your Drive CSV. It's a screen lock, not encryption.
+- **Languages:** Settings › Language: English, Français, تونسي (right to left). Only the screens change: statuses, the Excel row and the CSV stay in English. The questionnaires stay in their validated English wording.
+
 ## Excel compatibility
 
 The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`, columns **A to AF**. Values are always in English (`Taken`, `Missed`, `All taken`...) so they match the Excel dropdowns. If decimals show as text or dates in Excel, switch Settings › *Your Excel writes decimals as* to 7,5 (comma).

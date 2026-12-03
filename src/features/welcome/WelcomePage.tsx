@@ -4,6 +4,7 @@ import { fmtDate, today } from "../../domain/dates";
 import { greeting, periodOf, todayLine } from "../../domain/greeting";
 import { useMojo } from "../../state/store";
 import { Avatar } from "../../ui/Avatar";
+import { t } from "../../i18n";
 
 export function WelcomePage({ onDone }: { onDone: () => void }) {
   const { data, updateSettings } = useMojo();
@@ -17,24 +18,24 @@ export function WelcomePage({ onDone }: { onDone: () => void }) {
   const saveName = () => { if (name.trim()) updateSettings({ name: name.trim().slice(0, 30) }); setAskName(false); };
 
   return (
-    <main className="welcome" aria-label="Welcome">
-      <span className="welcome-brand">Mojo</span>
+    <main className="welcome" aria-label={t("Welcome")}>
+      <span className="welcome-brand">{t("Mojo")}</span>
       <div className="welcome-mid">
-        <button key={wiggle} className="welcome-avatar" onClick={() => setWiggle((w) => w + 1)} aria-label="Mo, your Mojo companion">
+        <button key={wiggle} className="welcome-avatar" onClick={() => setWiggle((w) => w + 1)} aria-label={t("Mo, your Mojo companion")}>
           <Avatar color={s.avatar} look={s.avatarStyle} period={period} size={156} animate />
         </button>
         <h1 className="welcome-hi">{greeting(now, s.name)}</h1>
         <p className="muted" style={{ margin: 0 }}>{fmtDate(today(now))}</p>
         <p className="welcome-line">{todayLine(data.days[today(now)], !!data.sleepingRow, now, s.glassMl)}</p>
-        {!s.name && !askName && <button className="linkbtn" onClick={() => setAskName(true)}>What should Mojo call you?</button>}
+        {!s.name && !askName && <button className="linkbtn" onClick={() => setAskName(true)}>{t("What should Mojo call you?")}</button>}
         {askName && (
           <form className="row" style={{ gap: 8, width: "100%", maxWidth: 320 }} onSubmit={(e) => { e.preventDefault(); saveName(); }}>
-            <input type="text" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" maxLength={30} />
-            <button className="btn primary" type="submit">Save</button>
+            <input type="text" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Your name")} aria-label={t("Your name")} maxLength={30} />
+            <button className="btn primary" type="submit">{t("Save")}</button>
           </form>
         )}
       </div>
-      <button className="btn primary block welcome-go" onClick={onDone}>Open today</button>
+      <button className="btn primary block welcome-go" onClick={onDone}>{t("Open today")}</button>
     </main>
   );
 }

@@ -2,13 +2,14 @@
 import type { ReactNode } from "react";
 import { Icon } from "./Icons";
 import { useMojo } from "../state/store";
+import { t } from "../i18n";
 
 export function PageHeader({ title, note }: { title?: string; note?: string }) {
   const { setDrawer } = useMojo();
   return (
     <>
       <header className="between">
-        <button className="iconbtn" onClick={() => setDrawer(true)} aria-label="Open menu"><Icon.menu /></button>
+        <button className="iconbtn" onClick={() => setDrawer(true)} aria-label={t("Open menu")}><Icon.menu /></button>
         {note ? <span className="small muted">{note}</span> : null}
       </header>
       {title ? <h1>{title}</h1> : null}

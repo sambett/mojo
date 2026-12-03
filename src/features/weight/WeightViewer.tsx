@@ -11,6 +11,7 @@ import { useMojo } from "../../state/store";
 import { buildHistory } from "../../domain/medications";
 import { bandsIn, changesByDate } from "../../domain/timeline";
 import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
+import { t } from "../../i18n";
 
 type Zoom = "month" | "quarter" | "year" | "all";
 /** How many days fit on the screen at each zoom. */
@@ -114,21 +115,21 @@ export function WeightViewer({ list, kgFmt, onClose }: { list: WeightEntry[]; kg
   const r = list.length > 120 && pxDay < 1 ? 2.5 : 4.5;
 
   return (
-    <div className="viewer" role="dialog" aria-label="Weight, full screen">
+    <div className="viewer" role="dialog" aria-label={t("Weight, full screen")}>
       <header className="between" style={{ gap: 8 }}>
-        <button className="iconbtn" onClick={() => history.back()} aria-label="Close full screen chart"><Icon.x /></button>
-        <h2 style={{ flex: 1, minWidth: 0 }}>Weight</h2>
-        <button className="iconbtn" onClick={toggleLandscape} aria-pressed={landscape} aria-label="Turn the chart sideways"><Icon.rotate /></button>
+        <button className="iconbtn" onClick={() => history.back()} aria-label={t("Close full screen chart")}><Icon.x /></button>
+        <h2 style={{ flex: 1, minWidth: 0 }}>{t("Weight")}</h2>
+        <button className="iconbtn" onClick={toggleLandscape} aria-pressed={landscape} aria-label={t("Turn the chart sideways")}><Icon.rotate /></button>
       </header>
-      <div className="seg" role="group" aria-label="Zoom" style={{ gridTemplateColumns: "repeat(4,minmax(0,1fr))" }}>
+      <div className="seg" role="group" aria-label={t("Zoom")} style={{ gridTemplateColumns: "repeat(4,minmax(0,1fr))" }}>
         {(["month", "quarter", "year", "all"] as Zoom[]).map((z) => (
-          <button key={z} aria-pressed={z === zoom} onClick={() => setZoom(z)}>{ZOOM_LABEL[z]}</button>
+          <button key={z} aria-pressed={z === zoom} onClick={() => setZoom(z)}>{t(ZOOM_LABEL[z])}</button>
         ))}
       </div>
       <p className="s13" style={{ minHeight: 40, margin: 0 }}>
         {s ? (<><strong>{kgFmt(s.kg)} kg</strong> · {fmtDate(s.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}<br />
-          <span className="muted">{prev ? `${s.kg - prev.kg >= 0 ? "+" : "−"}${kgFmt(Math.abs(+(s.kg - prev.kg).toFixed(1)))} kg since ${fmtDate(prev.date, { day: "numeric", month: "short" })}` : "First weight"}{s.note ? ` · ${s.note}` : ""}</span></>)
-          : <span className="muted">Pinch to zoom, swipe to move. Tap a point for its details.</span>}
+          <span className="muted">{prev ? `${s.kg - prev.kg >= 0 ? "+" : "−"}${kgFmt(Math.abs(+(s.kg - prev.kg).toFixed(1)))} kg since ${fmtDate(prev.date, { day: "numeric", month: "short" })}` : t("First weight")}{s.note ? ` · ${s.note}` : ""}</span></>)
+          : <span className="muted">{t("Pinch to zoom, swipe to move. Tap a point for its details.")}</span>}
       </p>
       <div style={{ position: "relative" }}>
         <div className="viewer-axis" aria-hidden="true" style={{ height: H }}>
@@ -155,7 +156,7 @@ export function WeightViewer({ list, kgFmt, onClose }: { list: WeightEntry[]; kg
           </svg>
         </div>
       </div>
-      <p className="small muted" style={{ margin: 0 }}>{list.length} weights.{vw < vh ? " Turn your phone sideways for a wider view." : ""}</p>
+      <p className="small muted" style={{ margin: 0 }}>{t("{n} weights.", { n: list.length })}{vw < vh ? " " + t("Turn your phone sideways for a wider view.") : ""}</p>
     </div>
   );
 }

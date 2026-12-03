@@ -167,3 +167,14 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 .qopt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-size:14px;line-height:1.35}
 .qopt[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--tint-ink);font-weight:600}
 .qopt b{min-width:18px}
+
+/* Lock screen */
+.pin-dots{display:flex;gap:14px;justify-content:center}
+.pin-dots i{width:14px;height:14px;border-radius:999px;border:2px solid var(--ink);opacity:.5}
+.pin-dots i.on{background:var(--ink);opacity:1}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}
+.key{width:72px;height:72px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:26px;font-weight:500;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.key.small{font-size:20px;border-color:transparent;background:transparent}
+.key:disabled{opacity:.4}
+/* Charts read left to right in every language */
+svg,.viewer-scroll,.viewer-axis,.keypad,.num{direction:ltr}

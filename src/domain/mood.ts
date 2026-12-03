@@ -4,6 +4,7 @@
  * two ratings can. The Excel "Mood" column (−5..+5) is still filled in, from the day's check-ins.
  */
 import type { DayRecord, MoodCheck } from "./types";
+import { t } from "../i18n";
 
 export const MOOD_LEVELS = ["None", "Slight", "Mild", "Moderate", "Strong", "Severe"] as const;
 
@@ -59,8 +60,8 @@ export function checkToEdit(checks: MoodCheck[] | undefined, now: string, window
 }
 
 export function moodSummary(du: DownUp | null): string {
-  if (!du) return "not set";
-  if (!du.down && !du.up) return "steady";
-  const parts = [du.down ? `down ${du.down}` : "", du.up ? `up ${du.up}` : ""].filter(Boolean);
-  return parts.join(" · ") + (isMixed(du) ? " (mixed)" : "");
+  if (!du) return t("not set");
+  if (!du.down && !du.up) return t("steady");
+  const parts = [du.down ? `${t("down")} ${du.down}` : "", du.up ? `${t("up")} ${du.up}` : ""].filter(Boolean);
+  return parts.join(" · ") + (isMixed(du) ? ` (${t("mixed")})` : "");
 }

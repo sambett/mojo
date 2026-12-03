@@ -13,12 +13,22 @@ import { useMojo } from "./state/store";
 import { applyTheme, isDark } from "./theme/theme";
 import { Drawer, QuickBar, ToastBar } from "./ui/chrome";
 import { SheetHost } from "./ui/sheets";
+import { LockScreen } from "./features/lock/LockScreen";
+import { readLock } from "./platform/lock";
+import { START_ACTION, useShortcut } from "./features/shortcuts";
+import { locale, setLang } from "./i18n";
+import { setDateLocale } from "./domain/dates";
 
 export function App() {
   const { data, route } = useMojo();
+  setLang(data.settings.lang);
+  setDateLocale(locale());
   const wantsWelcome = data.settings.setupDone && data.settings.welcome !== false;
   // "fresh" = Mojo was just opened: after the welcome, go to Today. "resume" = back from the background: return to the same page.
-  const [welcome, setWelcome] = useState<null | "fresh" | "resume">(() => (wantsWelcome ? "fresh" : null));
+  // A home-screen shortcut skips the welcome and goes straight to the action.
+  const [welcome, setWelcome] = useState<null | "fresh" | "resume">(() => (wantsWelcome && !START_ACTION ? "fresh" : null));
+  const [locked, setLocked] = useState(() => !!readLock());
+  useShortcut(data.settings.setupDone && !locked);
   const hiddenAt = useRef<number | null>(null);
   // Re-check the clock when the app comes back to the foreground (dark mode after 21:00, "today" changes).
   const [, setTick] = useState(0);
@@ -26,6 +36,8 @@ export function App() {
     const onVis = () => {
       if (document.hidden) { hiddenAt.current = Date.now(); return; }
       setTick((t) => t + 1);
+      const lk = readLock();
+      if (lk && hiddenAt.current != null && Date.now() - hiddenAt.current >= lk.afterMin * 60_000) setLocked(true);
       if (wantsWelcome && hiddenAt.current != null && welcomeOnResume(Date.now() - hiddenAt.current)) setWelcome((w) => w ?? "resume");
       hiddenAt.current = null;
     };
@@ -35,6 +47,8 @@ export function App() {
   }, [wantsWelcome]);
   applyTheme(isDark(data.settings.theme));
 
+  const lock = locked ? readLock() : null;
+  if (lock) return (<><LockScreen config={lock} onUnlock={() => setLocked(false)} /><SheetHost /></>);
   if (!data.settings.setupDone) {
     return (<><div className="wrap"><SetupPage /></div><SheetHost /></>);
   }

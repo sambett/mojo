@@ -39,11 +39,20 @@ export function fromMinutes(m: number): string {
   return `${p2(Math.floor(x / 60))}:${p2(x % 60)}`;
 }
 
+/** Language for dates on screen; set by the app from Settings (tests and Excel stay English). */
+let dateLocale = "en-GB";
+export const setDateLocale = (l: string) => { dateLocale = l; };
+
 export function fmtDate(s: string, opt: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
-  return parseDate(s).toLocaleDateString("en-GB", opt);
+  return parseDate(s).toLocaleDateString(dateLocale, { numberingSystem: "latn", ...opt } as Intl.DateTimeFormatOptions);
 }
 
-export const weekdayLetter = (s: string) => "SMTWTFS".charAt(parseDate(s).getDay());
+const LETTERS: Record<string, string[]> = {
+  en: "SMTWTFS".split(""),
+  fr: "DLMMJVS".split(""),
+  ar: ["ح", "ن", "ث", "ر", "خ", "ج", "س"],
+};
+export const weekdayLetter = (s: string) => (LETTERS[dateLocale.slice(0, 2)] ?? LETTERS.en)[parseDate(s).getDay()];
 
 /** Hours and minutes like "7 h 35". */
 export const hm = (min: number) => `${Math.floor(min / 60)} h ${p2(min % 60)}`;
