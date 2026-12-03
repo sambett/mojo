@@ -1,7 +1,7 @@
 /** Pure rules: sleep length, dose timing, meal pills, night routing. No UI, no storage. */
 import { addDays, toMinutes } from "./dates";
-import type { DayRecord, DoseKey, DoseStatus, MealPillKey, MealPillsStatus, Settings } from "./types";
-import { MEAL_PILLS } from "./types";
+import type { DayRecord, DoseStatus, MealPillsStatus, Settings } from "./types";
+import { mealDosesStatus, pickDoseSlot, scheduleOf, statusFor } from "./schedule";
 
 /** Minutes slept, or null if bed or wake time is missing. Handles crossing midnight. */
 export function sleepMinutes(r: DayRecord | undefined): number | null {
@@ -9,33 +9,11 @@ export function sleepMinutes(r: DayRecord | undefined): number | null {
   return (((toMinutes(r.wake) - toMinutes(r.bed)) % 1440) + 1440) % 1440;
 }
 
-export function usualTime(s: Settings, key: DoseKey): string {
-  return key === "am" ? s.amTime : key === "pm" ? s.pmTime : s.noonTime;
-}
-
 /** "Late" when taken more than lateMin after the usual time; early counts as on time. */
-export function doseStatus(usual: string, taken: string, lateMin: number): DoseStatus {
-  let diff = toMinutes(taken) - toMinutes(usual);
-  if (diff < -720) diff += 1440; // e.g. usual 23:30, taken 00:20 next day
-  return diff > lateMin ? "Late" : "Taken";
-}
+export const doseStatus = (usual: string, taken: string, lateMin: number): DoseStatus => statusFor(usual, taken, lateMin);
 
-export function activeMealPills(s: Settings): [MealPillKey, string][] {
-  return MEAL_PILLS.filter(([k]) => s.mealPills[k]);
-}
-
-/** One Excel status for all meal pills of the day. "" means nothing tapped yet. */
-export function mealPillsStatus(r: DayRecord, s: Settings): MealPillsStatus {
-  const list = activeMealPills(s);
-  if (!list.length) return "None due";
-  const mp = r.mp ?? {};
-  const any = list.some(([k]) => mp[k] !== undefined);
-  if (!any) return "";
-  const taken = list.filter(([k]) => mp[k] === true).length;
-  if (taken === list.length) return "All taken";
-  if (taken === 0) return "All missed";
-  return "Some missed";
-}
+/** Excel's single status for meal-tied pills (column AD). */
+export const mealPillsStatus = (r: DayRecord, s: Settings): MealPillsStatus => mealDosesStatus(r, scheduleOf(s));
 
 /**
  * Which day row a bedtime belongs to. A night belongs to the day you wake up:
@@ -58,17 +36,8 @@ export function moodWord(m: number | undefined): string {
 
 export const signed = (n: number) => (n > 0 ? "+" : "") + n;
 
-/**
- * "Took my dose" shortcut: the dose not logged yet today whose usual time is closest to now.
- * Noon only counts on days it's switched on. Null when every dose is already logged.
- */
-export function pickDose(r: DayRecord | undefined, s: Settings, now: string): DoseKey | null {
-  const keys: DoseKey[] = ["am", "pm", ...(r?.noonOn ? (["noon"] as DoseKey[]) : [])];
-  const open = keys.filter((k) => !r?.[k] && !r?.[`${k}Status` as "amStatus"]);
-  if (!open.length) return null;
-  const dist = (k: DoseKey) => { const d = Math.abs(toMinutes(now) - toMinutes(usualTime(s, k))); return Math.min(d, 1440 - d); };
-  return open.sort((a, b) => dist(a) - dist(b))[0];
-}
+/** "Took my dose" shortcut: id of the due, not-yet-logged dose closest to now, or null. */
+export const pickDose = (r: DayRecord | undefined, s: Settings, now: string): string | null => pickDoseSlot(r, scheduleOf(s), now)?.id ?? null;
 
 /** Days with nothing logged in the last `window` days before today, from your first logged day on. Oldest first. */
 export function gapDays(days: Record<string, DayRecord>, todayStr: string, window: number): string[] {

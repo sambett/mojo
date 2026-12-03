@@ -1,5 +1,8 @@
 import { DEFAULT_SIGNS } from "./signals";
 import type { Sign } from "./signals";
+import type { OptionalTracker, Profile } from "./profile";
+import type { AnxCheck, DurationUnit, Panic } from "./anxiety";
+import type { DoseLog, Schedule } from "./schedule";
 /** Status values are stored in English on purpose: they match the Excel dropdowns exactly. */
 export type DoseStatus = "Taken" | "Late" | "Missed" | "None due";
 export type DoseKey = "am" | "pm" | "noon";
@@ -31,7 +34,12 @@ export interface DayRecord {
   mood?: number;
   checks?: MoodCheck[];
   energy?: number; // −3..+3
-  anx?: number; // anxiety 0..10
+  anx?: number; // anxiety 0..10 (the highest check-in of the day, or a single daily rating)
+  anxChecks?: AnxCheck[]; // "anxiety now" check-ins
+  panics?: Panic[]; // panic attack log
+  avoided?: boolean; // avoided something because of anxiety
+  worryMin?: number; // time spent worrying, minutes
+  worryUnit?: DurationUnit;
   signs?: Record<string, boolean>; // early signs: true = yes today, false = no
   stress?: number; // 0 none, 1 some, 2 a lot (negative stress or conflict)
   win?: boolean; // exciting win or big new project
@@ -49,6 +57,9 @@ export interface DayRecord {
   noon?: string;
   noonStatus?: DoseStatus;
   mp?: Partial<Record<MealPillKey, boolean>>;
+  doses?: Record<string, DoseLog>; // doses you added yourself (built-in ones use the fields above)
+  dueOn?: Record<string, boolean>; // "some days" doses switched on for this day
+  meals?: Record<string, string>; // meals you added yourself, "HH:MM"
   glasses?: number;
   pees?: number;
   nightPees?: number;
@@ -87,6 +98,9 @@ export interface Settings {
   autoColor: AutoColor; // Mo (and the whole app) changes colour by itself
   haptics: boolean; // short vibration on taps
   signs: Sign[]; // "my early signs" list
+  profiles: Profile[]; // what you keep an eye on: bipolar, anxiety, or both
+  trackers: Partial<Record<OptionalTracker, boolean>>; // your own on/off choices, over the profile defaults
+  schedule?: Schedule; // meals and doses; absent in older data (worked out from amTime, pmTime, noonTime, mealPills)
 }
 
 export type AutoColor = "off" | "daily" | "weekly";
@@ -173,6 +187,8 @@ export const DEFAULT_SETTINGS: Settings = {
   autoColor: "off",
   haptics: true,
   signs: DEFAULT_SIGNS,
+  profiles: ["bipolar"],
+  trackers: {},
 };
 
 export const MEAL_PILLS: [MealPillKey, string][] = [

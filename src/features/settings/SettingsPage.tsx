@@ -6,14 +6,15 @@ import { useBackup } from "../backup/useBackup";
 import { LANGS } from "../../i18n";
 import { LockSettings } from "../lock/LockSettings";
 import { SignsSettings } from "./SignsSettings";
+import { ProfileSettings } from "./ProfileSettings";
+import { ScheduleSettings } from "./ScheduleSettings";
+import { isOn } from "../../domain/profile";
 import type { BackupWhere } from "../backup/useBackup";
 import { KEEP_DAYS, listSnapshots, readSnapshot } from "../../platform/snapshots";
 import type { SnapshotInfo } from "../../platform/snapshots";
-import type { Settings, ThemeChoice } from "../../domain/types";
-import { MEAL_PILLS } from "../../domain/types";
+import type { ThemeChoice } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { Chip, PageHeader, SelectButton } from "../../ui/controls";
-import { Icon } from "../../ui/Icons";
 import { Avatar, AVATAR_COLORS, AVATAR_STYLES } from "../../ui/Avatar";
 import type { AvatarColor } from "../../domain/types";
 import { periodOf } from "../../domain/greeting";
@@ -87,59 +88,28 @@ function YouSettings({ showWelcomeToggle = true }: { showWelcomeToggle?: boolean
   );
 }
 
-type TimeKey = "amTime" | "pmTime" | "noonTime";
-
-/** Dose times, meal pills and glass size. Shown on first launch (setup) and inside Settings. */
+/** Profile, schedule and glass size. Shown on first launch (setup) and inside Settings. */
 function CoreSettings() {
   const { data, updateSettings, openSheet } = useMojo();
   const s = data.settings;
-  const time = (k: TimeKey, title: string) => openSheet({ type: "time", title, value: s[k], onSave: (t) => updateSettings({ [k]: t } as Partial<Settings>) });
-  const timeField = (k: TimeKey, label: string, title: string) => (
-    <div className="col" style={{ gap: 6 }}>
-      <span className="lab">{t(label)}</span>
-      <SelectButton label={`${label} dose time, now ${s[k]}`} placeholder="" value={<span className="num" style={{ fontWeight: 600, fontSize: 17 }}>{s[k]}</span>} icon={<Icon.clock />} onClick={() => time(k, title)} />
-    </div>
-  );
   return (
     <>
-      <section className="card pad col" style={{ gap: 14 }}>
-        <div className="col"><h2>{t("Usual dose times")}</h2><span className="s13 muted">{t("Used to mark a dose on time or late")}</span></div>
-        <div className="grid2">
-          {timeField("amTime", "Morning", "Usual morning dose")}
-          {timeField("pmTime", "Evening / night", "Usual evening / night dose")}
-        </div>
-        {timeField("noonTime", "Noon (on days you have it)", "Usual noon dose")}
-        <div className="col" style={{ gap: 6 }}>
-          <span className="lab">{t("Counts as late after")}</span>
-          <SelectButton label="Counts as late after" placeholder="" value={t("{n} minutes", { n: s.lateMin })} onClick={() => openSheet({
-            type: "list", title: t("Counts as late after"), value: s.lateMin,
-            options: [30, 45, 60, 90, 120].map((v) => ({ value: v, label: v === 120 ? t("2 hours") : t("{n} minutes", { n: v }) })),
-            onPick: (v) => updateSettings({ lateMin: Number(v) }),
-          })} />
-        </div>
-        <div className="col" style={{ gap: 8 }}>
-          <span className="lab">{t("Pills before or after meals")}</span>
-          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-            {MEAL_PILLS.map(([k, label]) => (
-              <Chip key={k} check pressed={s.mealPills[k]} onClick={() => updateSettings({ mealPills: { ...s.mealPills, [k]: !s.mealPills[k] } })}>{t(label)}</Chip>
-            ))}
+      <ProfileSettings />
+      <ScheduleSettings />
+      {isOn(s, "fluids") && (
+        <section className="card pad col" style={{ gap: 12 }}>
+          <h2>{t("Water")}</h2>
+          <div className="col" style={{ gap: 6 }}>
+            <span className="lab">{t("One tap adds")}</span>
+            <SelectButton label="One tap adds" placeholder="" value={`${s.glassMl} ml`} onClick={() => openSheet({
+              type: "list", title: t("One tap adds"), value: s.glassMl,
+              options: [[200, "200 ml (small cup)"], [250, "250 ml (a glass or coffee cup)"], [330, "330 ml (can)"], [500, "500 ml (bottle)"]].map(([v, l]) => ({ value: v, label: String(l) })),
+              onPick: (v) => updateSettings({ glassMl: Number(v) }),
+            })} />
+            <span className="small muted">{t("A coffee-cup size glass is about 250 ml.")}</span>
           </div>
-          <span className="small muted">{t("Pick the ones you take. Each shows as a tap button next to your meals.")}</span>
-        </div>
-        <p className="small muted">{t("For reminders, set alarms in your phone's clock app.")}</p>
-      </section>
-      <section className="card pad col" style={{ gap: 12 }}>
-        <h2>{t("Water")}</h2>
-        <div className="col" style={{ gap: 6 }}>
-          <span className="lab">{t("One tap adds")}</span>
-          <SelectButton label="One tap adds" placeholder="" value={`${s.glassMl} ml`} onClick={() => openSheet({
-            type: "list", title: t("One tap adds"), value: s.glassMl,
-            options: [[200, "200 ml (small cup)"], [250, "250 ml (a glass or coffee cup)"], [330, "330 ml (can)"], [500, "500 ml (bottle)"]].map(([v, l]) => ({ value: v, label: String(l) })),
-            onPick: (v) => updateSettings({ glassMl: Number(v) }),
-          })} />
-          <span className="small muted">{t("A coffee-cup size glass is about 250 ml.")}</span>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
@@ -269,7 +239,7 @@ export function SettingsPage() {
         <p className="small muted">{t("Each backup is one complete CSV file with every day so far, one row per day, in the same Excel columns as before. Prescriptions, weights, side effects and questionnaires are extra rows at the bottom. Keep the newest one. It opens in Excel.")}</p>
         <input ref={fileRef} id="restoreFile" type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </section>
-      <SignsSettings />
+      {isOn(s, "mood") && <SignsSettings />}
       <LockSettings />
       <Snapshots />
       <p className="small muted">{t("Mojo keeps everything on this phone. Nothing is sent anywhere unless you share it. Every feature is free.")}</p>

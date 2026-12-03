@@ -7,6 +7,7 @@
  * Check ASRM wording against the copy your psychiatrist uses.
  */
 import { addDays, diffDays } from "./dates";
+import { scalesFor } from "./profile";
 import type { ScaleId, ScaleResult, Settings } from "./types";
 
 export interface Question { text: string; options: string[] }
@@ -103,9 +104,9 @@ export function latest(results: ScaleResult[], id: ScaleId): ScaleResult | null 
  * Which questionnaires are due today: never done, done `everyDays` or more ago,
  * or an appointment is within 3 days and the last one is older than 5 days.
  */
-export function dueScales(results: ScaleResult[], s: Pick<Settings, "nextAppt">, today: string): { ids: ScaleId[]; forAppt: boolean } {
+export function dueScales(results: ScaleResult[], s: Pick<Settings, "nextAppt"> & Partial<Pick<Settings, "profiles" | "trackers">>, today: string): { ids: ScaleId[]; forAppt: boolean } {
   const apptSoon = !!s.nextAppt && s.nextAppt >= today && diffDays(today, s.nextAppt) <= 3;
-  const ids = SCALE_IDS.filter((id) => {
+  const ids = scalesFor(s).filter((id) => {
     const l = latest(results, id);
     if (!l) return true;
     const age = diffDays(l.date, today);

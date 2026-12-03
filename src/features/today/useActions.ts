@@ -1,7 +1,8 @@
 /** Everything you can tap on the Today screen, in one place. */
 import { nowHM, today } from "../../domain/dates";
-import { doseStatus, nightRowFor, usualTime } from "../../domain/rules";
-import type { DayRecord, DoseKey, DoseStatus } from "../../domain/types";
+import { nightRowFor } from "../../domain/rules";
+import { doseLog, mealTime, scheduleOf, setDoseLog, setMealTime, statusFor, usualOf } from "../../domain/schedule";
+import type { DayRecord, DoseStatus } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { t } from "../../i18n";
 
@@ -12,9 +13,7 @@ const LIMITS: Record<CounterField, [number, number, string, string]> = {
   coffee: [0, 6, "Coffee +1", "Coffee −1"],
   wakeups: [0, 9, "Night wake-up +1", "Night wake-up −1"],
 };
-const DOSE_NAME: Record<DoseKey, string> = { am: "Morning", pm: "Evening", noon: "Noon" };
 export const napLabel = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) : ""}` : `${m} min`);
-const statusKey = (k: DoseKey) => `${k}Status` as "amStatus" | "pmStatus" | "noonStatus";
 
 export function useActions() {
   const m = useMojo();
@@ -38,26 +37,36 @@ export function useActions() {
     }, `${t(delta > 0 ? up : down)} · ${whenLabel(d)}${night && delta > 0 && field === "pees" ? " · " + t("night") : ""}`);
   }
 
-  function setDose(d: string, key: DoseKey, tm: string | null, status?: DoseStatus) {
-    const st = status ?? doseStatus(usualTime(s, key), tm!, s.lateMin);
-    mutateDay(d, (r) => {
-      if (tm) r[key] = tm; else delete r[key];
-      r[statusKey(key)] = st;
-    }, `${t(`${DOSE_NAME[key]} dose`)} ${t(st).toLowerCase()}${tm ? " · " + tm : ""}`);
+  const sc = scheduleOf(s);
+  const slotOf = (id: string) => sc.doses.find((d) => d.id === id);
+  const doseName = (id: string) => t(slotOf(id)?.name ?? "Dose");
+  const mealName = (id: string) => t(sc.meals.find((x) => x.id === id)?.name ?? "Meal");
+
+  /** Logs a dose by id. Without a status it is "Taken" or "Late" against the dose's usual time. */
+  function setDose(d: string, id: string, tm: string | null, status?: DoseStatus) {
+    const slot = slotOf(id);
+    const st = status ?? statusFor(slot ? usualOf(slot, sc) : undefined, tm!, s.lateMin);
+    mutateDay(d, (r) => setDoseLog(r, id, { t: tm ?? undefined, st }), `${doseName(id)} ${t(st).toLowerCase()}${tm ? " · " + tm : ""}`);
   }
 
-  function editTime(field: "bed" | "wake" | "meal1" | "meal2" | DoseKey, title: string) {
-    const r = data.days[date] ?? {};
-    const isDose = field === "am" || field === "pm" || field === "noon";
-    const current = r[field];
+  function editDoseTime(id: string) {
+    const cur = doseLog(data.days[date], id).t;
+    const slot = slotOf(id);
+    openSheet({
+      type: "time", title: "Dose taken at",
+      value: cur ?? (slot ? usualOf(slot, sc) : undefined) ?? nowHM(),
+      onSave: (tm) => setDose(date, id, tm),
+      onClear: cur ? () => mutateDay(date, (x) => setDoseLog(x, id, null)) : undefined,
+    });
+  }
+
+  function editTime(field: "bed" | "wake", title: string) {
+    const current = data.days[date]?.[field];
     openSheet({
       type: "time", title,
-      value: current ?? (isDose ? usualTime(s, field as DoseKey) : nowHM()),
-      onSave: (t) => (isDose ? setDose(date, field as DoseKey, t) : mutateDay(date, (x) => { x[field] = t; })),
-      onClear: current ? () => mutateDay(date, (x) => {
-        delete x[field];
-        if (isDose) delete x[statusKey(field as DoseKey)];
-      }) : undefined,
+      value: current ?? nowHM(),
+      onSave: (tm) => mutateDay(date, (x) => { x[field] = tm; }),
+      onClear: current ? () => mutateDay(date, (x) => { delete x[field]; }) : undefined,
     });
   }
 
@@ -77,12 +86,12 @@ export function useActions() {
     mutateDay(row, (r) => { r.wake = tm; }, t("Good morning · woke up {time}", { time: tm }));
   }
 
-  function takeDose(key: DoseKey) {
-    if (date < today()) return editTime(key, "Dose taken at");
-    setDose(date, key, nowHM());
+  function takeDose(id: string) {
+    if (date < today()) return editDoseTime(id);
+    setDose(date, id, nowHM());
   }
 
-  function doseMenu(key: DoseKey) {
+  function doseMenu(id: string) {
     openSheet({
       type: "list", title: "This dose", value: undefined,
       options: [
@@ -92,28 +101,38 @@ export function useActions() {
         { value: "clear", label: "Clear this dose" },
       ],
       onPick: (v) => {
-        if (v === "time") return editTime(key, "Dose taken at");
-        if (v === "clear") return mutateDay(date, (r) => { delete r[key]; delete r[statusKey(key)]; });
-        setDose(date, key, null, v as DoseStatus);
+        if (v === "time") return editDoseTime(id);
+        if (v === "clear") return mutateDay(date, (r) => setDoseLog(r, id, null));
+        setDose(date, id, null, v as DoseStatus);
       },
     });
   }
 
-  function skipDose(key: DoseKey) {
+  function skipDose(id: string) {
     openSheet({
       type: "list", title: "Skip this dose", value: undefined,
       options: [
         { value: "Missed", label: "Missed", hint: "I forgot or could not take it" },
         { value: "None due", label: "None due", hint: "No dose was planned" },
       ],
-      onPick: (v) => setDose(date, key, null, v as DoseStatus),
+      onPick: (v) => setDose(date, id, null, v as DoseStatus),
     });
   }
 
-  function mealNow(k: "meal1" | "meal2") {
-    if (date < today()) return editTime(k, k === "meal1" ? "First meal at" : "Second meal at");
+  function editMealTime(id: string) {
+    const cur = mealTime(data.days[date], id);
+    openSheet({
+      type: "time", title: t("{meal} at", { meal: mealName(id) }),
+      value: cur ?? sc.meals.find((x) => x.id === id)?.time ?? nowHM(),
+      onSave: (tm) => mutateDay(date, (x) => setMealTime(x, id, tm)),
+      onClear: cur ? () => mutateDay(date, (x) => setMealTime(x, id, null)) : undefined,
+    });
+  }
+
+  function mealNow(id: string) {
+    if (date < today()) return editMealTime(id);
     const tm = nowHM();
-    mutateDay(date, (r) => { r[k] = tm; }, `${t(k === "meal1" ? "First meal" : "Second meal")} · ${tm}`);
+    mutateDay(date, (r) => setMealTime(r, id, tm), `${mealName(id)} · ${tm}`);
   }
 
   /** Nap: pick how long it was; each nap is kept so "−" removes the last one. */
@@ -132,5 +151,5 @@ export function useActions() {
 
   const set = (fn: (r: DayRecord) => void) => mutateDay(date, fn);
 
-  return { bump, setDose, editTime, bedNow, wakeNow, takeDose, doseMenu, skipDose, mealNow, addNap, removeNap, set };
+  return { bump, setDose, editTime, editDoseTime, bedNow, wakeNow, takeDose, doseMenu, skipDose, mealNow, editMealTime, addNap, removeNap, set };
 }

@@ -238,3 +238,11 @@ button:active:not(:disabled){transform:scale(.96)}
 /* Anxiety slider */
 .range{width:100%;height:32px;accent-color:var(--accent)}
 .range.unset{opacity:.45}
+
+/* Anxiety 0..10: two rows (0–5, 6–10) so every target stays 48 px */
+.anx11{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.anx11 .q{min-height:48px;font-size:15px}
+.anx11 .q[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.panic{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--field)}
+.sev{display:inline-flex;min-width:34px;height:34px;border-radius:999px;align-items:center;justify-content:center;font-weight:700;background:var(--tint);color:var(--tint-ink)}
+.sev.hi{background:var(--warn);color:#fff}

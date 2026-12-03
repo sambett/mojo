@@ -1,13 +1,9 @@
-import { fmtDate, hm } from "../../domain/dates";
-import { EXCEL_COLUMNS, decimalSep, formatNumber, rowCells, toTSV, waterLitres } from "../../domain/excel";
+import { fmtDate } from "../../domain/dates";
+import { EXCEL_COLUMNS, decimalSep, rowCells, toTSV } from "../../domain/excel";
 import { csvCell } from "../../domain/backup";
-import { mealPillsStatus, moodWord, signed, sleepMinutes } from "../../domain/rules";
-import { dayDownUp, moodSummary } from "../../domain/mood";
-import { DAYLIGHT_LEVELS, showDuration, signsList, STRESS_LEVELS, WALK_LEVELS } from "../../domain/signals";
-import { energyWord } from "../today/SignalInputs";
 import { copyText, downloadText, isAbort, shareFile, shareText } from "../../platform/files";
 import { useMojo } from "../../state/store";
-import { napLabel } from "../today/useActions";
+import { DASH, sendItems } from "./sendItems";
 import { PageHeader } from "../../ui/controls";
 import { Icon } from "../../ui/Icons";
 import { t } from "../../i18n";
@@ -17,31 +13,9 @@ export function SendPage() {
   const s = data.settings;
   const r = data.days[date] ?? {};
   const sep = decimalSep(s);
-  const sm = sleepMinutes(r);
   const unsent = Object.keys(data.days).filter((d) => !data.days[d].sent).sort();
-  const dash = "–";
-  const items: [string, string][] = [
-    ["Mood", r.mood == null ? dash : `${t("{m} in Excel", { m: signed(r.mood) })} · ${r.checks?.length ? moodSummary(dayDownUp(r)) : t(moodWord(r.mood))}`],
-    ["Bedtime", r.bed ?? dash], ["Woke up", r.wake ?? dash], ["Sleep", sm == null ? dash : hm(sm) + " min"],
-    ["Night wake-ups", r.wakeups == null ? dash : String(r.wakeups)], ["Sleep quality", r.quality ? t("{n} of 5", { n: r.quality }) : dash],
-    ["Morning meds", r.amStatus ? t(r.amStatus) + (r.am ? " · " + r.am : "") : dash],
-    ["Evening meds", r.pmStatus ? t(r.pmStatus) + (r.pm ? " · " + r.pm : "") : dash],
-    ["Noon meds", r.noonOn ? (r.noonStatus ? t(r.noonStatus) + (r.noon ? " · " + r.noon : "") : dash) : t("None due")],
-    ["Meal pills", (mealPillsStatus(r, s) ? t(mealPillsStatus(r, s)) : dash)],
-    ["Screen time", r.screen ? `${r.screen} h` : dash], ["First meal", r.meal1 ?? dash], ["Second meal", r.meal2 ?? dash],
-    ["Walk", r.walkLvl != null ? t(WALK_LEVELS[r.walkLvl]) : r.walk ? t(r.walk === "Y" ? "Yes" : "No") : dash],
-    ["Energy", r.energy == null ? dash : `${r.energy > 0 ? "+" : ""}${r.energy} · ${t(energyWord(r.energy))}`],
-    ["Anxiety", r.anx == null ? dash : `${r.anx} / 10`],
-    ["Early signs", !r.signs ? dash : (signsList(s.signs).filter((x) => r.signs?.[x.id]).map((x) => t(x.label)).join(", ") || t("None today"))],
-    ["Stress or conflict", r.stress == null ? dash : t(STRESS_LEVELS[r.stress])],
-    ["Daylight outdoors", r.dayMin != null ? (r.dayMin === 0 ? t("None") : `${showDuration(r.dayMin, r.dayUnit)} ${t(r.dayUnit === "h" ? "h" : "min")}`) + (r.dayAM ? ` · ${t("some before noon")}` : "")
-      : r.dayLvl != null ? t(DAYLIGHT_LEVELS[r.dayLvl]) : dash],
-    ["Water", r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : dash],
-    ["Times peed", r.pees == null ? dash : String(r.pees)], ["Of which at night", r.pees == null ? dash : String(r.nightPees ?? 0)],
-    ["Coffee", r.coffee == null ? dash : t("{n} cups", { n: r.coffee })],
-    ["Naps", r.naps?.length ? `${r.naps.length} · ${napLabel(r.naps.reduce((x, y) => x + y, 0))}` : dash], ["Unusual day", r.unusual ? t(r.unusual) : dash],
-  ];
-  const missing = items.filter(([, v]) => v === dash).map(([k]) => t(k).toLowerCase());
+  const items = sendItems(r, s, sep);
+  const missing = items.filter(([, v]) => v === DASH).map(([k]) => t(k).toLowerCase());
 
   const done = (dates: string[], how: "shared" | "copied") => {
     markSent(dates);

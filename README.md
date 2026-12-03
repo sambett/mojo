@@ -103,19 +103,55 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 - **Automatic copies:** Mojo saves a copy of everything on the phone each day and keeps 14 days (Settings › Automatic copies, tap one to go back). This undoes a wrong edit; it does not replace the Drive backup if the phone is lost.
 - **Restore from CSV:** brings every day back into Mojo; Charts fill in again. Days in the file replace the same days in the app.
 
+## Profiles: bipolar, anxiety or both
+
+Settings › **What Mojo is for** picks one or both. Everything on screen follows it:
+
+| | Bipolar | Anxiety | Both |
+|---|---|---|---|
+| Today check-in card | Mood (down / up) | Anxiety now, 0–10 + "Log a panic attack" | both cards |
+| Menu page | Mood (energy, early signs, stress, win) | Anxiety (panic attacks, avoided, worry time, stress) | both pages |
+| Quick bar | Water +, Pee +, Coffee +, Note | Coffee +, Panic, Note | all |
+| Weekly questionnaires | ASRM, PHQ-9, GAD-7 | GAD-7, PHQ-9 | all three |
+| Charts | mood, sleep, water/pee, doses, coffee, screen | anxiety (daily highest + panic dots), sleep, doses, coffee, screen | all |
+
+A panic attack records its start time, peak (1–10, the only required field), how long it lasted, symptoms, where you were and whether you left. Severity words: 0 none, 1–3 mild, 4–6 moderate, 7–9 severe, 10 extreme.
+
+**What to track** switches optional trackers on or off by hand (water and peeing, coffee, naps, walk, daylight, screen time, meals, weight). The rule lives in one place, `domain/profile.ts` (`isOn(settings, id)`); screens never check the profile directly.
+
+Hiding something never deletes it. Older entries stay on the phone and in every backup, and come back if you switch the tracker on again.
+
+## Meals and medicines
+
+Settings › **Meals and medicines**: up to 5 meals and 10 doses. Each dose has a usual time, or is tied to a meal (before / after), and is taken every day or only on some days (Today then asks "… today?"). Today places each dose in Morning (before 11:00), Through the day (or next to its meal), or Evening (from 17:00).
+
+The built-in slots keep filling their Excel columns: Morning dose → G, Evening / night dose → H, Noon dose → U/V/AB, First and second meal → Q/R, and every meal-tied dose together → AD (All taken / Some missed / All missed). Doses and meals you add are kept in the backup's Mojo data column.
+
+## Data and backup
+
+The backup is still one CSV with the same 32 Excel columns (A..AF) plus the "Mojo data (used by Restore)" column. New things (anxiety check-ins, panic attacks, avoided, worry time, your own doses and meals, the profile and schedule) go only in that last column, so the Excel row and older backups are unchanged. For an anxiety-only profile the mood-related Excel columns simply stay empty.
+
 ## Project structure
 
 ```
 src/
-  domain/        pure rules, no UI: types, Excel row mapping (A..AF), CSV backup, dose and night rules, medication timeline, chart stats
+  domain/        pure rules, no UI: profile + trackers, schedule (meals and doses), anxiety and panic, mood check-ins,
+                 Excel row mapping (A..AF), CSV backup, durations, medication timeline, chart stats
   storage/       Repository interface + phone storage implementation (swap for a database later)
   state/         app state (React context): data, selected day, sheets, toast/undo
   platform/      share / download / copy through the phone's own menus
-  ui/            reusable pieces: controls, bottom sheets (time picker, calendar, lists), drawer, quick bar
-  features/      one folder per screen: today, scales, send, history, charts, medications, weight, settings
+  ui/            reusable pieces: controls, DurationInput, bottom sheets (time picker, calendar, lists), drawer, quick bar
+  features/      one folder per screen:
+                   today/     TodayPage composes MorningBody, DayBody, EveningBody, MoodCard, DoseSlotRow, MealsBlock…
+                   mood/      Mood page (energy, early signs)
+                   anxiety/   AnxietyCard, Anxiety page, PanicForm
+                   shared/    DayPicker, CheckInList, YesNo, StressField, AnxietyLevel
+                   charts/    ChartsPage + one file per card in charts/cards/
+                   settings/  ProfileSettings, ScheduleSettings, SignsSettings, …
+                   scales, send, history, medications, weight, lock, backup
   theme/         colours (light + evening dark mode)
 public/          manifest, service worker (offline), icons
-tests/           Vitest: Excel row order, CSV round trip, night and dose rules, medication timeline
+tests/           Vitest: Excel row order, CSV round trip, profiles, schedule, anxiety, dose and night rules, medication timeline
 .github/workflows/deploy.yml   test, build and publish to GitHub Pages on every push to main
 ```
 

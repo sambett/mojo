@@ -7,7 +7,7 @@ import { nowHM, today } from "../../domain/dates";
 import { checkToEdit, dayDownUp, isMixed, MOOD_LEVELS, syncMood } from "../../domain/mood";
 import type { DayRecord, MoodCheck } from "../../domain/types";
 import { useMojo } from "../../state/store";
-import { EnergyAnxiety } from "./SignalInputs";
+import { CheckInList } from "../shared/CheckInList";
 import { t } from "../../i18n";
 
 type Side = "down" | "up";
@@ -76,22 +76,9 @@ export function MoodCard({ r }: { r: DayRecord }) {
       {row("up")}
       <div className="between small muted"><span>{t("0 none")}</span><span>{t("2 mild")}</span><span>{t("3 moderate")}</span><span>{t("5 severe")}</span></div>
       {isMixed(du) && <span className="s13" style={{ color: "var(--warn)", fontWeight: 600 }}>{t("Down and up together today: a mixed day. Worth mentioning to your psychiatrist.")}</span>}
-      {checks.length > 0 && (
-        <div className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
-          <span className="small muted">{t(isToday ? "Check-ins today · tap the time to change it, × to remove" : "Check-ins this day · tap the time to change it, × to remove")}</span>
-          <div className="checks">
-            {checks.map((c, i) => (
-              <span key={i} className="row" style={{ gap: 2 }}>
-                <button className="chip" aria-pressed={i === editIdx} onClick={() => editTime(i)}>{c.t} · ↓{c.down} ↑{c.up}</button>
-                <button className="link" aria-label={`Remove the ${c.t} check-in`} onClick={() => removeCheck(i)}>×</button>
-              </span>
-            ))}
-          </div>
-          {isToday && current && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setForceNew(true)}>{t("+ New check-in now")}</button>}
-          {forceNew && <span className="small muted">{t("Your next tap starts a new check-in.")}</span>}
-        </div>
-      )}
-      <EnergyAnxiety r={r} />
+      <CheckInList items={checks.map((c) => ({ t: c.t, text: `↓${c.down} ↑${c.up}` }))} editIdx={editIdx} isToday={isToday}
+        canStartNew={!!current} forceNew={forceNew} onEditTime={editTime} onRemove={removeCheck} onNew={() => setForceNew(true)} />
+      <a className="link" href="#mood" style={{ alignSelf: "flex-start" }}>{t("More about your mood →")}</a>
     </section>
   );
 }

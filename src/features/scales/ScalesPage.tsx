@@ -1,7 +1,8 @@
 /** Weekly questionnaires (ASRM, PHQ-9, GAD-7): fill in, see the trend, take the scores to the appointment. */
 import { useState } from "react";
 import { diffDays, fmtDate, parseDate, today } from "../../domain/dates";
-import { band, dueScales, latest, nextDue, SCALE_IDS, SCALES, total, urgentAnswer } from "../../domain/scales";
+import { scalesFor } from "../../domain/profile";
+import { band, dueScales, latest, nextDue, SCALES, total, urgentAnswer } from "../../domain/scales";
 import type { ScaleId, ScaleResult } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { PageHeader, SelectButton } from "../../ui/controls";
@@ -42,7 +43,7 @@ export function ScalesPage() {
         <span className="small muted">{t("Mojo asks for all three questionnaires in the 3 days before it, and reminds you to back up.")}</span>
         {appt && <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => updateSettings({ nextAppt: "" })}>{t("Clear date")}</button>}
       </section>
-      {SCALE_IDS.map((id) => {
+      {scalesFor(data.settings).map((id) => {
         const def = SCALES[id];
         const l = latest(data.scales, id);
         const list = data.scales.filter((r) => r.scale === id).sort((a, b) => (a.date < b.date ? -1 : 1));

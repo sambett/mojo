@@ -3,7 +3,7 @@
  * logged as check-ins through the day. A single −5..+5 number can't show a mixed state;
  * two ratings can. The Excel "Mood" column (−5..+5) is still filled in, from the day's check-ins.
  */
-import type { DayRecord, MoodCheck } from "./types";
+import type { DayRecord } from "./types";
 import { t } from "../i18n";
 
 export const MOOD_LEVELS = ["None", "Slight", "Mild", "Moderate", "Strong", "Severe"] as const;
@@ -47,17 +47,8 @@ export function syncMood(r: DayRecord): void {
   }
 }
 
-/**
- * Which check-in a tap edits: the latest one if it is less than `windowMin` minutes old,
- * otherwise a new one is started. That keeps the usual daily log to a single tap.
- */
-export function checkToEdit(checks: MoodCheck[] | undefined, now: string, windowMin = 120): number {
-  if (!checks?.length) return -1;
-  const toM = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-  const last = checks.length - 1;
-  const age = toM(now) - toM(checks[last].t);
-  return age >= 0 && age < windowMin ? last : -1;
-}
+/** Kept here so older imports work; the rule lives in checkins.ts and is shared with anxiety. */
+export { checkToEdit } from "./checkins";
 
 export function moodSummary(du: DownUp | null): string {
   if (!du) return t("not set");

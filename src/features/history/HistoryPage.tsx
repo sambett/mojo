@@ -1,9 +1,31 @@
 import { fmtDate, hm } from "../../domain/dates";
 import { sleepMinutes } from "../../domain/rules";
 import { dayDownUp, isMixed } from "../../domain/mood";
+import { isOn } from "../../domain/profile";
+import { scheduleOf, doseLog, isDue } from "../../domain/schedule";
+import type { DayRecord, Settings } from "../../domain/types";
 import { useMojo } from "../../state/store";
 import { PageHeader } from "../../ui/controls";
 import { t } from "../../i18n";
+
+/** The pill on the right: mood when tracked, otherwise the day's highest anxiety. */
+function pillText(r: DayRecord, s: Settings): string {
+  if (isOn(s, "mood")) { const du = dayDownUp(r); return du == null ? "–" : `↓${du.down} ↑${du.up}${isMixed(du) ? " " + t("mixed") : ""}`; }
+  return r.anx == null ? "–" : `${t("Anxiety")} ${r.anx}`;
+}
+
+function dayBits(r: DayRecord, s: Settings): string[] {
+  const sm = sleepMinutes(r);
+  const missed = scheduleOf(s).doses.some((d) => isDue(r, d) && doseLog(r, d.id).st === "Missed");
+  return [
+    sm != null && t("{h} sleep", { h: hm(sm) }),
+    isOn(s, "fluids") && r.pees != null && t("peed {n}", { n: r.pees }),
+    isOn(s, "naps") && !!r.naps?.length && t(r.naps.length > 1 ? "{n} naps" : "{n} nap", { n: r.naps.length }),
+    isOn(s, "mood") && (r.checks?.length ?? 0) > 1 && t("{n} mood check-ins", { n: r.checks!.length }),
+    isOn(s, "anxiety") && !!r.panics?.length && t(r.panics.length === 1 ? "{n} panic attack logged" : "{n} panic attacks logged", { n: r.panics.length }),
+    missed && t("missed dose"),
+  ].filter((x): x is string => !!x);
+}
 
 export function HistoryPage() {
   const { data, setDate } = useMojo();
@@ -18,9 +40,7 @@ export function HistoryPage() {
         <div className="list">
           {dates.map((d) => {
             const r = data.days[d];
-            const sm = sleepMinutes(r);
-            const du = dayDownUp(r);
-            const bits = [sm != null && t("{h} sleep", { h: hm(sm!) }), r.pees != null && t("peed {n}", { n: r.pees }), !!r.naps?.length && t(r.naps.length > 1 ? "{n} naps" : "{n} nap", { n: r.naps.length }), (r.checks?.length ?? 0) > 1 && t("{n} mood check-ins", { n: r.checks!.length }), (r.amStatus === "Missed" || r.pmStatus === "Missed") && "missed dose"].filter(Boolean);
+            const bits = dayBits(r, data.settings);
             return (
               <button key={d} className="hist" onClick={() => open(d)}>
                 <span style={{ fontWeight: 600 }}>
@@ -28,8 +48,8 @@ export function HistoryPage() {
                   {r.sent ? <span className="tag ok">{t("sent")}</span> : <span className="tag">{t("not sent")}</span>}
                   {r.recalled && <span className="tag">{t("recalled")}</span>}
                 </span>
-                <span className="pill" style={{ gridRow: "1 / span 2", gridColumn: 2 }}>{du == null ? "–" : `↓${du.down} ↑${du.up}${isMixed(du) ? " mixed" : ""}`}</span>
-                <span className="small muted">{bits.join(" · ") || "Tap to edit"}</span>
+                <span className="pill" style={{ gridRow: "1 / span 2", gridColumn: 2 }}>{pillText(r, data.settings)}</span>
+                <span className="small muted">{bits.join(" · ") || t("Tap to edit")}</span>
               </button>
             );
           })}

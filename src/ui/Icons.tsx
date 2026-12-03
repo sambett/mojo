@@ -8,6 +8,8 @@ const Svg = ({ size = 20, w = 1.6, children, className }: { size?: number; w?: n
 );
 
 export const Icon = {
+  heart: () => <Svg><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></Svg>,
+  wave: () => <Svg><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" /></Svg>,
   clipboard: () => <Svg><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12l2 2 4-4" /></Svg>,
   menu: () => <Svg><path d="M4 7h16M4 12h16M4 17h10" /></Svg>,
   left: () => <Svg size={18} w={1.8}><path d="M15 6l-6 6 6 6" /></Svg>,

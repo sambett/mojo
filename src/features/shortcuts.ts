@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef } from "react";
 import { nowHM, today } from "../domain/dates";
-import { doseStatus, pickDose, usualTime } from "../domain/rules";
+import { isOn } from "../domain/profile";
+import { pickDoseSlot, scheduleOf, setDoseLog, statusFor, usualOf } from "../domain/schedule";
 import { useMojo } from "../state/store";
 import { t } from "../i18n";
 
@@ -19,8 +20,6 @@ export const START_ACTION: ShortcutAction | null = (() => {
   } catch { return null; }
 })();
 
-const DOSE_NAME = { am: "Morning", pm: "Evening", noon: "Noon" } as const;
-
 export function useShortcut(ready: boolean) {
   const { data, mutateDay, setDate, openSheet } = useMojo();
   const done = useRef(false);
@@ -33,13 +32,14 @@ export function useShortcut(ready: boolean) {
     if (START_ACTION === "water") {
       mutateDay(d, (r) => { r.glasses = Math.min(40, (r.glasses ?? 0) + 1); }, `${t("Water +1")} · ${nowHM()}`);
     } else if (START_ACTION === "dose") {
-      const k = pickDose(data.days[d], data.settings, nowHM());
-      if (!k) { openSheet({ type: "msg", title: t("All doses logged"), text: t("Every dose for today is already marked. Change one on Today if needed.") }); return; }
+      const sc = scheduleOf(data.settings);
+      const slot = pickDoseSlot(data.days[d], sc, nowHM());
+      if (!slot) { openSheet({ type: "msg", title: t("All doses logged"), text: t("Every dose for today is already marked. Change one on Today if needed.") }); return; }
       const now = nowHM();
-      const st = doseStatus(usualTime(data.settings, k), now, data.settings.lateMin);
-      mutateDay(d, (r) => { r[k] = now; r[`${k}Status` as "amStatus"] = st; }, `${t(`${DOSE_NAME[k]} dose`)} ${t(st).toLowerCase()} · ${now}`);
+      const st = statusFor(usualOf(slot, sc), now, data.settings.lateMin);
+      mutateDay(d, (r) => setDoseLog(r, slot.id, { t: now, st }), `${t(slot.name)} ${t(st).toLowerCase()} · ${now}`);
     } else {
-      window.setTimeout(() => document.getElementById("mood-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+      window.setTimeout(() => document.getElementById(isOn(data.settings, "mood") ? "mood-card" : "anxiety-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
     }
   }, [ready, data, mutateDay, setDate, openSheet]);
 }
