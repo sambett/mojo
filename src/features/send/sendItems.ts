@@ -1,8 +1,14 @@
 /** The "what's in this row" list on Send. Pure and tracker-aware: hidden trackers don't show and don't count as missing. */
 import { hm } from "../../domain/dates";
-import { worstPanic } from "../../domain/anxiety";
+import { BODY_SYMPTOMS, worstPanic } from "../../domain/anxiety";
+import { ACTIVATION, IRRIT_LEVELS, LC_LEVELS, LITHIUM_CHECKS } from "../../domain/bipolar";
 import { formatNumber, waterLitres } from "../../domain/excel";
 import { dayDownUp, moodSummary } from "../../domain/mood";
+
+/** "Racing thoughts 2, Took risks 1" for the items above 0; "all 0" when logged and none; dash when not logged. */
+const levels = (m: Record<string, number> | undefined, names: [string, string][]) =>
+  !m ? DASH_ : (Object.entries(m).filter(([, v]) => v > 0).map(([k, v]) => `${t(names.find(([id]) => id === k)?.[1] ?? k)} ${v}`).join(", ") || t("all 0"));
+const DASH_ = "–";
 import { isOn } from "../../domain/profile";
 import type { TrackerId } from "../../domain/profile";
 import { moodWord, signed, sleepMinutes } from "../../domain/rules";
@@ -26,8 +32,16 @@ export function sendItems(r: DayRecord, s: Settings, sep: "," | "."): [string, s
   const mealDoses = sc.doses.some((d) => d.meal) ? [["Meal pills (Excel)", t(mealDosesStatus(r, sc) || DASH)] as Item] : [];
   const meals = sc.meals.map((m): Item => [m.name, mealTime(r, m.id) ?? DASH, "meals"]);
   const items: Item[] = [
-    ["Mood", r.mood == null ? DASH : `${t("{m} in Excel", { m: signed(r.mood) })} · ${r.checks?.length ? moodSummary(dayDownUp(r)) : t(moodWord(r.mood))}`, "mood"],
-    ["Anxiety", r.anx == null ? DASH : `${r.anx} / 10`],
+    ["Mood", r.mood == null ? DASH : `${t("{m} in Excel", { m: signed(r.mood) })} · ${r.lcDown != null || r.lcUp != null
+      ? `${t("down")} ${t(LC_LEVELS[r.lcDown ?? 0].word).toLowerCase()}, ${t("up")} ${t(LC_LEVELS[r.lcUp ?? 0].word).toLowerCase()}`
+      : r.checks?.length ? moodSummary(dayDownUp(r)) : t(moodWord(r.mood))}`, "mood"],
+    ["Irritable", r.irrit == null ? DASH : t(IRRIT_LEVELS[r.irrit]), "mood"],
+    ["Sped up", levels(r.act, ACTIVATION), "mood"],
+    ["Unusual experiences", r.unusualExp == null ? DASH : t(r.unusualExp ? "Yes" : "No"), "mood"],
+    ["Anxiety", r.anx == null ? DASH : r.anxAvg != null ? t("average {a}, worst {p}", { a: r.anxAvg, p: r.anx }) : `${r.anx} / 10`],
+    ["As-needed doses", !r.prn?.length ? DASH : r.prn.map((p) => `${p.t} ${p.med}${p.dose ? " " + p.dose : ""}`).join(", "), "prn"],
+    ["Exposures", !r.exposures?.length ? DASH : String(r.exposures.length), "anxiety"],
+    ["Body symptoms", levels(r.body, BODY_SYMPTOMS), "anxiety"],
     ["Panic attacks", !r.panics?.length ? t("None") : `${r.panics.length} · ${t("worst {v}/10", { v: worstPanic(r) ?? 0 })}`, "anxiety"],
     ["Avoided something", r.avoided == null ? DASH : t(r.avoided ? "Yes" : "No"), "anxiety"],
     ["Worry time", r.worryMin == null ? DASH : `${showDuration(r.worryMin, r.worryUnit)} ${t(r.worryUnit === "h" ? "h" : "min")}`, "anxiety"],
@@ -43,6 +57,8 @@ export function sendItems(r: DayRecord, s: Settings, sep: "," | "."): [string, s
       : r.dayLvl != null ? t(DAYLIGHT_LEVELS[r.dayLvl]) : DASH, "daylight"],
     ["Water", r.glasses ? `${formatNumber(waterLitres(r.glasses, s.glassMl), sep)} L` : DASH, "fluids"],
     ["Times peed", r.pees == null ? DASH : String(r.pees), "fluids"], ["Of which at night", r.pees == null ? DASH : String(r.nightPees ?? 0), "fluids"],
+    ["Body checks", levels(r.fx, LITHIUM_CHECKS), "fluids"],
+    ["Period", r.period ? t("Yes") : DASH, "period"],
     ["Coffee", r.coffee == null ? DASH : t("{n} cups", { n: r.coffee }), "coffee"],
     ["Naps", r.naps?.length ? `${r.naps.length} · ${napLabel(r.naps.reduce((x, y) => x + y, 0))}` : DASH, "naps"],
     ["Unusual day", r.unusual ? t(r.unusual) : DASH],

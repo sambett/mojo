@@ -5,7 +5,7 @@
  */
 import { EXCEL_COLUMNS, rowCells } from "./excel";
 import { MIXED_TAG_RE } from "./mood";
-import type { DayRecord, Helped, MedNote, MojoData, Prescription, ScaleResult, Settings, WeightEntry } from "./types";
+import type { DayRecord, Helped, LabEntry, MedNote, MojoData, Prescription, ScaleResult, Settings, WeightEntry } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
 
 const RESTORE_COL = "Mojo data (used by Restore)";
@@ -15,6 +15,7 @@ const HELPED_ROW = "#helped";
 const WEIGHT_ROW = "#weight";
 const MEDNOTES_ROW = "#mednotes";
 const SCALE_ROW = "#scale";
+const LAB_ROW = "#lab";
 
 export function csvCell(v: unknown): string {
   const s = String(v ?? "");
@@ -35,6 +36,7 @@ export function backupCSV(data: MojoData, sep: "." | ","): string {
   if (Object.keys(data.helped).length) lines.push(extra(HELPED_ROW, "did it help", data.helped));
   if (Object.keys(data.medNotes).length) lines.push(extra(MEDNOTES_ROW, "side effects and why stopped", data.medNotes));
   for (const w of data.weights) lines.push(extra(WEIGHT_ROW, `${w.date} ${w.kg} kg`, w));
+  for (const l of data.labs ?? []) lines.push(extra(LAB_ROW, `${l.date} ${l.test} ${l.value}`, l));
   for (const sc of data.scales) lines.push(extra(SCALE_ROW, `${sc.date} ${sc.scale} ${sc.total}`, sc));
   lines.push(line([SETTINGS_ROW, ...new Array(EXCEL_COLUMNS.length - 1).fill(""), JSON.stringify(data.settings)]));
   return "﻿" + lines.join("\r\n");
@@ -69,6 +71,7 @@ export interface RestoreResult {
   medNotes: Record<string, MedNote>;
   weights: WeightEntry[];
   scales: ScaleResult[];
+  labs: LabEntry[];
   count: number;
 }
 
@@ -84,6 +87,7 @@ export function readBackup(text: string): RestoreResult {
   let helped: Record<string, Helped> = {};
   let medNotes: Record<string, MedNote> = {};
   const scales: ScaleResult[] = [];
+  const labs: LabEntry[] = [];
   rows.forEach((c, i) => {
     if (i === 0) return;
     const last = c[c.length - 1];
@@ -92,6 +96,7 @@ export function readBackup(text: string): RestoreResult {
     if (c[0] === WEIGHT_ROW) { const w = json(); if (w?.id && w?.date && typeof w.kg === "number") weights.push(w); return; }
     if (c[0] === HELPED_ROW) { helped = json() ?? {}; return; }
     if (c[0] === MEDNOTES_ROW) { medNotes = json() ?? {}; return; }
+    if (c[0] === LAB_ROW) { const l = json(); if (l?.id && l?.date && l?.test) labs.push(l); return; }
     if (c[0] === SCALE_ROW) { const sc = json(); if (sc?.id && sc?.date && sc?.scale && Array.isArray(sc.answers)) scales.push(sc); return; }
     if (c[0] === SETTINGS_ROW) {
       try {
@@ -107,7 +112,7 @@ export function readBackup(text: string): RestoreResult {
     r.sent = r.sent !== false;
     days[c[0]] = r;
   });
-  return { days, settings, prescriptions, helped, medNotes, weights, scales, count: Object.keys(days).length + prescriptions.length + weights.length + scales.length };
+  return { days, settings, prescriptions, helped, medNotes, weights, scales, labs, count: Object.keys(days).length + prescriptions.length + weights.length + scales.length + labs.length };
 }
 
 function fromColumns(c: string[]): DayRecord {

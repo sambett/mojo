@@ -17,20 +17,25 @@ Mojo has no backend and no account. Everything you log stays on your phone, insi
 
 | When | What |
 |---|---|
-| Going to bed | Today › Morning › **Went to bed: Now**. Mojo enters sleeping mode, so night wake-ups and pees go to the next morning's row. |
-| Waking up | **I'm up** on the banner. |
+| Going to bed | Today › Evening › **Going to bed now** (the last tap of the day). Mojo enters sleeping mode, so night wake-ups and pees go to the next morning's row. |
+| Waking up | **I'm up** on the banner. Morning shows last night's bedtime to confirm or edit. |
 | During the day | Quick bar: **Water +**, **Pee +**, **Coffee +**, **Note**. Each tap shows **Undo** for 4 seconds. Naps: Through the day › **Naps +**, then pick how long. |
 | Doses | **Taken now** marks the time; Mojo marks it **Late** if it is more than your limit after the usual time. **Skip** marks it Missed or None due. |
-| Any time you notice your mood | **Mood now** on Today: one tap on **Down 0–5** or **Up 0–5**. Taps within 2 hours edit the same check-in; later taps start a new one, so a day can hold several. |
-| Evening | Evening dose, screen time, unusual day, note. |
-| Weekly | **Weekly check**: ASRM (mania), PHQ-9 (depression), GAD-7 (anxiety). Today shows a reminder when one is due, and all three in the 3 days before your next appointment. |
+| As it happens | Anxiety page: **panic attack**, **as-needed dose**, **exposure practice**. |
+| Evening | Evening dose, **energy**, **anxiety (average and worst)**, a link to rate the mood, screen time, unusual day, period (optional), note, then **Going to bed now**. |
+| Once a day (evening) | Mood page: **life chart** down 0–4 and up 0–4, irritability, sped-up items, unusual experiences, early signs, stress / win, daily rhythm. |
+| Weekly / every 2 weeks | **Weekly check**: ASRM weekly; PHQ-9 and GAD-7 every 2 weeks (their questions cover 2 weeks). Today shows a reminder when one is due, and all of them in the 3 days before your next appointment. |
 | Night | **Send today's row** › WhatsApp › your own chat. On the laptop, paste it into column A of the next empty row of the **Daily** sheet, then fill in the yes/no warning signs. |
 | When reminded | **Back up** on Today › Google Drive (weekly by default, and before each appointment). |
 | Any time | **Medications**: add each prescription as written (date, doctor, medication, mg each time, when). **Weight**: add readings with their date. |
 
 A night belongs to the day you wake up, the same way as in the Excel tracker. Past days can be filled in with the calendar. Days filled in 2 or more days later are tagged `[recalled]` in Notes.
 
-## Mood: down and up, separately
+## Mood: a daily life chart
+
+Since Dec 2026 the mood is rated **once a day, in the evening**, the way the NIMH life chart psychiatrists use works: **Down 0–4** and **Up 0–4** by how much it got in the way (0 none, 1 mild, 2 low-moderate, 3 high-moderate, 4 severe), with the meaning of each level shown under the buttons. The older "Mood now" check-ins (0–5) still show on every chart. For Excel, 0–4 becomes 0, 2, 3, 4, 5 on the old scale, so column B and the `[mixed: …]` note keep working.
+
+## Mood: down and up, separately (older check-ins)
 
 Depression ("down") and elevation ("up") are rated separately, 0 (none) to 5 (severe), because one −5..+5 number can't show a mixed state. The Excel **Mood** column (B, −5..+5) is still filled in: the stronger side of the day, signed (down 3 / up 1 → −3). When both are 2 or more, the day is a mixed day and Notes starts with `[mixed: down 3, up 2]`. Older days typed as −5..+5 keep working.
 
@@ -102,6 +107,23 @@ The row Mojo sends follows the **Daily** sheet of `simple_mood_tracker_v11.xlsx`
 - **Reminders:** Today shows **Back up to Google Drive** when the last backup is older than your interval (Settings: 3, 7 or 14 days) and before your appointment.
 - **Automatic copies:** Mojo saves a copy of everything on the phone each day and keeps 14 days (Settings › Automatic copies, tap one to go back). This undoes a wrong edit; it does not replace the Drive backup if the phone is lost.
 - **Restore from CSV:** brings every day back into Mojo; Charts fill in again. Days in the file replace the same days in the app.
+
+## What differs between bipolar and anxiety
+
+From the research report in the Project (*What the bipolar and anxiety profiles should track*):
+
+| | Bipolar | Anxiety |
+|---|---|---|
+| Core daily rating | Life chart down / up 0–4 (evening), energy −3..+3 | Anxiety average and worst 0–10 (evening) |
+| Profile-specific daily items | Irritability 0–3; sped up (racing thoughts, talking, plans, restless, spending, risks) 0–3; unusual experiences yes/no; early signs; daily rhythm (first contact, start of the day, dinner) | Fear of another attack (panic); avoidance with what was avoided; safety behaviours; worry time and body symptoms (worry); social situations faced / avoided and going over it (social); how much it got in the way |
+| As it happens | — | Panic attack (13 symptoms, out of the blue?, trigger, what you did), exposure practice (distress start / peak / end) |
+| Medicines | Lithium body checks (thirst, tremor, stomach, unsteady 0–3) next to water and peeing; **Blood tests** page (level, hours after dose, next date) | As-needed doses with anxiety before and after (also on for bipolar) |
+| Questionnaires | ASRM weekly, PHQ-9 and GAD-7 every 2 weeks | GAD-7 and PHQ-9 every 2 weeks |
+| Charts | Life chart with medications and daily marks, energy, sped-up heatmap, early signs, daily rhythm, body checks, blood tests | Anxiety average → worst band with coffee / sleep / as-needed rows, panic attacks by time of day, as-needed doses, facing vs avoiding, body symptoms |
+
+Settings › What Mojo is for › **Which kind of anxiety** (worry, panic, social) picks which anxiety items show. The charts show raw values only: no severity bands, cut-offs or warnings (EU MDR: a record-and-display tool).
+
+**Summary chart** (top of Charts): smooth curves over a soft gradient in the app colour, one column per day. Tabs: Mood (mood line, down↔up band, energy), Anxiety (average line, band up to the worst moment, panic dots), Sleep (night sleep, with naps, your usual). Curves never overshoot the logged values and break on days not logged. Tap a day for its values.
 
 ## Profiles: bipolar, anxiety or both
 

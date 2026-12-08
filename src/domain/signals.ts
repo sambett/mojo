@@ -63,7 +63,10 @@ export function excelSignCells(r: DayRecord): { I: string; J: string; K: string;
   const s = r.signs ?? {};
   const walk = r.walkLvl != null ? yn(r.walkLvl > 0) : (r.walk ?? "");
   return {
-    I: yn(s.energy), J: yn(s.racing), K: yn(s.irritable), L: yn(s.thirsty),
+    I: yn(s.energy),
+    J: r.act ? yn(["racing", "spending", "risk"].some((k) => (r.act![k] ?? 0) > 0)) : yn(s.racing),
+    K: r.irrit != null ? yn(r.irrit > 0) : yn(s.irritable),
+    L: r.fx?.thirst != null ? yn(r.fx.thirst > 0) : yn(s.thirsty),
     M: walk,
     O: r.dayMin != null ? toHours(r.dayMin) : null,
     P: r.stress != null ? yn(r.stress > 0) : "",

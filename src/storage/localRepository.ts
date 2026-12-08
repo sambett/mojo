@@ -29,6 +29,7 @@ function fill(data: MojoData, o: Partial<MojoData>) {
   data.weights = Array.isArray(o.weights) ? o.weights : [];
   data.medNotes = o.medNotes && typeof o.medNotes === "object" ? o.medNotes : {};
   data.scales = Array.isArray(o.scales) ? o.scales : [];
+  data.labs = Array.isArray(o.labs) ? o.labs : [];
   data.settings = {
     ...DEFAULT_SETTINGS,
     ...(o.settings ?? {}),

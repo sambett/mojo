@@ -13,9 +13,40 @@ export const MIXED_MIN = 2;
 
 export interface DownUp { down: number; up: number }
 
-/** The day's ratings: the highest "down" and the highest "up" of its check-ins. Older days with only a −5..+5 mood are split by sign. */
+/**
+ * Life chart (0..4, rated once in the evening) and the older 0..5 scale side by side.
+ * 0..4 → 0..5: none 0, mild 2, low-moderate 3, high-moderate 4, severe 5. So the Excel Mood column and the
+ * "mixed" rule (both 2 or more on 0..5 = both at least mild) keep working.
+ */
+const LC_TO_OLD = [0, 2, 3, 4, 5];
+const OLD_TO_LC = [0, 1, 1, 2, 3, 4];
+export const lcToOld = (v: number) => LC_TO_OLD[Math.max(0, Math.min(4, Math.round(v)))];
+export const oldToLc = (v: number) => OLD_TO_LC[Math.max(0, Math.min(5, Math.round(v)))];
+
+/** The day on the life chart scale, 0..4 each side: the evening rating if there is one, else worked out from older check-ins. */
+export function dayLC(r: DayRecord | undefined): DownUp | null {
+  if (!r) return null;
+  if (r.lcDown != null || r.lcUp != null) return { down: r.lcDown ?? 0, up: r.lcUp ?? 0 };
+  const old = dayDownUp(r);
+  return old ? { down: oldToLc(old.down), up: oldToLc(old.up) } : null;
+}
+
+/** Saves one side of the day's life chart rating (null clears it) and keeps the Excel Mood value in step. */
+export function setLC(r: DayRecord, side: "down" | "up", v: number | null): void {
+  const key = side === "down" ? "lcDown" : "lcUp";
+  if (v == null) delete r[key];
+  else r[key] = v;
+  if (r.lcDown == null && r.lcUp == null) { if (!r.checks?.length) delete r.mood; else syncMood(r); return; }
+  r.mood = excelMood(dayDownUp(r)!);
+}
+
+/** Both sides above "none" on the life chart: shown as a mixed day, nothing more. */
+export const isMixedLC = (x: DownUp | null) => !!x && x.down >= 1 && x.up >= 1;
+
+/** The day's ratings on the 0..5 scale: the evening life chart rating if there is one, else the highest older check-ins. Older days with only a −5..+5 mood are split by sign. */
 export function dayDownUp(r: DayRecord | undefined): DownUp | null {
   if (!r) return null;
+  if (r.lcDown != null || r.lcUp != null) return { down: lcToOld(r.lcDown ?? 0), up: lcToOld(r.lcUp ?? 0) };
   if (r.checks?.length) {
     return { down: Math.max(...r.checks.map((c) => c.down)), up: Math.max(...r.checks.map((c) => c.up)) };
   }
@@ -43,7 +74,8 @@ export function syncMood(r: DayRecord): void {
     r.mood = excelMood(dayDownUp(r)!);
   } else {
     delete r.checks;
-    delete r.mood;
+    if (r.lcDown == null && r.lcUp == null) delete r.mood;
+    else r.mood = excelMood(dayDownUp(r)!);
   }
 }
 

@@ -1,5 +1,7 @@
 /** Settings card: who Mojo is for (bipolar, anxiety or both) and which optional trackers show. */
-import { PROFILES, TRACKERS, isOn, profilesOf } from "../../domain/profile";
+import { ANX_TYPES, anxTypesOf } from "../../domain/anxiety";
+import type { AnxType } from "../../domain/anxiety";
+import { PROFILES, TRACKERS, hasProfile, isOn, profilesOf } from "../../domain/profile";
 import type { OptionalTracker, Profile } from "../../domain/profile";
 import { useMojo } from "../../state/store";
 import { Chip } from "../../ui/controls";
@@ -7,8 +9,8 @@ import { Fold } from "../../ui/Fold";
 import { t } from "../../i18n";
 
 const PROFILE_LABEL: Record<Profile, [string, string]> = {
-  bipolar: ["Bipolar", "Mood up and down, sleep, energy, early signs"],
-  anxiety: ["Anxiety", "Anxiety levels, panic attacks, avoidance, worry"],
+  bipolar: ["Bipolar", "Life chart of up and down, sleep, energy, activation, early signs, lithium checks"],
+  anxiety: ["Anxiety", "Daily anxiety, panic attacks, as-needed doses, avoidance, exposure, worry"],
 };
 
 export function ProfileSettings() {
@@ -18,6 +20,11 @@ export function ProfileSettings() {
   const toggleProfile = (p: Profile) => {
     const next = mine.includes(p) ? mine.filter((x) => x !== p) : [...mine, p];
     if (next.length) updateSettings({ profiles: PROFILES.filter((x) => next.includes(x)) });
+  };
+  const kinds = anxTypesOf(s);
+  const toggleKind = (k: AnxType) => {
+    const next = kinds.includes(k) ? kinds.filter((x) => x !== k) : [...kinds, k];
+    if (next.length) updateSettings({ anxTypes: ANX_TYPES.map(([id]) => id).filter((x) => next.includes(x)) });
   };
   const toggleTracker = (id: OptionalTracker) => updateSettings({ trackers: { ...s.trackers, [id]: !isOn(s, id) } });
 
@@ -31,6 +38,18 @@ export function ProfileSettings() {
           </Chip>
         ))}
       </div>
+      {hasProfile(s, "anxiety") && (
+        <div className="col" style={{ gap: 8, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
+          <span className="lab">{t("Which kind of anxiety")}</span>
+          <div className="col" style={{ gap: 8 }}>
+            {ANX_TYPES.map(([k, label, hint]) => (
+              <Chip key={k} check pressed={kinds.includes(k)} onClick={() => toggleKind(k)}>
+                <span className="col" style={{ alignItems: "flex-start" }}><strong>{t(label)}</strong><span className="small muted">{t(hint)}</span></span>
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="col" style={{ gap: 8, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
         <span className="lab">{t("What to track")}</span>
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>

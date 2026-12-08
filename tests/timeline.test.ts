@@ -54,10 +54,10 @@ describe("questionnaires", () => {
     expect(band("ASRM", 6)).toBe("Possible hypomania or mania");
     expect(band("GAD-7", 3)).toBe("Minimal");
   });
-  it("is due weekly, and before an appointment", () => {
+  it("is due weekly (ASRM) or every 2 weeks (PHQ-9, GAD-7), and before an appointment", () => {
     const res = [
       { id: "1", date: "2026-11-30", scale: "ASRM" as const, answers: [0, 0, 0, 0, 0], total: 0 },
-      { id: "2", date: "2026-11-20", scale: "PHQ-9" as const, answers: new Array(9).fill(0), total: 0 },
+      { id: "2", date: "2026-11-18", scale: "PHQ-9" as const, answers: new Array(9).fill(0), total: 0 },
       { id: "3", date: "2026-12-02", scale: "GAD-7" as const, answers: new Array(7).fill(0), total: 0 },
     ];
     expect(dueScales(res, { nextAppt: "" }, "2026-12-03").ids).toEqual(["PHQ-9"]);

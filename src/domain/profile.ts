@@ -6,13 +6,15 @@
  * Switching a tracker off only hides it; its data stays in storage and in backups.
  */
 import type { ScaleId, Settings } from "./types";
+import { anxTypesOf } from "./anxiety";
+import type { AnxType } from "./anxiety";
 
 export type Profile = "bipolar" | "anxiety";
 export const PROFILES: Profile[] = ["bipolar", "anxiety"];
 
 /** Core modules come from the profile; optional ones can be overridden in Settings › What to track. */
 export type CoreTracker = "mood" | "anxiety";
-export type OptionalTracker = "fluids" | "coffee" | "naps" | "walk" | "daylight" | "screen" | "meals" | "weight";
+export type OptionalTracker = "fluids" | "coffee" | "naps" | "walk" | "daylight" | "screen" | "meals" | "weight" | "rhythm" | "labs" | "prn" | "period";
 export type TrackerId = CoreTracker | OptionalTracker;
 
 export interface TrackerInfo {
@@ -24,9 +26,13 @@ export interface TrackerInfo {
 }
 
 export const TRACKERS: TrackerInfo[] = [
-  { id: "mood", label: "Mood (down / up)", hint: "Mood check-ins, energy, early signs", profiles: ["bipolar"], optional: false },
-  { id: "anxiety", label: "Anxiety and panic", hint: "Anxiety check-ins, panic attack log, worry time", profiles: ["anxiety"], optional: false },
-  { id: "fluids", label: "Water and peeing", hint: "Useful with medicines like lithium", profiles: ["bipolar"], optional: true },
+  { id: "mood", label: "Mood (down / up)", hint: "Life chart, irritability, activation, early signs", profiles: ["bipolar"], optional: false },
+  { id: "anxiety", label: "Anxiety and panic", hint: "Panic attacks, avoidance, exposure, worry", profiles: ["anxiety"], optional: false },
+  { id: "fluids", label: "Water, peeing and lithium checks", hint: "Thirst, tremor, stomach: useful with lithium and other mood stabilisers", profiles: ["bipolar"], optional: true },
+  { id: "rhythm", label: "Daily rhythm", hint: "First contact, start of the day, dinner", profiles: ["bipolar"], optional: true },
+  { id: "labs", label: "Blood tests", hint: "Lithium or valproate levels, kidney, thyroid", profiles: ["bipolar"], optional: true },
+  { id: "prn", label: "As-needed medication", hint: "Each extra dose, why, and how much it helped", profiles: ["bipolar", "anxiety"], optional: true },
+  { id: "period", label: "Period days", hint: "Mood and panic can change with the cycle", profiles: [], optional: true },
   { id: "coffee", label: "Coffee", hint: "High doses can trigger panic or affect sleep", profiles: ["bipolar", "anxiety"], optional: true },
   { id: "naps", label: "Naps", hint: "", profiles: ["bipolar", "anxiety"], optional: true },
   { id: "walk", label: "Walk or exercise", hint: "", profiles: ["bipolar", "anxiety"], optional: true },
@@ -36,7 +42,10 @@ export const TRACKERS: TrackerInfo[] = [
   { id: "weight", label: "Weight", hint: "Medication side effects often show here", profiles: ["bipolar", "anxiety"], optional: true },
 ];
 
-type ProfileSettings = Pick<Settings, "profiles" | "trackers">;
+type ProfileSettings = Pick<Settings, "profiles" | "trackers" | "anxTypes">;
+
+/** Anxiety module on and this kind of anxiety picked (Settings › What Mojo is for). */
+export const anxOn = (s: Partial<ProfileSettings>, k: AnxType) => isOn(s, "anxiety") && anxTypesOf(s).includes(k);
 
 /** Profiles in use; an empty list (older data) counts as bipolar, which is what Mojo was built for. */
 export const profilesOf = (s: Partial<ProfileSettings>): Profile[] => (s.profiles?.length ? s.profiles : ["bipolar"]);

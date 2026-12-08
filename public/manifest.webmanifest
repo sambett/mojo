@@ -28,7 +28,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Mood now",
+      "name": "Mood today",
       "short_name": "Mood",
       "description": "Log how you feel right now",
       "url": "./index.html?do=mood#today",
