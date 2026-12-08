@@ -8,8 +8,8 @@ import { snapshot } from "../platform/snapshots";
 import { stamp } from "../domain/signals";
 import type { Repository } from "../storage/repository";
 
-export type Route = "today" | "mood" | "anxiety" | "send" | "history" | "charts" | "meds" | "weight" | "scales" | "settings";
-export const ROUTES: Route[] = ["today", "mood", "anxiety", "send", "history", "charts", "meds", "weight", "scales", "settings"];
+export type Route = "today" | "mood" | "anxiety" | "send" | "history" | "charts" | "meds" | "weight" | "labs" | "scales" | "settings";
+export const ROUTES: Route[] = ["today", "mood", "anxiety", "send", "history", "charts", "meds", "weight", "labs", "scales", "settings"];
 
 export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
 export type SheetState =
@@ -136,7 +136,7 @@ export function MojoProvider({ children, repo = localRepository }: { children: R
       const byId = <T extends { id: string }>(a: T[], b: T[]) => { const m = new Map(a.map((x) => [x.id, x])); b.forEach((x) => m.set(x.id, x)); return Array.from(m.values()); };
       commit({ ...c, days: { ...c.days, ...res.days }, settings: res.settings ?? c.settings,
         prescriptions: byId(c.prescriptions, res.prescriptions), weights: byId(c.weights, res.weights), helped: { ...c.helped, ...res.helped },
-        medNotes: { ...c.medNotes, ...res.medNotes }, scales: byId(c.scales, res.scales) });
+        medNotes: { ...c.medNotes, ...res.medNotes }, scales: byId(c.scales, res.scales), labs: byId(c.labs, res.labs) });
     },
     recallOnFill: (dates) => { dates.forEach((d) => recallRef.current.add(d)); },
     replaceAll: (d) => commit(normalize(d)),

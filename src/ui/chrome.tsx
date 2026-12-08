@@ -21,6 +21,7 @@ const NAV: [Route, string, () => JSX.Element, TrackerId?][] = [
   ["history", "History", Icon.list],
   ["meds", "Medications", Icon.pill],
   ["weight", "Weight", Icon.scale, "weight"],
+  ["labs", "Blood tests", Icon.drop, "labs"],
   ["scales", "Weekly check", Icon.clipboard],
   ["send", "Send today's row", Icon.send],
   ["settings", "Settings", Icon.gear],

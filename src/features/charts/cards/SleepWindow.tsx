@@ -1,5 +1,16 @@
 import { toMinutes, weekdayLetter } from "../../../domain/dates";
-import { lastDates } from "../../../domain/stats";
+import { lastDates, mean } from "../../../domain/stats";
+import { nightHours } from "../../../domain/series";
+
+/** Mean and spread (SD) of clock times over the nights logged, as "23:40 ± 35 min". Times are counted from 20:00 so midnight doesn't split them. */
+function clockStat(times: string[]): string {
+  if (times.length < 2) return "–";
+  const hs = times.map(nightHours);
+  const m = mean(hs)!;
+  const sd = Math.sqrt(hs.reduce((a, h) => a + (h - m) ** 2, 0) / (hs.length - 1));
+  const abs = (m + 20) % 24, hh = Math.floor(abs), mm = Math.round((abs - hh) * 60) % 60;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} ± ${Math.round(sd * 60)} min`;
+}
 import type { Days } from "./layout";
 import { OpenFull } from "./OpenFull";
 import { t } from "../../../i18n";
@@ -26,6 +37,10 @@ export function SleepWindow({ days, end, onOpen }: { days: Days; end: string; on
           </div>
         );
       })}
+      {(() => {
+        const ds = lastDates(end, 7).map((d) => days[d]).filter((r) => r?.bed && r?.wake);
+        return ds.length >= 2 && <span className="s13 muted">{t("Bedtime {b} · wake {w}", { b: clockStat(ds.map((r) => r!.bed!)), w: clockStat(ds.map((r) => r!.wake!)) })}</span>;
+      })()}
       <OpenFull onOpen={onOpen} />
     </section>
   );

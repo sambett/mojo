@@ -1,6 +1,6 @@
 import { fmtDate, hm } from "../../domain/dates";
 import { sleepMinutes } from "../../domain/rules";
-import { dayDownUp, isMixed } from "../../domain/mood";
+import { dayLC, isMixedLC } from "../../domain/mood";
 import { isOn } from "../../domain/profile";
 import { scheduleOf, doseLog, isDue } from "../../domain/schedule";
 import type { DayRecord, Settings } from "../../domain/types";
@@ -10,7 +10,7 @@ import { t } from "../../i18n";
 
 /** The pill on the right: mood when tracked, otherwise the day's highest anxiety. */
 function pillText(r: DayRecord, s: Settings): string {
-  if (isOn(s, "mood")) { const du = dayDownUp(r); return du == null ? "–" : `↓${du.down} ↑${du.up}${isMixed(du) ? " " + t("mixed") : ""}`; }
+  if (isOn(s, "mood")) { const lc = dayLC(r); return lc == null ? "–" : `↓${lc.down} ↑${lc.up}${isMixedLC(lc) ? " " + t("mixed") : ""}`; }
   return r.anx == null ? "–" : `${t("Anxiety")} ${r.anx}`;
 }
 
@@ -21,7 +21,8 @@ function dayBits(r: DayRecord, s: Settings): string[] {
     sm != null && t("{h} sleep", { h: hm(sm) }),
     isOn(s, "fluids") && r.pees != null && t("peed {n}", { n: r.pees }),
     isOn(s, "naps") && !!r.naps?.length && t(r.naps.length > 1 ? "{n} naps" : "{n} nap", { n: r.naps.length }),
-    isOn(s, "mood") && (r.checks?.length ?? 0) > 1 && t("{n} mood check-ins", { n: r.checks!.length }),
+    r.anxAvg != null && `${t("anxiety")} ${r.anxAvg}–${r.anx ?? r.anxAvg}`,
+    !!r.prn?.length && t("{n} as-needed", { n: r.prn.length }),
     isOn(s, "anxiety") && !!r.panics?.length && t(r.panics.length === 1 ? "{n} panic attack logged" : "{n} panic attacks logged", { n: r.panics.length }),
     missed && t("missed dose"),
   ].filter((x): x is string => !!x);

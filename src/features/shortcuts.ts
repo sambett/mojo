@@ -1,5 +1,5 @@
 /**
- * Home-screen shortcuts (long-press the Mojo icon): "Mood now", "Water +", "Took my dose".
+ * Home-screen shortcuts (long-press the Mojo icon): "Mood today", "Water +", "Took my dose".
  * The manifest opens index.html?do=mood|water|dose; this reads it once and runs it after the lock.
  */
 import { useEffect, useRef } from "react";

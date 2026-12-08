@@ -55,7 +55,7 @@ export const SCALES: Record<ScaleId, ScaleDef> = {
     max: 20, bands: [[0, "No sign of mania"], [6, "Possible hypomania or mania"]], flagAt: 6,
   },
   "PHQ-9": {
-    id: "PHQ-9", name: "PHQ-9 · depression", about: "9 questions about feeling down.", period: "the past 2 weeks", everyDays: 7,
+    id: "PHQ-9", name: "PHQ-9 · depression", about: "9 questions about feeling down.", period: "the past 2 weeks", everyDays: 14,
     questions: [
       "Little interest or pleasure in doing things",
       "Feeling down, depressed, or hopeless",
@@ -70,7 +70,7 @@ export const SCALES: Record<ScaleId, ScaleDef> = {
     max: 27, bands: [[0, "Minimal"], [5, "Mild"], [10, "Moderate"], [15, "Moderately severe"], [20, "Severe"]], flagAt: 10,
   },
   "GAD-7": {
-    id: "GAD-7", name: "GAD-7 · anxiety", about: "7 questions about worry and nerves.", period: "the past 2 weeks", everyDays: 7,
+    id: "GAD-7", name: "GAD-7 · anxiety", about: "7 questions about worry and nerves.", period: "the past 2 weeks", everyDays: 14,
     questions: [
       "Feeling nervous, anxious, or on edge",
       "Not being able to stop or control worrying",

@@ -1,7 +1,8 @@
 import { DEFAULT_SIGNS } from "./signals";
 import type { Sign } from "./signals";
 import type { OptionalTracker, Profile } from "./profile";
-import type { AnxCheck, DurationUnit, Panic } from "./anxiety";
+import type { AnxCheck, AnxType, DurationUnit, Exposure, Panic, Prn } from "./anxiety";
+import type { Anchors } from "./bipolar";
 import type { DoseLog, Schedule } from "./schedule";
 /** Status values are stored in English on purpose: they match the Excel dropdowns exactly. */
 export type DoseStatus = "Taken" | "Late" | "Missed" | "None due";
@@ -32,10 +33,27 @@ export interface DayRecord {
   quality?: number; // 1..5
   /** −5..+5, the Excel "Mood" column. Worked out from `checks` when there are check-ins; typed directly in older days. */
   mood?: number;
-  checks?: MoodCheck[];
+  checks?: MoodCheck[]; // older "mood now" check-ins (0..5); new days use lcDown / lcUp
+  lcDown?: number; // life chart "down", 0 none .. 4 severe, rated once in the evening by how much it got in the way
+  lcUp?: number; // life chart "up", 0 none .. 4 severe
+  irrit?: number; // irritability 0..3
+  act?: Record<string, number>; // activation items (racing thoughts, talking more...), 0..3 each; ids in bipolar.ts
+  unusualExp?: boolean; // saw/heard things others didn't, or unusual beliefs/suspicion (shown only, never interpreted)
+  anchors?: Anchors; // social rhythm: first contact, start of the day's main activity, dinner ("HH:MM")
+  fx?: Record<string, number>; // body checks for lithium / mood stabilisers (thirst, tremor...), 0..3 each
+  period?: boolean; // period day (opt-in)
   energy?: number; // −3..+3
-  anx?: number; // anxiety 0..10 (the highest check-in of the day, or a single daily rating)
-  anxChecks?: AnxCheck[]; // "anxiety now" check-ins
+  anx?: number; // anxiety 0..10: the day's peak (evening rating), or the highest older check-in
+  anxAvg?: number; // anxiety 0..10: the day's average (evening rating)
+  anxChecks?: AnxCheck[]; // older "anxiety now" check-ins
+  antic?: number; // anticipatory anxiety, share of the day: 0 none, 1 under 25%, 2 25–50%, 3 over 50%
+  avoidTags?: string[]; // what was avoided: situations and sensations (ids in anxiety.ts)
+  safety?: string[]; // safety behaviours used (ids in anxiety.ts)
+  body?: Record<string, number>; // physical symptoms 0..3 (ids in anxiety.ts)
+  social?: { faced?: number; avoided?: number; rum?: number }; // feared social situations faced / avoided, rumination afterwards 0..3
+  impair?: { work?: number; social?: number }; // how much anxiety got in the way, 0..4
+  prn?: Prn[]; // as-needed medication doses
+  exposures?: Exposure[]; // exposure practice
   panics?: Panic[]; // panic attack log
   avoided?: boolean; // avoided something because of anxiety
   worryMin?: number; // time spent worrying, minutes
@@ -100,6 +118,7 @@ export interface Settings {
   signs: Sign[]; // "my early signs" list
   profiles: Profile[]; // what you keep an eye on: bipolar, anxiety, or both
   trackers: Partial<Record<OptionalTracker, boolean>>; // your own on/off choices, over the profile defaults
+  anxTypes?: AnxType[]; // which kinds of anxiety the anxiety profile covers (worry, panic, social); absent = worry + panic
   schedule?: Schedule; // meals and doses; absent in older data (worked out from amTime, pmTime, noonTime, mealPills)
 }
 
@@ -153,6 +172,17 @@ export interface ScaleResult {
   total: number;
 }
 
+/** One blood test or measurement, values exactly as typed from the lab sheet. No reference ranges, no colours. */
+export interface LabEntry {
+  id: string;
+  date: string; // "YYYY-MM-DD"
+  test: string; // e.g. "Lithium level", "TSH"
+  value: string; // as typed, with its unit, e.g. "0.7 mmol/L"
+  hoursPostDose?: number; // hours after the last dose (matters for lithium)
+  next?: string; // next test date set by the doctor, "YYYY-MM-DD"
+  note?: string;
+}
+
 export interface MojoData {
   settings: Settings;
   days: Record<string, DayRecord>; // key: "YYYY-MM-DD"
@@ -163,6 +193,7 @@ export interface MojoData {
   medNotes: Record<string, MedNote>; // key: medication name in lower case
   weights: WeightEntry[];
   scales: ScaleResult[];
+  labs: LabEntry[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -201,5 +232,5 @@ export const MEAL_PILLS: [MealPillKey, string][] = [
 export const UNUSUAL_OPTIONS: Unusual[] = ["Travel", "Ill", "Late night out", "Ramadan", "Big routine change"];
 
 export function emptyData(): MojoData {
-  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "", prescriptions: [], helped: {}, medNotes: {}, weights: [], scales: [] };
+  return { settings: structuredClone(DEFAULT_SETTINGS), days: {}, sleepingRow: null, lastBackup: "", prescriptions: [], helped: {}, medNotes: {}, weights: [], scales: [], labs: [] };
 }

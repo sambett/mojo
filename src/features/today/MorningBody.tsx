@@ -15,10 +15,10 @@ export function MorningBody({ r, past, sm }: { r: DayRecord; past: boolean; sm: 
   return (
     <>
       <div className="grid2">
-        <TimeBox label="Went to bed" value={r.bed} showNow={!r.bed && !past} onNow={a.bedNow} onEdit={() => a.editTime("bed", "Went to bed at")} />
+        <TimeBox label="Went to bed" value={r.bed} showNow={false} onNow={a.bedNow} onEdit={() => a.editTime("bed", "Went to bed at")} />
         <TimeBox label="Woke up" value={r.wake} showNow={!r.wake && !past} onNow={a.wakeNow} onEdit={() => a.editTime("wake", "Woke up at")} />
       </div>
-      <p className="small muted" style={{ marginTop: -6 }}>{t("Tap \"Now\" on \"Went to bed\" at night: anything you log until you wake up goes to the next morning's row.")}</p>
+      <p className="small muted" style={{ marginTop: -6 }}>{t(r.bed ? "Bedtime from last night's \"Going to bed\" tap. Edit it if you fell asleep much later." : "Tomorrow, tap \"Going to bed now\" at the end of Evening, so you don't have to remember it here.")}</p>
       <div className="between">
         <div className="col"><span style={{ fontWeight: 600 }}>{t("Woke up in the night")}</span><span className="small muted">{sm == null ? t("Sleep not complete yet") : t("{h} of sleep", { h: hm(sm) })}</span></div>
         <div className="row">

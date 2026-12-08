@@ -1,7 +1,9 @@
 /** One-line summaries shown on the collapsed Today sections. Pure: data in, text out. */
 import { hm } from "../../domain/dates";
 import { worstPanic } from "../../domain/anxiety";
-import { dayDownUp, moodSummary } from "../../domain/mood";
+import { dayLC } from "../../domain/mood";
+import { LC_LEVELS } from "../../domain/bipolar";
+import { dayAnxiety } from "../../domain/anxiety";
 import { isOn } from "../../domain/profile";
 import { doseLog, isDue, scheduleOf, sectionOf } from "../../domain/schedule";
 import type { DaySection } from "../../domain/schedule";
@@ -25,8 +27,9 @@ export function dosesText(r: DayRecord, s: Settings, section: DaySection): strin
 export function sectionSummaries(r: DayRecord, s: Settings, sm: number | null, water: string, coffee: string): Record<DaySection, string> {
   const join = (xs: (string | false | undefined)[]) => xs.filter(Boolean).join(" · ");
   const evening = join([
-    isOn(s, "mood") && !!(r.checks?.length || r.mood != null) && `${t("Mood")} ${moodSummary(dayDownUp(r))}`,
-    isOn(s, "anxiety") && r.anx != null && `${t("Anxiety")} ${r.anx}/10`,
+    isOn(s, "mood") && r.energy != null && `${t("energy")} ${r.energy > 0 ? "+" : ""}${r.energy}`,
+    r.anxAvg != null ? `${t("anxiety")} ${r.anxAvg}–${r.anx ?? r.anxAvg}` : r.anx != null && `${t("anxiety")} ${dayAnxiety(r).peak}/10`,
+    isOn(s, "mood") && (() => { const lc = dayLC(r); return lc ? `↓${t(LC_LEVELS[lc.down].word).toLowerCase()} ↑${t(LC_LEVELS[lc.up].word).toLowerCase()}` : ""; })(),
     isOn(s, "anxiety") && worstPanic(r) != null && t(r.panics!.length === 1 ? "{n} panic attack logged" : "{n} panic attacks logged", { n: r.panics!.length }),
     dosesText(r, s, "evening"),
   ]);
@@ -44,6 +47,6 @@ export function sectionSummaries(r: DayRecord, s: Settings, sm: number | null, w
       isOn(s, "walk") && (r.walkLvl != null ? `${t("walk")} ${t(WALK_LEVELS[r.walkLvl]).toLowerCase()}` : r.walk ? `${t("walk")} ${t(r.walk === "Y" ? "yes" : "no")}` : ""),
       dosesText(r, s, "day"),
     ]) || t("Nothing logged yet for this day."),
-    evening: evening || t("Later: evening dose, unusual day, note"),
+    evening: evening || t("Later: energy, anxiety, note, going to bed"),
   };
 }
