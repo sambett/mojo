@@ -21,7 +21,7 @@ function dayBits(r: DayRecord, s: Settings): string[] {
     sm != null && t("{h} sleep", { h: hm(sm) }),
     isOn(s, "fluids") && r.pees != null && t("peed {n}", { n: r.pees }),
     isOn(s, "naps") && !!r.naps?.length && t(r.naps.length > 1 ? "{n} naps" : "{n} nap", { n: r.naps.length }),
-    r.anxAvg != null && `${t("anxiety")} ${r.anxAvg}–${r.anx ?? r.anxAvg}`,
+    isOn(s, "anxiety") && r.anxAvg != null && `${t("anxiety")} ${r.anxAvg}–${r.anx ?? r.anxAvg}`,
     !!r.prn?.length && t("{n} as-needed", { n: r.prn.length }),
     isOn(s, "anxiety") && !!r.panics?.length && t(r.panics.length === 1 ? "{n} panic attack logged" : "{n} panic attacks logged", { n: r.panics.length }),
     missed && t("missed dose"),

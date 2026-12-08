@@ -43,7 +43,9 @@ describe("profiles differ beyond water", () => {
     const bp = { profiles: ["bipolar" as const] }, ax = { profiles: ["anxiety" as const] };
     expect(isOn(bp, "rhythm") && isOn(bp, "labs") && isOn(bp, "fluids")).toBe(true);
     expect(isOn(ax, "rhythm") || isOn(ax, "labs") || isOn(ax, "fluids")).toBe(false);
-    expect(isOn(ax, "prn") && isOn(bp, "prn")).toBe(true);
+    expect(isOn(ax, "prn")).toBe(true);
+    expect(isOn(bp, "prn") || isOn(bp, "anxiety")).toBe(false); // bipolar only: no anxiety items unless both are picked
+    expect(isOn(ax, "mood")).toBe(false);
     expect(anxOn(ax, "panic")).toBe(true);
     expect(anxOn(ax, "social")).toBe(false);
     expect(anxOn({ ...ax, anxTypes: ["social"] }, "panic")).toBe(false);

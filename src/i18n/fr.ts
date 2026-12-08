@@ -1130,4 +1130,5 @@ export const FR: Record<string, string> = {
  "Not at all": "Pas du tout",
  "Somewhat": "Moyennement",
  "Could not do it": "Impossible",
+ "Going to bed now, then a few questions about the day": "Je vais me coucher, puis quelques questions sur la journée",
 };

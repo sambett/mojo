@@ -31,7 +31,7 @@ function loggedList(r: DayRecord, on: (id: Parameters<typeof isOn>[1]) => boolea
   const items: [string, unknown][] = [
     ["sleep", r.bed && r.wake], ["water", on("fluids") && r.glasses], ["peeing", on("fluids") && r.pees], ["coffee", on("coffee") && r.coffee],
     ["naps", on("naps") && r.naps?.length], ["mood", on("mood") && (r.checks?.length || r.mood != null)], ["energy", on("mood") && r.energy != null],
-    ["anxiety", r.anx != null], ["panic attacks", on("anxiety") && r.panics?.length], ["early signs", on("mood") && r.signs], ["stress", r.stress != null],
+    ["anxiety", on("anxiety") && r.anx != null], ["panic attacks", on("anxiety") && r.panics?.length], ["early signs", on("mood") && r.signs], ["stress", r.stress != null],
   ];
   return items.filter(([, v]) => v).map(([k]) => t(k));
 }

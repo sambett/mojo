@@ -30,7 +30,8 @@ describe("profiles and trackers", () => {
   });
 
   it("picks questionnaires by profile", () => {
-    expect(scalesFor({ profiles: ["bipolar"] })).toEqual(["ASRM", "PHQ-9", "GAD-7"]);
+    expect(scalesFor({ profiles: ["bipolar"] })).toEqual(["ASRM", "PHQ-9"]);
+    expect(scalesFor({ profiles: ["bipolar", "anxiety"] })).toEqual(["ASRM", "PHQ-9", "GAD-7"]);
     expect(scalesFor({ profiles: ["anxiety"] })).toEqual(["PHQ-9", "GAD-7"]);
     expect(dueScales([], { ...DEFAULT_SETTINGS, profiles: ["anxiety"] }, "2026-12-01").ids).toEqual(["PHQ-9", "GAD-7"]);
   });

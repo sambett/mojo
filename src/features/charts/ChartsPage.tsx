@@ -49,7 +49,7 @@ export function ChartsPage() {
   const week = lastDates(end, 7);
   const logged = (f: (d: string) => unknown) => dates.some(f);
   const has = logged((d) => days[d]);
-  const showAnxiety = on("anxiety") || logged((d) => days[d]?.anx != null || days[d]?.anxChecks != null);
+  const showAnxiety = on("anxiety");
   const sum = (xs?: number[]) => (xs?.length ? xs.reduce((a, b) => a + b, 0) : null);
 
   const tiles = ([
@@ -67,7 +67,7 @@ export function ChartsPage() {
     [on("mood") && any((d) => days[d].act), <Heatmap key="act" title={t("Sped up")} hint={t("Racing thoughts, talking, plans, restlessness, spending and risks, 0–3.")} dates={dates} days={days} items={ACTIVATION} pick={(r) => r?.act} color="var(--high)" />],
     [on("mood"), <SignsChart key="signs" days={days} end={end} />],
     [showAnxiety, <AnxietyChart key="anx" dates={dates} days={days} coffee={on("coffee")} prn={on("prn")} />],
-    [anxOn(s, "panic") || any((d) => days[d].panics?.length), <PanicCard key="panic" dates={dates} days={days} />],
+    [anxOn(s, "panic") || (on("anxiety") && any((d) => days[d].panics?.length)), <PanicCard key="panic" dates={dates} days={days} />],
     [on("prn") && any((d) => days[d].prn?.length), <PrnChart key="prn" dates={dates} days={days} />],
     [on("anxiety"), <ExposureChart key="exp" dates={dates} days={days} />],
     [anxOn(s, "gad") && any((d) => days[d].body), <Heatmap key="body" title={t("Body symptoms")} dates={dates} days={days} items={BODY_SYMPTOMS} pick={(r) => r?.body} />],

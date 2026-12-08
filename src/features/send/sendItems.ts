@@ -38,7 +38,7 @@ export function sendItems(r: DayRecord, s: Settings, sep: "," | "."): [string, s
     ["Irritable", r.irrit == null ? DASH : t(IRRIT_LEVELS[r.irrit]), "mood"],
     ["Sped up", levels(r.act, ACTIVATION), "mood"],
     ["Unusual experiences", r.unusualExp == null ? DASH : t(r.unusualExp ? "Yes" : "No"), "mood"],
-    ["Anxiety", r.anx == null ? DASH : r.anxAvg != null ? t("average {a}, worst {p}", { a: r.anxAvg, p: r.anx }) : `${r.anx} / 10`],
+    ["Anxiety", r.anx == null ? DASH : r.anxAvg != null ? t("average {a}, worst {p}", { a: r.anxAvg, p: r.anx }) : `${r.anx} / 10`, "anxiety"],
     ["As-needed doses", !r.prn?.length ? DASH : r.prn.map((p) => `${p.t} ${p.med}${p.dose ? " " + p.dose : ""}`).join(", "), "prn"],
     ["Exposures", !r.exposures?.length ? DASH : String(r.exposures.length), "anxiety"],
     ["Body symptoms", levels(r.body, BODY_SYMPTOMS), "anxiety"],

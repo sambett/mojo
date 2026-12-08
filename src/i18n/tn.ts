@@ -1130,4 +1130,5 @@ export const TN: Record<string, string> = {
  "Not at all": "أبدا",
  "Somewhat": "شوية برك",
  "Could not do it": "ما نجمتش",
+ "Going to bed now, then a few questions about the day": "ماشي نرقد توّا، وبعد شوية أسئلة على النهار",
 };

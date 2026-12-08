@@ -1,6 +1,7 @@
 /**
  * Evening, the last thing before sleep: evening doses, energy and anxiety for the whole day, a reminder to rate the mood,
- * screen time, unusual day, period, note, and "Going to bed" at the very end.
+ * screen time, unusual day, period, note. "Going to bed now" sits at the top so it's easy to find as the last tap of the night.
+ * Energy and the mood link show with the bipolar profile, anxiety with the anxiety profile.
  */
 import { LC_LEVELS } from "../../domain/bipolar";
 import { dayLC } from "../../domain/mood";
@@ -32,11 +33,12 @@ export function EveningBody({ r }: { r: DayRecord }) {
   const divider = { paddingTop: 12, borderTop: "1px solid var(--divider)" };
   return (
     <>
+      <BedTonight />
       {doses.map((d) => <DoseSlotRow key={d.id} slot={d} r={r} />)}
-      <div className="col" style={{ gap: 14, ...(doses.length ? divider : {}) }}>
+      <div className="col" style={{ gap: 14, ...divider }}>
         <span className="lab">{t("Looking back over today")}</span>
         {isOn(s, "mood") && <EnergyField r={r} />}
-        <AnxietyDay r={r} />
+        {isOn(s, "anxiety") && <AnxietyDay r={r} />}
         {isOn(s, "mood") && (
           <a className="select" href="#mood" style={{ textDecoration: "none", color: "inherit" }}>
             <span>{lc ? `${t("Mood")} · ${t("down")} ${t(LC_LEVELS[lc.down].word).toLowerCase()} · ${t("up")} ${t(LC_LEVELS[lc.up].word).toLowerCase()}` : <span className="ph">{t("Rate today's mood")}</span>}</span>
@@ -62,7 +64,6 @@ export function EveningBody({ r }: { r: DayRecord }) {
         <label className="lab" htmlFor="note">{t("Note")}</label>
         <NoteField key={date} initial={r.note ?? ""} onChange={(v) => mutateDay(date, (x) => { if (v.trim()) x.note = v; else delete x.note; })} />
       </div>
-      <div style={divider}><BedTonight /></div>
       <a className="btn ink block" href="#send" style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>{t("See tonight's row")}</a>
     </>
   );
