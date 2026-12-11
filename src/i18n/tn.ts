@@ -1163,4 +1163,6 @@ export const TN: Record<string, string> = {
  "Last 7 days. A dash means no dose was due.": "آخر 7 أيام. الشرطة = ما فما حتى دوا مستحق.",
  "Last 7 days. Stress and exciting wins can both tip the mood, in opposite directions.": "آخر 7 أيام. الضغط والنجاحات المفرحة الزوز ينجّموا يبدّلوا المزاج، في اتجاهين متعاكسين.",
  "Last 7 days.": "آخر 7 أيام.",
+ "full screen": "شاشة كاملة",
+ "{n} min of naps": "{n} دقيقة قايلولة",
 };

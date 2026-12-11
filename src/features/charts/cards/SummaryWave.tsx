@@ -18,7 +18,9 @@ import { dayLC, isMixedLC } from "../../../domain/mood";
 import { sleepMinutes } from "../../../domain/rules";
 import { isShortNight, mean, usualSleep } from "../../../domain/stats";
 import { t } from "../../../i18n";
+import { useExpand } from "../viewer/Expandable";
 import type { Days } from "./layout";
+import { OpenFull } from "./OpenFull";
 
 export type SummaryTab = "mood" | "anxiety";
 const W = 320, H = 190, TOP = 14, BOT = 10;
@@ -28,6 +30,7 @@ const fill = (c: string, o = 1) => <i className="sw" style={{ background: c, opa
 export function SummaryWave({ dates, days, tabs, end, coffee }: { dates: string[]; days: Days; tabs: SummaryTab[]; end: string; coffee: boolean }) {
   const [tab, setTab] = useState<SummaryTab>(tabs[0]);
   const [sel, setSel] = useState<number | null>(null);
+  const { expanded, open } = useExpand();
   const gid = useId().replace(/:/g, "");
   const cur = tabs.includes(tab) ? tab : tabs[0];
   const n = dates.length, col = W / n;
@@ -157,6 +160,7 @@ export function SummaryWave({ dates, days, tabs, end, coffee }: { dates: string[
       ))}
       <div className="s13" style={{ minHeight: 20 }}>{sel != null ? <><strong>{day(dates[sel])}</strong> · {readOut(sel)}{sleepH[sel] != null ? ` · ${t("slept")} ${sleepH[sel]!.toFixed(1)} h` : ""}</> : <span className="muted">{t("Tap a day to see its values.")}</span>}</div>
       <div className="legend">{legend.map(([l, s]) => <span key={l}>{s}{l}</span>)}</div>
+      {!expanded && open && <OpenFull onOpen={open} />}
     </section>
   );
 }

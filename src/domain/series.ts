@@ -13,7 +13,7 @@ import type { DayRecord, DoseStatus } from "./types";
 import { waterLitres } from "./excel";
 
 export type Zoom = "week" | "month" | "year";
-export type ChartKind = "mood" | "sleep" | "window" | "water" | "pees" | "doses" | "coffee" | "screen";
+export type ChartKind = "mood" | "sleep" | "window" | "water" | "pees" | "doses" | "coffee" | "screen" | "naps";
 
 export interface Bucket { start: string; end: string; days: string[] }
 
@@ -73,6 +73,7 @@ export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayReco
     }
     case "coffee": return { v: mean(nums(rs.map((r) => r.coffee))) };
     case "screen": return { v: mean(nums(rs.map((r) => r.screen))) };
+    case "naps": return { v: mean(rs.map((r) => (r.naps ?? []).reduce((a, b) => a + b, 0))) }; // a day with no naps logged counts as 0 min
     case "window": {
       const full = rs.filter((r) => r.bed && r.wake);
       return { v: mean(full.map((r) => nightHours(r.bed!))), v2: mean(full.map((r) => nightHours(r.wake!))) };

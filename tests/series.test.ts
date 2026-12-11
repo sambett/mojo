@@ -44,3 +44,11 @@ describe("mood on the life chart scale", () => {
     expect(v.up).toBe(1);
   });
 });
+
+describe("naps history", () => {
+  it("averages total nap minutes a day, counting a day without naps as 0", () => {
+    const nd = { "2026-09-07": { naps: [20, 40] }, "2026-09-08": {} };
+    const wk = buckets(nd, "2026-09-08", "year", 2)[0];
+    expect(valueOf("naps", wk, nd, 250).v).toBe(30);
+  });
+});

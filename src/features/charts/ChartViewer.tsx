@@ -2,75 +2,37 @@
  * One chart, full screen. Every day (or week, in Year zoom) keeps a fixed width, so bars never shrink:
  * the whole history is one long strip that opens at today and scrolls back in time.
  */
-import { scheduleOf } from "../../domain/schedule";
-import { LC_LEVELS, LC_MAX } from "../../domain/bipolar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { fmtDate, fromMinutes, today } from "../../domain/dates";
-import { t } from "../../i18n";
-
-/** Hours after 20:00 back to a clock time. */
-const clock = (h: number) => fromMinutes(Math.round((h + 20) * 60));
+import { diffDays, fmtDate, today } from "../../domain/dates";
+import { decimalSep } from "../../domain/excel";
+import { buildHistory } from "../../domain/medications";
+import { scheduleOf } from "../../domain/schedule";
 import { buckets, valueOf } from "../../domain/series";
 import type { Bucket, ChartKind, Zoom } from "../../domain/series";
 import { isShortNight, usualSleep } from "../../domain/stats";
-import { diffDays } from "../../domain/dates";
-import { buildHistory } from "../../domain/medications";
 import { bandsIn, changesByDate } from "../../domain/timeline";
-import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
-import { decimalSep, formatNumber } from "../../domain/excel";
 import { useMojo } from "../../state/store";
-import { Icon } from "../../ui/Icons";
+import { t } from "../../i18n";
+import { ChangeLines, MED_ROW, MedRows } from "../../ui/MedBand";
+import { AXIS, describeBucket, TITLES } from "./viewer/config";
+import { FullScreen } from "./viewer/FullScreen";
 
-const TITLES: Record<ChartKind, string> = {
-  mood: "Mood", sleep: "Sleep per night", window: "Bed and wake times", water: "Water", pees: "Times peed",
-  doses: "Doses", coffee: "Coffee", screen: "Screen time",
-};
 const SLOT: Record<Zoom, number> = { week: 44, month: 16, year: 22 };
-const AXIS: Record<ChartKind, { min: number; max: number; ticks: number[]; fmt: (v: number) => string }> = {
-  mood: { min: -LC_MAX, max: LC_MAX, ticks: [LC_MAX, 2, 0, -2, -LC_MAX], fmt: (v) => (v === 0 ? t("none") : `${v > 0 ? t("Up") : t("Down")} ${Math.abs(v)}`) },
-  sleep: { min: 0, max: 12, ticks: [12, 8, 4, 0], fmt: (v) => `${v} h` },
-  window: { min: 0, max: 16, ticks: [0, 4, 8, 12, 16], fmt: (v) => `${String((20 + v) % 24).padStart(2, "0")}:00` },
-  water: { min: 0, max: 3, ticks: [3, 2, 1, 0], fmt: (v) => `${v} L` },
-  pees: { min: 0, max: 14, ticks: [14, 10, 5, 0], fmt: (v) => `${v}` },
-  doses: { min: 0, max: 1, ticks: [1, 0.5, 0], fmt: (v) => `${v * 100}%` },
-  coffee: { min: 0, max: 6, ticks: [6, 3, 0], fmt: (v) => `${v}` },
-  screen: { min: 0, max: 10, ticks: [10, 5, 0], fmt: (v) => `${v} h` },
-};
-
-/** Ask the phone to turn the chart sideways (works in the installed app on Android). */
-export async function goLandscape(on: boolean): Promise<boolean> {
-  try {
-    const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-    if (on) {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
-      await so.lock?.("landscape");
-      return true;
-    }
-    so.unlock?.();
-    if (document.fullscreenElement) await document.exitFullscreen();
-  } catch { /* not supported here: the user can still rotate the phone */ }
-  return false;
-}
 
 export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () => void }) {
   const { data } = useMojo();
   const [zoom, setZoom] = useState<Zoom>("month");
   const [sel, setSel] = useState<number | null>(null);
   const [vh, setVh] = useState(window.innerHeight);
-  const [landscape, setLandscape] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const end = today();
   const sep = decimalSep(data.settings);
 
-  // Phone back button closes the chart instead of leaving the page.
   useEffect(() => {
-    history.pushState({ mojoChart: true }, "");
-    const onPop = () => onClose();
-    window.addEventListener("popstate", onPop);
     const onResize = () => setVh(window.innerHeight);
     window.addEventListener("resize", onResize);
-    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener("resize", onResize); goLandscape(false); };
-  }, [onClose]);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const bs = useMemo(() => buckets(data.days, end, zoom), [data.days, end, zoom]);
   const sc = useMemo(() => scheduleOf(data.settings), [data.settings]);
@@ -95,33 +57,10 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
   const label = (b: Bucket) => (zoom === "year"
     ? t("Week of {date}", { date: fmtDate(b.start, { day: "numeric", month: "short", year: "numeric" }) })
     : fmtDate(b.start, { weekday: "short", day: "numeric", month: "short", year: "numeric" }));
-  const info = (i: number): string => {
-    const v = vals[i], avg = zoom === "year" ? t("average") + " " : "";
-    if (v.v == null) return t("Nothing logged");
-    switch (kind) {
-      case "mood": {
-        const dn = v.down ?? 0, up = v.up ?? 0, word = (x: number) => t(LC_LEVELS[Math.round(x)].word).toLowerCase();
-        return zoom === "year" ? `${avg}${t("down")} ${dn.toFixed(1)} · ${t("up")} ${up.toFixed(1)}` : `${t("down")} ${dn} (${word(dn)}) · ${t("up")} ${up} (${word(up)})${dn >= 1 && up >= 1 ? ` · ${t("mixed")}` : ""}`;
-      }
-      case "sleep": return avg + t("{n} h of sleep", { n: v.v.toFixed(1) });
-      case "window": return avg + t("bed {a} → up {b}", { a: clock(v.v), b: clock(v.v2!) });
-      case "water": return avg + t("{l} L of water", { l: formatNumber(v.v, sep) });
-      case "pees": return avg + t("peed {n} times, {m} at night", { n: v.v.toFixed(zoom === "year" ? 1 : 0), m: v.v2!.toFixed(zoom === "year" ? 1 : 0) });
-      case "doses": return v.statuses ? `${t("Morning")}: ${v.statuses.am ? t(v.statuses.am) : "–"} · ${t("Evening")}: ${v.statuses.pm ? t(v.statuses.pm) : "–"}` : t("{p}% of doses on time", { p: Math.round(v.v * 100) });
-      case "coffee": return avg + t("{n} cups of coffee", { n: v.v.toFixed(zoom === "year" ? 1 : 0) });
-      case "screen": return avg + t("{n} h of screen time", { n: v.v.toFixed(1) });
-    }
-  };
-
-  const toggleLandscape = async () => { const ok = await goLandscape(!landscape); setLandscape(ok); };
+  const info = (i: number): string => describeBucket(kind, vals[i], zoom, sep);
 
   return (
-    <div className="viewer" role="dialog" aria-label={`${TITLES[kind]}, full screen`}>
-      <header className="between" style={{ gap: 8 }}>
-        <button className="iconbtn" onClick={() => history.back()} aria-label={t("Close full screen chart")}><Icon.x /></button>
-        <h2 style={{ flex: 1, minWidth: 0 }}>{t(TITLES[kind])}</h2>
-        <button className="iconbtn" onClick={toggleLandscape} aria-pressed={landscape} aria-label={t("Turn the chart sideways")}><Icon.rotate /></button>
-      </header>
+    <FullScreen title={t(TITLES[kind])} onClose={onClose}>
       <div className="seg" role="group" aria-label={t("Zoom")}>
         {(["week", "month", "year"] as Zoom[]).map((z) => <button key={z} aria-pressed={z === zoom} onClick={() => { setSel(null); setZoom(z); }}>{t(z === "week" ? "Week" : z === "month" ? "Month" : "Year (weekly)")}</button>)}
       </div>
@@ -186,6 +125,6 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
         </div>
       </div>
       <p className="small muted">{t(zoom === "year" ? "Each bar is a week's average." : "Each bar is one day.")} {kind === "sleep" && zoom !== "year" ? t("Terracotta = 2 h+ under your usual.") : ""}{kind === "mood" ? ` ${t("Up above the line, down below: how much it got in the way, from mild (1) to severe (4).")}` : ""}</p>
-    </div>
+    </FullScreen>
   );
 }

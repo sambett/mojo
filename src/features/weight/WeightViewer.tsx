@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addDays, fmtDate, parseDate, today } from "../../domain/dates";
 import type { WeightEntry } from "../../domain/types";
 import { Icon } from "../../ui/Icons";
-import { goLandscape } from "../charts/ChartViewer";
+import { goLandscape } from "../charts/viewer/orientation";
 import { useMojo } from "../../state/store";
 import { buildHistory } from "../../domain/medications";
 import { bandsIn, changesByDate } from "../../domain/timeline";

@@ -114,6 +114,8 @@ svg text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 /* full-screen chart */
 .viewer{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+/* A chart card opened full screen: never taller than the screen, so turning the phone sideways shows it whole. */
+.viewer .card svg{max-height:68vh}
 .viewer-scroll{overflow-x:auto;overflow-y:hidden;margin-left:44px;border-radius:14px;background:var(--card);border:1px solid var(--border);-webkit-overflow-scrolling:touch;scroll-behavior:auto}
 .viewer-axis{position:absolute;left:0;top:1px;width:44px}
 .viewer-axis span{position:absolute;right:6px;font-size:11px;color:var(--muted);white-space:nowrap}
