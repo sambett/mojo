@@ -30,8 +30,8 @@ export function DueCards() {
       {gaps.length > 0 && (
         <div className="banner">
           <div className="col">
-            <strong className="s13">{t("You haven't logged {days}. Fill them in now?", { days: dayList(gaps) })}</strong>
-            <span className="small muted">{t("They'll be tagged [recalled], since you're filling them in from memory.")}</span>
+            <strong className="s13">{t("No pressure about {days}. Want to fill in the basics?", { days: dayList(gaps) })}</strong>
+            <span className="small muted">{t("Even just bedtime and mood helps. They'll be tagged [recalled], since you're filling them in from memory.")}</span>
           </div>
           <div className="row" style={{ justifyContent: "flex-end", gap: 14 }}>
             <button className="link" onClick={() => updateSettings({ gapDismissed: t0 })}>{t("Not now")}</button>

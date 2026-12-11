@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { addDays, today } from "../../domain/dates";
 import { periodOf } from "../../domain/greeting";
 import { weekStart } from "../../domain/series";
+import { loggedThisMonth } from "../../domain/visit";
 import { useMojo } from "../../state/store";
 import { moColor } from "../../theme/palette";
 import { Avatar } from "../../ui/Avatar";
@@ -35,12 +36,13 @@ export function WeekDots() {
   const ds = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const sofar = ds.filter((d) => d <= t0);
   const n = sofar.filter((d) => data.days[d]).length;
+  const month = loggedThisMonth(data.days, t0);
   return (
     <div className="row" style={{ gap: 10 }} aria-label={t("{n} of {m} days logged this week", { n, m: sofar.length })}>
       <div className="wdots" aria-hidden="true">
         {ds.map((d) => <i key={d} className={(data.days[d] ? "on" : "") + (d === t0 ? " today" : "")} />)}
       </div>
-      <span className="small muted">{t("{n} of {m} days logged this week", { n, m: sofar.length })}</span>
+      <span className="small muted">{t("{n} of {m} days logged this week", { n, m: sofar.length })} · {t("{n} this month", { n: month.n })}</span>
     </div>
   );
 }

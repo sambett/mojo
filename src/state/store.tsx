@@ -8,8 +8,8 @@ import { snapshot } from "../platform/snapshots";
 import { stamp } from "../domain/signals";
 import type { Repository } from "../storage/repository";
 
-export type Route = "today" | "mood" | "anxiety" | "send" | "history" | "charts" | "meds" | "weight" | "labs" | "scales" | "settings";
-export const ROUTES: Route[] = ["today", "mood", "anxiety", "send", "history", "charts", "meds", "weight", "labs", "scales", "settings"];
+export type Route = "today" | "mood" | "anxiety" | "send" | "history" | "charts" | "visit" | "meds" | "weight" | "labs" | "scales" | "settings";
+export const ROUTES: Route[] = ["today", "mood", "anxiety", "send", "history", "charts", "visit", "meds", "weight", "labs", "scales", "settings"];
 
 export interface ListOption<T = string | number> { value: T; label: string; hint?: string }
 export type SheetState =

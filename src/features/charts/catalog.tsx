@@ -47,7 +47,8 @@ export interface CatalogInput {
 }
 
 type Entry = [show: boolean, card: ReactNode];
-const shown = (entries: Entry[]) => entries.filter(([ok]) => ok).map(([, el]) => el);
+/** The cards to show; `only` keeps just those with the given keys (the appointment view picks a few). */
+const shown = (entries: Entry[], only?: string[]) => entries.filter(([ok, el]) => ok && (!only || only.includes(String((el as { key?: string }).key)))).map(([, el]) => el);
 const sum = (xs?: number[]) => (xs?.length ? xs.reduce((a, b) => a + b, 0) : null);
 
 /** The small "a day, last 7 days" tiles shown in a grid below the cards. */
@@ -60,7 +61,7 @@ export function chartTiles({ data, end, openHistory }: CatalogInput): ReactNode[
   ]);
 }
 
-export function chartCards({ data, dates, end, openHistory }: CatalogInput): ReactNode[] {
+export function chartCards({ data, dates, end, openHistory }: CatalogInput, only?: string[]): ReactNode[] {
   const s = data.settings, days = data.days, on = (id: TrackerId) => isOn(s, id);
   const any = (f: (d: string) => unknown) => dates.some((d) => days[d] && f(d));
   const tabs = ([on("mood") && "mood", on("anxiety") && "anxiety"] as const).filter(Boolean) as SummaryTab[];
@@ -87,5 +88,5 @@ export function chartCards({ data, dates, end, openHistory }: CatalogInput): Rea
     [on("labs") && (data.labs?.length ?? 0) > 0, <LabsCard key="labs" labs={data.labs ?? []} />],
     [on("meals"), expandable("meals", t("Meals"), <MealsChart days={days} end={end} />)],
     [on("walk") || on("daylight"), expandable("act2", t("Walk and daylight"), <ActivityChart dates={dates} days={days} walk={on("walk")} daylight={on("daylight")} />)],
-  ]);
+  ], only);
 }

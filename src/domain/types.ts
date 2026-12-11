@@ -3,6 +3,7 @@ import type { Sign } from "./signals";
 import type { OptionalTracker, Profile } from "./profile";
 import type { AnxCheck, AnxType, DurationUnit, Exposure, Panic, Prn } from "./anxiety";
 import type { Anchors } from "./bipolar";
+import type { ReminderPrefs } from "./reminders";
 import type { DoseLog, Schedule } from "./schedule";
 /** Status values are stored in English on purpose: they match the Excel dropdowns exactly. */
 export type DoseStatus = "Taken" | "Late" | "Missed" | "None due";
@@ -119,6 +120,8 @@ export interface Settings {
   profiles: Profile[]; // what you keep an eye on: bipolar, anxiety, or both
   trackers: Partial<Record<OptionalTracker, boolean>>; // your own on/off choices, over the profile defaults
   anxTypes?: AnxType[]; // which kinds of anxiety the anxiety profile covers (worry, panic, social); absent = worry + panic
+  reminders?: ReminderPrefs; // which calendar reminders Mojo writes (Settings › Reminders)
+  quickToday?: boolean; // Today shows only the basics ("just tonight")
   schedule?: Schedule; // meals and doses; absent in older data (worked out from amTime, pmTime, noonTime, mealPills)
 }
 

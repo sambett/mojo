@@ -18,6 +18,7 @@ import { DueCards } from "./DueCards";
 import { EveningBody } from "./EveningBody";
 import { MorningBody } from "./MorningBody";
 import { NextGap } from "./NextGap";
+import { QuickToday } from "./QuickToday";
 import { sectionSummaries } from "./summaries";
 import { MoNod, WeekDots } from "./TodayExtras";
 import { useActions } from "./useActions";
@@ -37,7 +38,7 @@ function loggedList(r: DayRecord, on: (id: Parameters<typeof isOn>[1]) => boolea
 }
 
 export function TodayPage() {
-  const { data, date, storageOk } = useMojo();
+  const { data, date, storageOk, updateSettings } = useMojo();
   const a = useActions();
   const s = data.settings;
   const r: DayRecord = data.days[date] ?? {};
@@ -83,12 +84,13 @@ export function TodayPage() {
           <NextGap date={date} />
         </div>
       )}
-      <WeekStrip />
-      {order.map((k) => (
+      {s.quickToday ? <QuickToday r={r} /> : <WeekStrip />}
+      {!s.quickToday && order.map((k) => (
         <Section key={k} title={t(TITLES[k])} summary={summaries[k]} open={open[k]} onToggle={() => setOpen((o) => ({ ...o, [k]: !o[k] }))}>
           {bodies[k]}
         </Section>
       ))}
+      {!s.quickToday && <button className="link" style={{ alignSelf: "center" }} onClick={() => updateSettings({ quickToday: true })}>{t("Just the basics tonight")}</button>}
       {!past && <DueCards />}
     </>
   );

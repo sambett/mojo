@@ -18,6 +18,7 @@ const NAV: [Route, string, () => JSX.Element, TrackerId?][] = [
   ["mood", "Mood", Icon.heart, "mood"],
   ["anxiety", "Anxiety", Icon.wave, "anxiety"],
   ["charts", "Charts", Icon.chart],
+  ["visit", "Appointment view", Icon.cal],
   ["history", "History", Icon.list],
   ["meds", "Medications", Icon.pill],
   ["weight", "Weight", Icon.scale, "weight"],

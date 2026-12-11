@@ -1,7 +1,7 @@
 /** The first thing you see when you open Mojo: Mo, a greeting for the time of day, one line about today. */
 import { useState } from "react";
 import { fmtDate, today } from "../../domain/dates";
-import { greeting, periodOf, todayLine } from "../../domain/greeting";
+import { greeting, kindLine, periodOf, todayLine } from "../../domain/greeting";
 import { useMojo } from "../../state/store";
 import { Avatar } from "../../ui/Avatar";
 import { moColor } from "../../theme/palette";
@@ -28,6 +28,7 @@ export function WelcomePage({ onDone }: { onDone: () => void }) {
         <h1 className="welcome-hi">{greeting(now, s.name)}</h1>
         <p className="muted" style={{ margin: 0 }}>{fmtDate(today(now))}</p>
         <p className="welcome-line">{todayLine(data.days[today(now)], !!data.sleepingRow, now, s.glassMl)}</p>
+        {kindLine(data.days, today(now)) && <p className="welcome-line">{kindLine(data.days, today(now))}</p>}
         {!s.name && !askName && <button className="linkbtn" onClick={() => setAskName(true)}>{t("What should Mojo call you?")}</button>}
         {askName && (
           <form className="row" style={{ gap: 8, width: "100%", maxWidth: 320 }} onSubmit={(e) => { e.preventDefault(); saveName(); }}>

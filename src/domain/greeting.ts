@@ -44,3 +44,16 @@ export function todayLine(r: DayRecord | undefined, sleeping: boolean, now: Date
   if (periodOf(now) === "morning") return t("A new day. Log last night when you're ready.");
   return t("Nothing logged yet today.");
 }
+
+/**
+ * One kind line for the welcome screen, or null. Warm, never a reproach: a steady week is noticed, and after
+ * a few quiet days it says there is nothing to catch up on. It never counts missed days against you.
+ */
+export function kindLine(days: Record<string, DayRecord>, todayStr: string): string | null {
+  const back = (n: number) => { const d = new Date(todayStr + "T00:00"); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const last7 = Array.from({ length: 7 }, (_, i) => back(i)).filter((d) => days[d]).length;
+  const quiet = [1, 2, 3].every((i) => !days[back(i)]) && Object.keys(days).some((d) => d < back(3));
+  if (quiet && !days[todayStr]) return t("Welcome back. Nothing to catch up on: just start with today.");
+  if (last7 >= 5) return t("You logged {n} of the last 7 days. A steady week.", { n: last7 });
+  return null;
+}

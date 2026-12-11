@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChartsPage } from "./features/charts/ChartsPage";
+import { VisitPage } from "./features/visit/VisitPage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { SendPage } from "./features/send/SendPage";
 import { SettingsPage, SetupPage } from "./features/settings/SettingsPage";
@@ -61,7 +62,7 @@ export function App() {
   if (welcome) {
     return (<><WelcomePage onDone={() => { if (welcome === "fresh") window.location.hash = "today"; setWelcome(null); window.scrollTo(0, 0); }} /><SheetHost /></>);
   }
-  const Page = { today: TodayPage, mood: MoodPage, anxiety: AnxietyPage, scales: ScalesPage, send: SendPage, history: HistoryPage, charts: ChartsPage, meds: MedicationsPage, weight: WeightPage, labs: LabsPage, settings: SettingsPage }[route];
+  const Page = { today: TodayPage, mood: MoodPage, anxiety: AnxietyPage, scales: ScalesPage, send: SendPage, history: HistoryPage, charts: ChartsPage, visit: VisitPage, meds: MedicationsPage, weight: WeightPage, labs: LabsPage, settings: SettingsPage }[route];
   return (
     <>
       <div className="wrap"><Page /></div>

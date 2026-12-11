@@ -9,6 +9,7 @@ import { DaysSettings } from "./DaysSettings";
 import { LanguagePicker } from "./LanguagePicker";
 import { LookSettings } from "./LookSettings";
 import { ProfileSettings } from "./ProfileSettings";
+import { ReminderSettings } from "./ReminderSettings";
 import { ScheduleSettings } from "./ScheduleSettings";
 import { SignsSettings } from "./SignsSettings";
 import { SnapshotSettings } from "./SnapshotSettings";
@@ -52,6 +53,7 @@ export function SettingsPage() {
       {isOn(data.settings, "mood") && <SignsSettings />}
       <LookSettings />
       <DaysSettings />
+      <ReminderSettings />
       <BackupSettings />
       <LockSettings />
       <SnapshotSettings />
