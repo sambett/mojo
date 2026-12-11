@@ -12,12 +12,12 @@ import { lastDates } from "../../domain/stats";
 import { useMojo } from "../../state/store";
 import { PageHeader } from "../../ui/controls";
 import { ActivityChart } from "./cards/ActivityChart";
-import { AnxietyChart } from "./cards/AnxietyChart";
 import { DosesChart } from "./cards/DosesChart";
 import { EnergyChart } from "./cards/EnergyChart";
 import { MealsChart } from "./cards/MealsChart";
 import { LifeChart } from "./cards/LifeChart";
 import { SummaryWave } from "./cards/SummaryWave";
+import type { SummaryTab } from "./cards/SummaryWave";
 import { Heatmap } from "./cards/Heatmap";
 import { PrnChart } from "./cards/PrnChart";
 import { ExposureChart } from "./cards/ExposureChart";
@@ -59,14 +59,13 @@ export function ChartsPage() {
   ] as [boolean, ReactNode][]).filter(([ok]) => ok).map(([, el]) => el);
 
   const any = (f: (d: string) => unknown) => dates.some((d) => days[d] && f(d));
-  const tabs = ([on("mood") && "mood", showAnxiety && "anxiety", "sleep"] as const).filter(Boolean) as ("mood" | "anxiety" | "sleep")[];
+  const tabs = ([on("mood") && "mood", showAnxiety && "anxiety"] as const).filter(Boolean) as SummaryTab[];
   const cards: [boolean, ReactNode][] = [
-    [true, <SummaryWave key="sum" dates={dates} days={days} tabs={tabs} end={end} />],
+    [tabs.length > 0, <SummaryWave key="sum" dates={dates} days={days} tabs={tabs} end={end} coffee={on("coffee")} />],
     [on("mood"), <LifeChart key="lc" dates={dates} days={days} onOpen={() => setView("mood")} />],
     [on("mood"), <EnergyChart key="energy" dates={dates} days={days} />],
     [on("mood") && any((d) => days[d].act), <Heatmap key="act" title={t("Sped up")} hint={t("Racing thoughts, talking, plans, restlessness, spending and risks, 0–3.")} dates={dates} days={days} items={ACTIVATION} pick={(r) => r?.act} color="var(--high)" />],
     [on("mood"), <SignsChart key="signs" days={days} end={end} />],
-    [showAnxiety, <AnxietyChart key="anx" dates={dates} days={days} coffee={on("coffee")} prn={on("prn")} />],
     [anxOn(s, "panic") || (on("anxiety") && any((d) => days[d].panics?.length)), <PanicCard key="panic" dates={dates} days={days} />],
     [on("prn") && any((d) => days[d].prn?.length), <PrnChart key="prn" dates={dates} days={days} />],
     [on("anxiety"), <ExposureChart key="exp" dates={dates} days={days} />],
@@ -86,7 +85,7 @@ export function ChartsPage() {
   return (
     <>
       <PageHeader title={t("Charts")} />
-      <p className="s13 muted">{t("Everything here comes from what you log in Mojo on this phone.")}</p>
+      <p className="s13 muted">{t("Everything here comes from what you log in Mojo on this phone. Cards marked \"last 7 days\" always show the past week; the rest follow the period you pick.")}</p>
       <div className="seg" role="group" aria-label={t("Period")}>
         {PERIODS.map((p) => <button key={p} aria-pressed={p === n} onClick={() => setN(p)}>{t("{n} days", { n: p })}</button>)}
       </div>

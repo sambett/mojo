@@ -25,7 +25,7 @@ export function DosesChart({ days, end, onOpen }: { days: Days; end: string; onO
   const tot = n.Taken + n.Late + n.Missed;
   const stat = tot ? [t("{n} of {m} on time", { n: n.Taken, m: tot }), n.Late && t("{n} late", { n: n.Late }), n.Missed && t("{n} missed", { n: n.Missed })].filter(Boolean).join(" · ") : t("last 7 days");
   return (
-    <ChartCard title={t("Doses")} stat={stat} onOpen={onOpen} legend={[
+    <ChartCard title={t("Doses")} stat={stat} hint={t("Last 7 days. A dash means no dose was due.")} onOpen={onOpen} legend={[
       [t("On time"), sw("var(--accent)", true)], [t("Late"), <i key="l" className="sw" style={{ borderRadius: 999, border: "2px solid var(--warn)" }} />], [t("Missed"), <b key="m" style={{ color: "var(--warn)" }}>×</b>],
     ]}>
       <DotGrid dates={d7} rows={doses.map((slot) => ({

@@ -1,10 +1,11 @@
 /**
  * Life chart (the psychiatrist's standard bipolar view): one bar per day, up above the line and down below,
  * on the four levels of how much it got in the way. Mixed days (both) are hatched. Medications sit on top with a
- * dashed line at each change. Thin rows underneath line up with the same days: irritability, sped-up items,
- * unusual experiences, early signs, period, and events. Nothing is scored or flagged.
+ * dashed line at each change. Thin rows underneath line up with the same days: irritability, unusual experiences,
+ * unusual days and period (only the rows with something logged). Sped-up items, early signs and stress or wins have
+ * their own cards, so they aren't repeated here. Nothing is scored or flagged.
  */
-import { activationCount, LC_MAX } from "../../../domain/bipolar";
+import { LC_MAX } from "../../../domain/bipolar";
 import { diffDays, fmtDate } from "../../../domain/dates";
 import { buildHistory } from "../../../domain/medications";
 import { dayLC, isMixedLC } from "../../../domain/mood";
@@ -38,18 +39,14 @@ export function LifeChart({ dates, days, onOpen }: { dates: string[]; days: Days
 
   type Row = { key: string; label: string; cell: (i: number) => JSX.Element | null };
   const r = (i: number) => days[dates[i]];
-  const rows: Row[] = [
+  const allRows: Row[] = [
     { key: "irr", label: t("Irritable"), cell: (i) => { const v = r(i)?.irrit; return v == null ? null : v === 0 ? <circle cx={cx(i)} cy={0} r={1.5} fill="var(--bar-off)" /> : <circle cx={cx(i)} cy={0} r={1.5 + v * 1.4} fill="var(--high)" />; } },
-    { key: "act", label: t("Sped up"), cell: (i) => { const n = activationCount(r(i)); return r(i)?.act ? (n ? <text x={cx(i)} y={4} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--ink)">{n}</text> : <circle cx={cx(i)} cy={0} r={1.5} fill="var(--bar-off)" />) : null; } },
     { key: "ue", label: t("Unusual exp."), cell: (i) => (r(i)?.unusualExp ? <rect x={cx(i) - 4} y={-4} width={8} height={8} transform={`rotate(45 ${cx(i)} 0)`} fill="var(--ink)" /> : null) },
-    { key: "signs", label: t("Early signs"), cell: (i) => { const n = Object.values(r(i)?.signs ?? {}).filter(Boolean).length; return n ? <text x={cx(i)} y={4} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--accent)">{n}</text> : null; } },
+    { key: "day", label: t("Unusual day"), cell: (i) => (r(i)?.unusual ? <text x={cx(i)} y={4} textAnchor="middle" fontSize={10} fill="var(--muted)">✈</text> : null) },
     ...(isOn(s, "period") ? [{ key: "period", label: t("Period"), cell: (i: number) => (r(i)?.period ? <rect x={x(i) - gap / 2} y={-3} width={bw + gap} height={6} fill="var(--high)" opacity={0.5} /> : null) }] : []),
-    { key: "ev", label: t("Events"), cell: (i) => {
-      const d = r(i); if (!d) return null;
-      const sym = [d.stress ? "▲" : "", d.win ? "★" : "", d.unusual ? "✈" : ""].filter(Boolean).join("");
-      return sym ? <text x={cx(i)} y={4} textAnchor="middle" fontSize={sym.length > 1 ? 7 : 10} fill="var(--muted)">{sym}</text> : null;
-    } },
   ];
+  // Only rows with something logged in this period, so no empty strips.
+  const rows = allRows.filter((row) => dates.some((_, i) => row.cell(i)));
   const rowsTop = chartBottom + 10;
   const total = rowsTop + rows.length * ROW + 2;
   const hatch = "lc-hatch";
@@ -58,7 +55,7 @@ export function LifeChart({ dates, days, onOpen }: { dates: string[]; days: Days
     <section className="card pad col" style={{ gap: 10 }}>
       <div className="between" style={{ alignItems: "baseline" }}><h2>{t("Life chart")}</h2>
         <span className="s13 muted">{got ? t("{n} days rated", { n: got }) + (mixed ? ` · ${t("{n} mixed", { n: mixed })}` : "") : t("not logged yet")}</span></div>
-      <span className="small muted">{t("Up above the line, down below. Bar height = how much it got in the way: mild, low-moderate, high-moderate, severe.")}</span>
+      <span className="small muted">{t("Up above the line, down below. Bar height = how much it got in the way: 1 mild, 2 low-moderate, 3 high-moderate, 4 severe. A grey dash = a day rated none.")}</span>
       <div className="row" style={{ alignItems: "stretch", gap: 6 }}>
         <svg viewBox={`0 0 ${W} ${total}`} width="100%" role="img" aria-label={t("Life chart: daily up and down, with medications and daily marks")}>
           <defs>
@@ -104,7 +101,9 @@ export function LifeChart({ dates, days, onOpen }: { dates: string[]; days: Days
         <span><i className="sw" style={{ background: "var(--low)" }} />{t("Down")}</span>
         <span><i className="sw" style={{ background: `repeating-linear-gradient(45deg,var(--warn) 0 2px,var(--card) 2px 3px)` }} />{t("Both (mixed)")}</span>
         {bands.length > 0 && <span><i style={{ width: 14, borderTop: "2px dashed var(--accent)" }} />{t("Medication change")}</span>}
-        <span>▲ {t("stress")} · ★ {t("win")} · ✈ {t("unusual day")} · ◆ {t("unusual experiences")}</span>
+        {rows.some((row) => row.key === "irr") && <span>● {t("irritable (bigger = more)")}</span>}
+        {rows.some((row) => row.key === "ue") && <span>◆ {t("unusual experiences")}</span>}
+        {rows.some((row) => row.key === "day") && <span>✈ {t("unusual day")}</span>}
       </div>
       <OpenFull onOpen={onOpen} />
     </section>

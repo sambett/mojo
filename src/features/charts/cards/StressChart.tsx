@@ -21,6 +21,7 @@ export function StressChart({ days, end, wins }: { days: Days; end: string; wins
   if (wins) rows.push({ key: "win", label: t("Exciting win"), cells: d7.map((d) => (days[d]?.win ? <Dot color="var(--high)" title={t("Yes")} /> : days[d]?.win === false ? <Dot color="var(--bar-off)" size={8} /> : <Empty />)) });
   return (
     <ChartCard title={wins ? t("Stress and wins") : t("Stress or conflict")} stat={t("{n} of 7 days with stress", { n: stressed })}
+      hint={wins ? t("Last 7 days. Stress and exciting wins can both tip the mood, in opposite directions.") : t("Last 7 days.")}
       legend={[[t("Some"), <i key="s" className="sw" style={{ borderRadius: 999, border: "2px solid var(--warn)" }} />], [t("A lot"), sw("var(--warn)", true)], ...(wins ? [[t("Win"), sw("var(--high)", true)] as [string, JSX.Element]] : [])]}>
       <DotGrid dates={d7} rows={rows} />
     </ChartCard>

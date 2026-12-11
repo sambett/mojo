@@ -18,7 +18,7 @@ export function WaterPee({ days, end, onOpen }: { days: Days; end: string; onOpe
   const nAvg = mean(peeDays.map((d) => days[d].nightPees ?? 0));
   return (
     <section className="card pad col" style={{ gap: 10 }}>
-      <h2>{t("Water and peeing")}</h2>
+      <div className="between" style={{ alignItems: "baseline" }}><h2>{t("Water and peeing")}</h2><span className="s13 muted">{t("last 7 days")}</span></div>
       <div className="between s13"><strong>{t("Water")}</strong><span className="muted">{wAvg == null ? "–" : t("avg {l} L a day", { l: formatNumber(wAvg, sep) })}</span></div>
       <svg viewBox="0 0 324 64" width="100%" role="img" aria-label={t("Water in litres, last 7 days")}>
         {water.map((L, i) => { const h = Math.min(64, (L / 3) * 64); return <rect key={i} x={i * 46 + 2} y={64 - h} width={40} height={h} rx={4} fill={i === 6 ? "var(--accent)" : "var(--bar)"} />; })}
@@ -34,6 +34,11 @@ export function WaterPee({ days, end, onOpen }: { days: Days; end: string; onOpe
         })}
       </svg>
       <div className="row small muted" style={{ justifyContent: "space-between" }}>{d7.map((d) => <span key={d} style={{ width: 40, textAlign: "center" }}>{weekdayLetter(d)}</span>)}</div>
+      <div className="legend">
+        <span><i className="sw" style={{ background: "var(--accent)" }} />{t("Today")}</span>
+        <span><i className="sw" style={{ background: "var(--bar-off)" }} />{t("Daytime")}</span>
+        <span><i className="sw" style={{ background: "var(--muted)" }} />{t("At night")}</span>
+      </div>
       <div className="row" style={{ justifyContent: "flex-end", gap: 14 }}><OpenFull onOpen={() => onOpen("water")} label="Water full screen" /><OpenFull onOpen={() => onOpen("pees")} label="Peeing full screen" /></div>
     </section>
   );

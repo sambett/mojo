@@ -23,7 +23,7 @@ export function ActivityChart({ dates, days, walk, daylight }: { dates: string[]
       {walk && (
         <>
           <div className="between s13"><strong>{t("Walk or exercise")}</strong><span className="muted">{t("{n} of {m} days", { n: walked, m: dates.length })}</span></div>
-          <BarSeries dates={dates} values={w} max={WALK_LEVELS.length - 1} height={60} refs={[2]} color={() => "var(--accent)"} label={t("Walk each day, from none to over an hour")} />
+          <BarSeries dates={dates} values={w} max={WALK_LEVELS.length - 1} height={60} ticks={[[4, t("1 h+")], [2, "15–30"], [0, t("none")]]} color={() => "var(--accent)"} label={t("Walk each day, from none to over an hour")} />
         </>
       )}
       {daylight && (
@@ -31,7 +31,7 @@ export function ActivityChart({ dates, days, walk, daylight }: { dates: string[]
           <div className="between s13" style={{ paddingTop: walk ? 6 : 0, borderTop: walk ? "1px solid var(--divider)" : 0 }}>
             <strong>{t("Daylight outdoors")}</strong><span className="muted">{lAvg == null ? "–" : t("avg {h} h a day", { h: lAvg.toFixed(1) })}</span>
           </div>
-          <BarSeries dates={dates} values={l} max={4} height={60} refs={[1]} color={(v) => (v >= 1 ? "var(--accent)" : "var(--bar)")} label={t("Hours of daylight outdoors each day")} />
+          <BarSeries dates={dates} values={l} max={4} height={60} ticks={[[4, "4 h"], [1, "1 h"], [0, "0"]]} color={(v) => (v >= 1 ? "var(--accent)" : "var(--bar)")} label={t("Hours of daylight outdoors each day")} />
         </>
       )}
     </ChartCard>

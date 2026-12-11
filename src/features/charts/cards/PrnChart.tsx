@@ -13,7 +13,7 @@ export function PrnChart({ dates, days }: { dates: string[]; days: Days }) {
   all.forEach((p) => byMed.set(`${p.med}${p.dose ? " " + p.dose : ""}`, (byMed.get(`${p.med}${p.dose ? " " + p.dose : ""}`) ?? 0) + 1));
   return (
     <ChartCard title={t("As-needed medication")} stat={t("{n} doses", { n: all.length })}>
-      <BarSeries dates={dates} values={counts} max={Math.max(2, ...counts.map((v) => v ?? 0))} height={60} color={() => "var(--accent)"} label={t("As-needed doses per day")} />
+      <BarSeries dates={dates} values={counts} max={Math.max(2, ...counts.map((v) => v ?? 0))} height={60} ticks={[[Math.max(2, ...counts.map((v) => v ?? 0)), String(Math.max(2, ...counts.map((v) => v ?? 0)))], [0, "0"]]} color={() => "var(--accent)"} label={t("As-needed doses per day")} />
       {byMed.size > 0 && <span className="s13">{[...byMed.entries()].map(([m, n]) => `${m}: ${n}×`).join(" · ")}</span>}
       {all.length > 0 && (
         <dl className="dl">

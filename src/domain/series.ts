@@ -6,7 +6,7 @@
 import { doseLog, excelScheduleCells, isDue } from "./schedule";
 import type { Schedule } from "./schedule";
 import { addDays, parseDate, toMinutes, ymd } from "./dates";
-import { dayDownUp } from "./mood";
+import { dayLC } from "./mood";
 import { sleepMinutes } from "./rules";
 import { mean } from "./stats";
 import type { DayRecord, DoseStatus } from "./types";
@@ -53,8 +53,8 @@ export interface BucketValue {
   v: number | null; // main value
   v2?: number | null; // second value (night pees, wake time, on-time share)
   statuses?: { am?: DoseStatus; pm?: DoseStatus }; // daily doses
-  down?: number | null; // mood: average "down" rating (0..5)
-  up?: number | null; // mood: average "up" rating (0..5)
+  down?: number | null; // mood: average "down" rating (0..4, life chart scale)
+  up?: number | null; // mood: average "up" rating (0..4, life chart scale)
 }
 
 /** `sc` is your dose schedule; without it (older callers) only the morning and evening doses count. */
@@ -62,7 +62,7 @@ export function valueOf(kind: ChartKind, b: Bucket, days: Record<string, DayReco
   const rs = b.days.map((d) => days[d]).filter(Boolean) as DayRecord[];
   switch (kind) {
     case "mood": {
-      const du = rs.map(dayDownUp).filter((x): x is NonNullable<typeof x> => x != null);
+      const du = rs.map(dayLC).filter((x): x is NonNullable<typeof x> => x != null);
       return { v: mean(nums(rs.map((r) => r.mood))), down: mean(du.map((x) => x.down)), up: mean(du.map((x) => x.up)) };
     }
     case "sleep": return { v: mean(nums(rs.map((r) => sleepMinutes(r))).map((m) => m / 60)) };

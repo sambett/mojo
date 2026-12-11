@@ -45,6 +45,7 @@ export function PanicCard({ dates, days }: { dates: string[]; days: Days }) {
           </svg>
         </div>
       )}
+      {s.count > 0 && <div className="between small muted" style={{ paddingLeft: 40 }}><span>{fmtDate(dates[0], { day: "numeric", month: "short" })}</span><span>{t("Today")}</span></div>}
       {s.topSymptoms.length > 0 && <>
         <span className="lab">{t("What was felt, share of attacks")}</span>
         {s.topSymptoms.slice(0, 6).map(([id, n]) => (

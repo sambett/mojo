@@ -34,3 +34,13 @@ describe("full-screen chart buckets", () => {
     expect(nightHours("07:30")).toBe(11.5);
   });
 });
+
+describe("mood on the life chart scale", () => {
+  it("averages down and up on 0..4, so a mixed day keeps both sides", () => {
+    const days = { "2026-09-07": { lcDown: 3, lcUp: 2, mood: -3 }, "2026-09-08": { lcDown: 1, lcUp: 0, mood: -2 } };
+    const wk = buckets(days, "2026-09-08", "year", 2)[0];
+    const v = valueOf("mood", wk, days, 250);
+    expect(v.down).toBe(2);
+    expect(v.up).toBe(1);
+  });
+});

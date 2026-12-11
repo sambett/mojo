@@ -3,6 +3,7 @@
  * the whole history is one long strip that opens at today and scrolls back in time.
  */
 import { scheduleOf } from "../../domain/schedule";
+import { LC_LEVELS, LC_MAX } from "../../domain/bipolar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fmtDate, fromMinutes, today } from "../../domain/dates";
 import { t } from "../../i18n";
@@ -26,7 +27,7 @@ const TITLES: Record<ChartKind, string> = {
 };
 const SLOT: Record<Zoom, number> = { week: 44, month: 16, year: 22 };
 const AXIS: Record<ChartKind, { min: number; max: number; ticks: number[]; fmt: (v: number) => string }> = {
-  mood: { min: -5, max: 5, ticks: [5, 0, -5], fmt: (v) => (v > 0 ? `↑${v}` : v < 0 ? `↓${-v}` : "0") },
+  mood: { min: -LC_MAX, max: LC_MAX, ticks: [LC_MAX, 2, 0, -2, -LC_MAX], fmt: (v) => (v === 0 ? t("none") : `${v > 0 ? t("Up") : t("Down")} ${Math.abs(v)}`) },
   sleep: { min: 0, max: 12, ticks: [12, 8, 4, 0], fmt: (v) => `${v} h` },
   window: { min: 0, max: 16, ticks: [0, 4, 8, 12, 16], fmt: (v) => `${String((20 + v) % 24).padStart(2, "0")}:00` },
   water: { min: 0, max: 3, ticks: [3, 2, 1, 0], fmt: (v) => `${v} L` },
@@ -98,7 +99,10 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
     const v = vals[i], avg = zoom === "year" ? t("average") + " " : "";
     if (v.v == null) return t("Nothing logged");
     switch (kind) {
-      case "mood": return `${avg}${t("down")} ${(v.down ?? 0).toFixed(zoom === "year" ? 1 : 0)} · ${t("up")} ${(v.up ?? 0).toFixed(zoom === "year" ? 1 : 0)}`;
+      case "mood": {
+        const dn = v.down ?? 0, up = v.up ?? 0, word = (x: number) => t(LC_LEVELS[Math.round(x)].word).toLowerCase();
+        return zoom === "year" ? `${avg}${t("down")} ${dn.toFixed(1)} · ${t("up")} ${up.toFixed(1)}` : `${t("down")} ${dn} (${word(dn)}) · ${t("up")} ${up} (${word(up)})${dn >= 1 && up >= 1 ? ` · ${t("mixed")}` : ""}`;
+      }
       case "sleep": return avg + t("{n} h of sleep", { n: v.v.toFixed(1) });
       case "window": return avg + t("bed {a} → up {b}", { a: clock(v.v), b: clock(v.v2!) });
       case "water": return avg + t("{l} L of water", { l: formatNumber(v.v, sep) });
@@ -181,7 +185,7 @@ export function ChartViewer({ kind, onClose }: { kind: ChartKind; onClose: () =>
           </svg>
         </div>
       </div>
-      <p className="small muted">{t(zoom === "year" ? "Each bar is a week's average." : "Each bar is one day.")} {kind === "sleep" && zoom !== "year" ? t("Terracotta = 2 h+ under your usual.") : ""}</p>
+      <p className="small muted">{t(zoom === "year" ? "Each bar is a week's average." : "Each bar is one day.")} {kind === "sleep" && zoom !== "year" ? t("Terracotta = 2 h+ under your usual.") : ""}{kind === "mood" ? ` ${t("Up above the line, down below: how much it got in the way, from mild (1) to severe (4).")}` : ""}</p>
     </div>
   );
 }
