@@ -24,6 +24,12 @@ import { OpenFull } from "./OpenFull";
 
 export type SummaryTab = "mood" | "anxiety";
 const W = 320, H = 190, TOP = 14, BOT = 10;
+/** One label per life chart level on each side (1 mild … 4 severe), arrows saying which side, so no word appears twice without one. */
+const moodAxis = (): [number, string][] => {
+  const word = (l: number) => t(LC_LEVELS[l].word).toLowerCase();
+  const levels = Array.from({ length: LC_MAX }, (_, i) => LC_MAX - i); // 4, 3, 2, 1
+  return [...levels.map((l) => [l, `↑ ${word(l)}`] as [number, string]), [0, t("none")], ...levels.reverse().map((l) => [-l, `↓ ${word(l)}`] as [number, string])];
+};
 const dash = (c: string, w = 3) => <i style={{ width: 16, borderTop: `${w}px solid ${c}` }} />;
 const fill = (c: string, o = 1) => <i className="sw" style={{ background: c, opacity: o }} />;
 
@@ -46,7 +52,7 @@ export function SummaryWave({ dates, days, tabs, end, coffee }: { dates: string[
   const lo = cur === "mood" ? -LC_MAX : 0, hi = cur === "mood" ? LC_MAX : 10;
   const y = (v: number) => TOP + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * plotH;
   const axis: [number, string][] = cur === "mood"
-    ? [[LC_MAX, `${t("Up")}: ${t(LC_LEVELS[4].word).toLowerCase()}`], [2, t(LC_LEVELS[2].word).toLowerCase()], [0, t("none")], [-2, t(LC_LEVELS[2].word).toLowerCase()], [-LC_MAX, `${t("Down")}: ${t(LC_LEVELS[4].word).toLowerCase()}`]]
+    ? moodAxis()
     : [[10, "10"], [5, "5"], [0, "0"]];
 
   // What each tab draws.

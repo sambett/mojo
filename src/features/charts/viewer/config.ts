@@ -12,7 +12,7 @@ export const TITLES: Record<ChartKind, string> = {
 
 export interface Axis { min: number; max: number; ticks: number[]; fmt: (v: number) => string }
 export const AXIS: Record<ChartKind, Axis> = {
-  mood: { min: -LC_MAX, max: LC_MAX, ticks: [LC_MAX, 2, 0, -2, -LC_MAX], fmt: (v) => (v === 0 ? t("none") : `${v > 0 ? t("Up") : t("Down")} ${Math.abs(v)}`) },
+  mood: { min: -LC_MAX, max: LC_MAX, ticks: [LC_MAX, 3, 2, 1, 0, -1, -2, -3, -LC_MAX], fmt: (v) => (v === 0 ? t("none") : `${v > 0 ? "↑" : "↓"} ${t(LC_LEVELS[Math.abs(v)].word).toLowerCase()}`) },
   sleep: { min: 0, max: 12, ticks: [12, 8, 4, 0], fmt: (v) => `${v} h` },
   window: { min: 0, max: 16, ticks: [0, 4, 8, 12, 16], fmt: (v) => `${String((20 + v) % 24).padStart(2, "0")}:00` },
   water: { min: 0, max: 3, ticks: [3, 2, 1, 0], fmt: (v) => `${v} L` },
